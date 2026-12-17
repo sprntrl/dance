@@ -18,6 +18,7 @@ TYPE    Unbounded for names, Inter for everything else
 */
 :root{--bg:#09070f;--ink:#f3efff;--dim:#a79fc0;--mag:#ff2bd6;--cyan:#22e4ff;--lime:#c6ff3d;--card:#151024}
 *{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
 h1,h2,.brand{font-family:Unbounded,Inter,sans-serif;letter-spacing:-.01em;margin:0}
 button,select,input{font:inherit;color:inherit}
@@ -65,12 +66,13 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #join .qr svg{width:100%;height:100%}
 #join p{margin:6px 0;color:var(--dim);font-size:14px}
 
-.guide{position:fixed;left:16px;bottom:132px;width:min(400px,calc(100vw - 32px));padding:14px 18px;border-radius:18px;background:#0d0a17e6;border:1px solid #3a2f55;text-align:center;transition:opacity .6s;backdrop-filter:blur(6px);text-align:start}
+.guide{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px);max-width:min(640px,calc(100vw - 24px));display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:#0d0a17d9;border:1px solid #3a2f55;transition:opacity .5s;backdrop-filter:blur(6px);cursor:pointer;white-space:nowrap}
 .guide.faded{opacity:0;pointer-events:none}
-.guide .parts{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:600;color:#6f6590}
-.guide .parts .ok{color:var(--lime)}
-.guide .msg{margin-top:6px;font-size:17px}
-#pguide{position:static;transform:none;width:auto}
+.guide .parts{display:flex;gap:4px;flex:0 0 auto}
+.guide .parts span{width:9px;height:9px;border-radius:50%;background:#4a3f66}
+.guide .parts .ok{background:var(--lime)}
+.guide .msg{font-size:15px;overflow:hidden;text-overflow:ellipsis}
+#pguide{position:static;transform:none;max-width:none}
 #stage:not(.cam) #guide{display:none}
 
 
@@ -152,22 +154,16 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 /* compact: phones in portrait (narrow) or landscape (short). Everything shrinks to the corners so the dancer stays in the clear */
 @media (max-width:600px),(max-height:500px){
   #hud button,#hud select{min-height:38px;padding:6px 12px;font-size:14px}
+  .guide{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);padding:5px 12px}
+  .guide .msg{font-size:13px}
   #chip{font-size:12px;padding:5px 10px;max-width:calc(100vw - 200px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #beats{top:calc(max(16px,env(safe-area-inset-top)) + min(30vh,120px) + 8px);gap:8px;padding:5px 10px}
   #beats i{width:12px;height:12px}#beats i:first-child{width:16px;height:16px}
   #pip{width:auto;height:min(30vh,120px);border-radius:12px}
-  .guide{left:max(12px,env(safe-area-inset-left));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 52px);width:min(300px,46vw);padding:8px 12px;border-radius:14px;cursor:pointer}
-  .guide .parts{font-size:12px;gap:2px 10px}
-  .guide .msg{font-size:13px;line-height:1.35;margin-top:2px}
-  #pguide{width:auto}
   #toast{font-size:15px;padding:10px 18px;max-width:calc(100vw - 32px);text-align:center;top:50px}
   #duoPanel,#join{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 52px);transform:none;left:auto;right:max(12px,env(safe-area-inset-right));width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 120px);overflow:auto;padding:16px}
   #join .qr{width:120px;height:120px}#join .code{font-size:30px}
   .door{min-height:0;padding:20px}
-}
-@media (max-width:600px){.guide{width:min(320px,64vw)}}
-@media (max-height:500px){ /* landscape phone: tip card goes top-left under the status chip */
-  .guide{bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 34px);width:min(280px,34vw)}
 }
 
 </style>
@@ -943,24 +939,25 @@ const music = (() => {
 
 /* ---------- framing guide: what the camera sees, and how to fix it ---------- */
 const PARTS = [['Head', [0, 7, 8]], ['Shoulders', [11, 12]], ['Hands', [15, 16]], ['Hips', [23, 24]], ['Legs', [25, 26, 27, 28]]];
-let guideState = '', guideSince = 0, guideGood = 0;
-document.querySelectorAll('.guide').forEach(g => g.addEventListener('click', () => { g.dataset.dismissed = guideState; g.classList.add('faded'); }));
+let guideState = '', guideSince = 0, guideShown = '', guideShownAt = -1e9;
+document.querySelectorAll('.guide').forEach(g => g.addEventListener('click', () => { guideShownAt = -1e9; g.classList.add('faded'); }));
 function frameGuide(pkt, el, phone) {
   const seen = PARTS.map(([n, ix]) => [n, !!pkt && Math.min(...ix.map(i => pkt.w[i * 4 + 3])) > 0.5]);
   const has = n => seen.find(x => x[0] === n)[1];
   let state, msg;
-  if (!pkt || !has('Shoulders')) { state = 'none'; msg = phone ? 'Prop the phone up and step back until your head and shoulders are in the picture.' : 'Sit or stand about an arm and a half from the screen, with your head and shoulders in view. Tilt the screen back a little if needed.'; }
-  else if (!has('Hands')) { state = 'close'; msg = 'Lean back or move back a little so your hands show when you raise them.'; }
-  else if (S.seated || !has('Legs')) { state = 'upper'; msg = S.seated ? 'Seated: your upper body is tracked.' : 'Upper body tracked. Your avatar\'s legs follow along with your groove. For real leg tracking, put a phone 2 to 3 m away as the camera.'; }
-  else { state = 'full'; msg = 'Whole body tracked.'; }
+  if (!pkt || !has('Shoulders')) { state = 'none'; msg = phone ? 'Prop the phone up and step back until your head and shoulders show' : 'Step back so your head and shoulders are in view'; }
+  else if (!has('Hands')) { state = 'close'; msg = 'Move back a little so your hands show'; }
+  else if (S.seated || !has('Legs')) { state = 'upper'; msg = S.seated ? 'Seated: upper body tracked' : 'Upper body tracked. Step back to add your legs'; }
+  else { state = 'full'; msg = 'Whole body tracked'; }
   const now = performance.now();
   if (state !== guideState) { guideState = state; guideSince = now; }
-  if (state === 'full' || state === 'upper') guideGood = guideGood || now; else guideGood = 0;
-  // stay visible while something needs fixing; fade 4 s after tracking is good
-  const hide = (guideGood && now - guideGood > 4000 && now - guideSince > 4000) || el.dataset.dismissed === state;
-  el.classList.toggle('faded', !!hide);
-  el.querySelector('.parts').innerHTML = seen.map(([n, ok]) => `<span class="${ok ? 'ok' : ''}">${ok ? '✓' : '·'} ${n}</span>`).join('');
+  // a short one-line hint: shown when the picture changes (after it settles for a second), then gone after a few seconds
+  if (state !== guideShown && now - guideSince > 1000 && now - guideShownAt > 8000) { guideShown = state; guideShownAt = now; }
+  const showFor = state === 'full' || state === 'upper' ? 3000 : 6000;
+  el.classList.toggle('faded', now - guideShownAt > showFor);
+  el.querySelector('.parts').innerHTML = seen.map(([n, ok]) => `<span class="${ok ? 'ok' : ''}" title="${n}"></span>`).join('');
   el.querySelector('.msg').textContent = msg;
+  el.title = seen.map(([n, ok]) => (ok ? '✓ ' : '· ') + n).join('  ');
   frameGuide.state = state;
 }
 
