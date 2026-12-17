@@ -1,0 +1,155 @@
+# GoGoGo dance mirror: proof of concept
+
+One web page (`index.html`). You dance in front of a camera, it tracks 33 body points with Google's MediaPipe pose model, and a 3D avatar copies your moves on a glowing club floor. No app install and no accounts. It's free to run.
+
+The page has four modes ("doors"):
+
+| Door | Runs on | What it does |
+|---|---|---|
+| **Dance on this screen** | Mac / PC | Camera and avatar on the same machine. Plug the computer into the TV for the big-screen version. |
+| **Dance with a friend** | Two computers (or phones) in different homes | Each person's avatar dances side by side on one shared floor, to the same music. Join by link or a 5-letter code. |
+| **Be the big screen** | TV browser or computer | Shows a 5-letter code and a QR code. Plays demo moves until a phone connects, then your avatar dances live. |
+| **Use this phone as the camera** | Phone | Runs the tracking on the phone and sends only body-point data to the big screen (about 1 KB per frame, never video). |
+
+## Dancing close to a laptop (no need to fit your legs in)
+
+Most laptop webcams only see from the waist up at a normal distance, so the page no longer needs your legs:
+
+- **Upper body is enough.** When your hips or legs are out of frame, the avatar stands on its own legs and they follow your groove: when your shoulders dip, its knees bend. Side-to-side moves come from your shoulders instead of your hips. If you step back far enough for your legs to show, they switch to real tracking on their own.
+- **Framing guide.** A panel in the corner ticks off what the camera can see (Head, Shoulders, Hands, Hips, Legs) and gives one plain tip, such as "move back a little so your hands show when you raise them". It fades once tracking is good and comes back if something drops out. The status chip says **Upper body** or **Tracking**.
+- **Widest view.** The camera now opens at 16:9 and zoomed all the way out where the browser allows it. On a phone using the back camera, the page picks the 0.5× ultra-wide lens when the phone lists one. That fits your whole body at about 1.5 to 2 m.
+- **Best setup for full-body tracking:** prop a phone 2 to 3 m away as the camera (the "Use this phone" door, or an iPhone as the Mac's webcam), and use the computer or TV as the screen.
+
+## Natural movement
+
+Earlier versions turned each tracked limb to point the same way as yours (forward kinematics). Now the motion is cleaned up in several ways before it reaches the avatar:
+
+- **Steady limbs:** arms and legs keep a constant length instead of stretching and shrinking with tracker noise. Lengths start at typical adult values and adjust to yours whenever the camera sees you clearly.
+- **Smoother motion:** every joint is smoothed. Small wobbles are damped, but quick moves come through at full speed, so it doesn't feel laggy.
+- **Natural joint ranges:** the head can turn about 57° from the chest and the spine can twist about 45°. Tracking glitches can no longer snap the neck or spin the torso.
+- **Weight shift and groove:** when your legs aren't in view, the hips shift under your shoulders as you lean and sway gently side to side on the beat, with a small bounce. The feet stay where they are.
+- **Inverse kinematics (rigged avatars):**
+  - **Hands:** two-bone arm IK puts the avatar's hands where yours are, relative to your shoulders and scaled to the avatar's arm length. Claps, hands on hips and touching your head line up even when the avatar's proportions differ from yours. In a test clap the hands went from 16 cm apart to 9 cm.
+  - **Feet:** leg IK plants the feet. They can't sink into the floor, they stay put while you dance and only take a step when your body moves away. The knees bend naturally when your hips dip.
+  - The **IK** button switches this on and off so you can compare.
+
+## Music
+
+The dance floor now plays original club music that the page makes itself with the browser's sound engine. There are no music files, licences or streaming. It fits the "original music first" plan. There are four styles, set by the check-in's music question or the **Style** menu: Slow soul (80 BPM), Groove (110), House (128) and High energy (140). They all use the same four-chord loop, so treat them as placeholders until your own or AI-made tracks are ready.
+
+- Browsers won't play sound until you tap or press a key. Music starts from the door or "Let's dance" tap. If the page was opened straight into a mode, the status chip says **Tap anywhere to start the music**.
+- **Music** menu: on, quiet, loud, off, or **my own file…** to play any audio file from your computer (it loops). With your own file, set **Style** to the nearest tempo so the beat lights roughly match. Choose **club beat** to go back.
+- With the built-in music, the beat lights, the seated foot taps and the demo dancer all follow the music's own clock, so they stay in time even when you change style.
+- Music plays on the big screen, not on the phone that sends the pose.
+
+## Built for people who don't get to move much
+
+Before the dancing starts, the big screen asks five questions. Each one has large buttons, no typing, and works with a mouse, touch, or the number keys 1 to 4:
+
+1. **How would you like to dance?** Sitting down / Standing up / A bit of both → turns on **Seated mode**
+2. **How big are your movements today?** Small and gentle / Medium / Big and free → sets **Move boost** (2.5×, 1.5× or off)
+3. **How do you like to feel the beat?** Show me with lights / Lights and sound / I just listen → turns on **Beat cues**
+4. **What music makes you want to move?** Calm / Groovy / Upbeat / High energy → sets the beat speed (80, 110, 128 or 140 BPM)
+5. **Pick your dancer:** Neon or Robot
+
+A summary screen confirms the setup ("You are on the list…") before you go in. Answers are saved only in that browser, and nothing is sent anywhere. That's a useful point when you talk to clinics and care settings. You can run the questions again any time with **Check-in questions**, or change each setting from the bottom bar.
+
+- **Seated mode** (key **S**): only the upper body is tracked. The avatar sits on a glowing stool with its legs resting naturally and its feet tapping gently to the beat. The view swings to a three-quarter angle so the seated pose reads clearly. It works for a chair or a wheelchair, and it doesn't matter if the legs, the hips or the chair are out of view.
+- **Move boost**: makes small movements bigger on screen. It enlarges arm raises, elbow bends and torso leans while keeping the avatar's proportions, so a small shrug or a hand lifted a few centimetres turns into a real dance move.
+- **Beat cues** (key **B**): for Deaf or hard-of-hearing dancers, or a noisy room. The floor pulses on every beat with a bright lime accent on beat 1, the screen edges glow, and four dots at the top count 1-2-3-4. Even at the fastest setting the flashes stay below 3 per second (the photosensitivity safety limit). If the device has "reduce motion" turned on, the edge glow is switched off and the counter and floor pulse stay on.
+
+The beat lights follow the built-in music (see Music above).
+
+## Try it in 2 minutes (Mac mini + TV)
+
+1. Download `index.html` and double-click it so it opens in **Chrome**. Safari may block the camera when a page is opened from a file.
+2. Choose **Dance on this screen** and allow the camera.
+3. Step back about 2 to 3 m so your whole body, feet included, is in view, and dance.
+4. For the TV: connect the Mac mini by HDMI (or AirPlay it to the TV) and press **Full screen** or the **F** key.
+
+**Using your iPhone as the camera with zero setup:** the Mac mini can use an iPhone as its webcam (Continuity Camera). Put the iPhone near the Mac on a stand in landscape, with the same Apple ID, Wi-Fi and Bluetooth on. Then pick it from the **Camera** menu at the bottom of the screen. This is the most reliable way to do "phone camera, avatar on TV" today.
+
+Controls: **Seated**, **Move boost**, **Beat cues** and **Tempo** (see above), **Mirror** (on by default, so it moves like a reflection), **Camera view** (small preview with the tracked skeleton), **Avatar** (Neon, a rigged Robot, or your own .glb), **Full screen**. The controls hide after 4 seconds; move the mouse to bring them back.
+
+## Dance with a friend (two homes, one dance floor)
+
+Two people on different computers dance next to each other. Each screen shows **You** (cyan and pink) and **Friend** (lime and orange) side by side, in time with the same music.
+
+**How to start (once the page is online, see the next section):**
+1. Open the page and choose **Dance with a friend**. Answer the check-in questions and allow the camera.
+2. A panel shows an invite link, a **Copy** button (and **Share…** on phones), and a 5-letter code. Send the link by text, email or WhatsApp, or read out the code. You can dance while you wait.
+3. Your friend opens the link and taps one big **Join the dance** button. If they don't have the link, they can type the code into **Got a code from a friend?** on the home page.
+4. When they arrive, a "Your friend has joined" message pops up and their avatar appears beside yours. The **Invite** button at the bottom brings the panel back.
+
+**What gets shared:** only 33 body points (about 1 KB, 30 times a second), each person's Seated and Move-boost choice, and which dancer they picked. No video, picture or sound leaves either computer. Each friend's own Seated and Move-boost settings follow their avatar to the other screen.
+
+**Music in time:** both computers make the same club music themselves, so no audio is sent. The person who opened the room first keeps the beat. The other computer measures the delay between them and keeps its music lined up to within a few hundredths of a second. If either person changes **Style**, both change. A song loaded with "my own file…" plays only on that computer and can't be kept in time.
+
+**Who stands where:** whoever opened the room first is on the left on both screens. With Mirror on, when you reach toward your friend, your avatar reaches toward theirs on their screen too.
+
+**If someone drops out:** the other person sees "Your friend left the dance floor" and keeps dancing. The same link works to come back, in either order, so nobody has to start again. A room holds two people; a third person who opens it is told it's full.
+
+**Testing it on one computer:** open the page in two Chrome windows (or one normal and one Incognito window so the check-in answers stay separate), choose **Dance with a friend** in one, and paste its link into the other. Both windows can share the webcam. Developer shortcut: adding `&test=fake` to a room link replaces the camera with a built-in test dancer, so you can see two avatars without anyone moving.
+
+How it connects: the same free PeerJS matchmaking service the phone mode uses. Each browser takes the room code as its name there; the first one in holds the room and the second connects straight to it over WebRTC. PeerJS also provides a free relay for home networks that block direct links. There are no accounts or servers to set up. The free service has no uptime guarantee, so a real launch should run its own small PeerJS server (one command) or use a paid relay.
+
+## Putting the page online (needed for phone mode and Dance with a friend)
+
+A phone only allows camera access on an `https://` page, so the file needs a web address first. GitHub Pages is free:
+
+1. On github.com, create a **public** repository (e.g. `gogogo-dance`) and upload `index.html`.
+2. In the repository, go to **Settings → Pages → Deploy from a branch → main / (root)** and save. After a minute it's live at `https://YOUR-NAME.github.io/gogogo-dance/`.
+3. On the TV or computer browser, open that address and choose **Be the big screen**.
+4. Scan the QR code with your phone (or open the same address and type the code), allow the camera, prop the phone up and dance.
+5. For **Dance with a friend**, just open that address on both computers. The invite link it makes already points there.
+
+How it connects: the two devices find each other through PeerJS's free public matchmaking server. The pose data then goes directly between them over WebRTC. Both devices need internet; they don't need to be on the same Wi-Fi.
+
+Smart TV browsers vary a lot (some lack WebGL or WebRTC). If yours struggles, use a computer plugged into the TV, or cast a Chrome tab or AirPlay the Mac's screen.
+
+## Swapping in your own Blender avatar
+
+1. Give the character a humanoid armature. Any of these bone-naming styles works:
+   - **Mixamo** (`mixamorig:Hips`, `LeftArm`, `LeftForeArm`, `LeftUpLeg`, …). The quickest path is to upload your mesh to Mixamo's auto-rigger.
+   - **Blender / Rigify deform bones** (`upper_arm.L`, `forearm.L`, `hand.L`, `thigh.L`, `shin.L`, `foot.L`, `toe.L`, `spine…`, `neck`, `head`; a `DEF-` prefix is fine).
+2. Character faces the front view (−Y in Blender), feet on the ground, T-pose or A-pose, transforms applied (Ctrl+A → All Transforms).
+3. **File → Export → glTF 2.0**, format **glTF Binary (.glb)**, with Skinning on. Animations aren't needed.
+4. In the page, choose **Avatar → load my .glb**. It's scaled to 1.75 m automatically. If a required bone isn't found, the status chip lists the bone names it saw, so you can rename them.
+
+**AI-generated characters (no Blender needed for most):** Meshy and Tripo can both rig a character from a prompt or image and export a `.glb`. In their rig settings pick the **Mixamo** skeleton (Tripo also offers **VRM**). Meshy's default 24-bone rig and Unreal-style names (`pelvis`, `upperarm_l`, `thigh_l`…) also load. Models that face away from the camera are turned around automatically. See `rig-tests/` for the test screenshots.
+
+How retargeting works: each frame it turns the tracked hips and shoulders into hip, spine and chest rotations, then aims each upper arm, forearm, hand, thigh, shin and foot bone at the next tracked joint. It only applies the smallest rotation needed, so your rig's rest twist is kept. The same logic carries over to a Unity C# script later.
+
+## Known limits (expected for single-camera tracking)
+
+- Depth (toward and away from the camera) is estimated, so spins and arms crossing the body can wobble.
+- If your legs leave the frame, the avatar's legs ease into a standing pose instead of flailing.
+- Fingers, facial expressions and jumps aren't tracked yet. Squats and side-to-side moves are.
+- Move boost scales arms and torso lean only. Head and leg movements aren't boosted yet.
+- In seated mode the legs are posed, not tracked, so leg movements from the chair won't show yet.
+- One dancer per camera, and two homes per room for now. A group room (4 to 6 people) would need a small server in the middle rather than direct links.
+- The friend's avatar arrives about 0.1 to 0.2 s after their real move (network travel), so it is a touch behind the beat. A later version can delay your own music to match.
+- A friend's custom .glb avatar shows as the Robot on the other screen, because the file isn't sent.
+- Low light and baggy clothes reduce accuracy. A plain background and a well-lit room help a lot.
+
+## What was tested
+
+Dance with a friend, tested in headless Chrome with two and three separate browser windows and a self-run copy of the PeerJS matchmaking server:
+- Two windows find each other from the same link and each shows both avatars side by side, with the room holder on the left on both screens.
+- Music stayed in time between the two windows: about 4 to 14 ms apart after the first few seconds, including after a style change.
+- A Style change in the guest's window reached the room holder.
+- When the room holder closed their window, the guest kept dancing, took over the room, and a third window joined it with the same link.
+- The same results with the real camera and pose tracker running (fake camera feed), and with the built-in test dancer.
+- Solo mode, the demo floor and the home page still work.
+
+Not tested: two real computers on different home networks using the public PeerJS service (the test machine can't reach it), and real people dancing.
+
+Solo mode, tested in headless Chrome:
+- The page loads with no script errors.
+- The club scene, the neon avatar, a Mixamo-named rigged skeleton and the camera and tracker startup all work.
+- Mirroring is correct: raising your left hand raises the avatar's arm on the left of the screen.
+- The check-in questions apply their settings, seated mode works on both avatars, Move boost turns a small arm movement into a large one, and the beat cues show.
+
+Not tested:
+- Live tracking of a real person. The test machine has no human video to feed the tracker.
+- The phone-to-screen link, and "Dance with a friend" over the public PeerJS service. The test machine's network can't reach that server.
