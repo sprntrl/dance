@@ -138,17 +138,38 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #pip{top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right))}
 #phoneTop{padding-top:max(16px,env(safe-area-inset-top))}
 #phoneBottom{padding-bottom:max(16px,env(safe-area-inset-bottom))}
-@media (max-width:600px){
-  #hud{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+/* tablets and small laptops: controls in one swipeable row, beat dots tucked under the camera view */
+@media (max-width:1100px),(max-height:500px){
+  #hud{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;gap:8px}
   #hud::-webkit-scrollbar{display:none}
   #hud>*{flex:0 0 auto}
-  #chip{font-size:13px;max-width:calc(100vw - 34vw - 48px)}
-  #beats{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px);gap:10px;padding:8px 12px}
-  .guide{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 120px)}
-  #toast{font-size:16px;max-width:calc(100vw - 32px);text-align:center}
+  #pip{width:min(24vw,220px)}
+  #beats{left:auto;right:max(16px,env(safe-area-inset-right));transform:none;top:calc(max(16px,env(safe-area-inset-top)) + min(24vw,220px) * .75 + 10px)}
+  #chip{max-width:calc(100vw - min(24vw,220px) - 48px)}
+}
+/* TVs and big screens seen from across the room: scale the overlays up */
+@media (min-width:1600px) and (min-height:850px){#chip,#beats,#pip,.guide,#hud,#join,#duoPanel,#toast{zoom:1.4}}
+/* compact: phones in portrait (narrow) or landscape (short). Everything shrinks to the corners so the dancer stays in the clear */
+@media (max-width:600px),(max-height:500px){
+  #hud button,#hud select{min-height:38px;padding:6px 12px;font-size:14px}
+  #chip{font-size:12px;padding:5px 10px;max-width:calc(100vw - 200px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #beats{top:calc(max(16px,env(safe-area-inset-top)) + min(30vh,120px) + 8px);gap:8px;padding:5px 10px}
+  #beats i{width:12px;height:12px}#beats i:first-child{width:16px;height:16px}
+  #pip{width:auto;height:min(30vh,120px);border-radius:12px}
+  .guide{left:max(12px,env(safe-area-inset-left));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 52px);width:min(300px,46vw);padding:8px 12px;border-radius:14px;cursor:pointer}
+  .guide .parts{font-size:12px;gap:2px 10px}
+  .guide .msg{font-size:13px;line-height:1.35;margin-top:2px}
+  #pguide{width:auto}
+  #toast{font-size:15px;padding:10px 18px;max-width:calc(100vw - 32px);text-align:center;top:50px}
+  #duoPanel,#join{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 52px);transform:none;left:auto;right:max(12px,env(safe-area-inset-right));width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 120px);overflow:auto;padding:16px}
+  #join .qr{width:120px;height:120px}#join .code{font-size:30px}
   .door{min-height:0;padding:20px}
 }
-@media (max-width:600px){#pip{width:34vw}#duoPanel{top:auto;bottom:90px;transform:none;left:16px;right:16px;width:auto}#join{top:auto;bottom:90px;transform:none;left:16px;right:16px;width:auto}}
+@media (max-width:600px){.guide{width:min(320px,64vw)}}
+@media (max-height:500px){ /* landscape phone: tip card goes top-left under the status chip */
+  .guide{bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 34px);width:min(280px,34vw)}
+}
+
 </style>
 <script type="importmap">
 {"imports":{
@@ -510,7 +531,7 @@ function buildClub() {
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.85, 0.5, 0.15); composer.addPass(bloom);
   composer.addPass(new OutputPass());
-  const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+  const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.fov = w < h ? Math.min(68, 2 * Math.atan(Math.tan(19 * Math.PI / 180) * 1.1 / (w / h)) * 180 / Math.PI) : 38; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize();
   const col = new THREE.Color(), cA = new THREE.Color(0xff2bd6), cB = new THREE.Color(0x22e4ff), cLime = new THREE.Color(0xc6ff3d);
   // seat for seated mode (stool / wheelchair stand-in)
@@ -923,6 +944,7 @@ const music = (() => {
 /* ---------- framing guide: what the camera sees, and how to fix it ---------- */
 const PARTS = [['Head', [0, 7, 8]], ['Shoulders', [11, 12]], ['Hands', [15, 16]], ['Hips', [23, 24]], ['Legs', [25, 26, 27, 28]]];
 let guideState = '', guideSince = 0, guideGood = 0;
+document.querySelectorAll('.guide').forEach(g => g.addEventListener('click', () => { g.dataset.dismissed = guideState; g.classList.add('faded'); }));
 function frameGuide(pkt, el, phone) {
   const seen = PARTS.map(([n, ix]) => [n, !!pkt && Math.min(...ix.map(i => pkt.w[i * 4 + 3])) > 0.5]);
   const has = n => seen.find(x => x[0] === n)[1];
@@ -935,7 +957,7 @@ function frameGuide(pkt, el, phone) {
   if (state !== guideState) { guideState = state; guideSince = now; }
   if (state === 'full' || state === 'upper') guideGood = guideGood || now; else guideGood = 0;
   // stay visible while something needs fixing; fade 4 s after tracking is good
-  const hide = guideGood && now - guideGood > 4000 && now - guideSince > 4000;
+  const hide = (guideGood && now - guideGood > 4000 && now - guideSince > 4000) || el.dataset.dismissed === state;
   el.classList.toggle('faded', !!hide);
   el.querySelector('.parts').innerHTML = seen.map(([n, ok]) => `<span class="${ok ? 'ok' : ''}">${ok ? '✓' : '·'} ${n}</span>`).join('');
   el.querySelector('.msg').textContent = msg;
