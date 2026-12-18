@@ -467,18 +467,25 @@ class BodyFilter {
         P[23].copy(hc).add(across); P[24].copy(hc).sub(across);
       }
     }
-    // upper-body groove: when the legs are not seen, knees bend as the shoulders dip
+    // legs out of view: the upper body drives them. When the shoulders drop, the hips drop the same amount
+    // and the knees bend (two-bone IK) with the feet planted on the floor. Not in seated mode.
     let dip = 0;
     if (!seated && body.bob != null) {
-      this.bobBase = this.bobBase == null ? body.bob : Math.min(body.bob, this.bobBase + 0.003); // tallest recent posture
-      dip = Math.min(0.14, Math.max(0, (body.bob - this.bobBase) * 0.35)) * this.legBlend;
+      const dt = this.bobT == null ? 0 : Math.min(0.1, Math.max(0, t - this.bobT)); this.bobT = t;
+      // standing height = tallest recent posture; it only creeps down slowly, so a held squat stays a squat for ~10 s
+      this.bobBase = this.bobBase == null ? body.bob : Math.min(body.bob, this.bobBase + 0.04 * dt);
+      dip = Math.min(0.38, Math.max(0, (body.bob - this.bobBase - 0.03) * 0.42)) * this.legBlend; // shoulder-widths to metres, small dead zone
     }
     if (!seated && o.beat != null) dip += 0.018 * (o.pulse || 0) * this.legBlend; // small bounce on the beat
     if (this.legBlend > 0.01) for (const [h, k, a, he, to, side] of [[23, 25, 27, 29, 31, 0], [24, 26, 28, 30, 32, 1]]) {
       const H = P[h], tap = seated && o.tap ? 0.035 * o.pulse * (o.count % 2 === side ? 1 : 0) : 0;
       const tgt = seated
         ? [[k, 0, 0, 0.44], [a, 0, -0.45 + tap, 0.48], [he, 0, -0.49 + tap, 0.43], [to, 0, -0.5 + tap * 0.3, 0.61]]
-        : [[k, 0, -0.43 + dip * 0.45, 0.03 + dip * 1.1], [a, 0, -0.86 + dip, 0], [he, 0, -0.91 + dip, -0.05], [to, 0, -0.92 + dip, 0.13]];
+        : (() => { // ankle straight below the hip; knee found from the two leg lengths so the bones never stretch
+            const L1 = this.len[h + '-' + k] ?? 0.43, L2 = this.len[k + '-' + a] ?? 0.43, D = Math.max(0.2, (L1 + L2) * 0.995 - dip);
+            const along = (L1 * L1 - L2 * L2 + D * D) / (2 * D), kz = Math.sqrt(Math.max(0, L1 * L1 - along * along));
+            return [[k, 0, -along, 0.02 + kz], [a, 0, -D, 0], [he, 0, -D - 0.05, -0.05], [to, 0, -D - 0.06, 0.13]];
+          })();
       for (const [i, x, y, z] of tgt) P[i].lerp(new THREE.Vector3(H.x + x, H.y + y, H.z + z), this.legBlend);
     }
     boostPose(P, o.boost || 1);
