@@ -340,7 +340,7 @@ function loading(on, msg, pct) {
 function fail(msg) { loading(true, msg, 100); $('loading').querySelector('h2').textContent = 'The bouncer said no'; }
 
 class OneEuro { // smooths jitter while keeping fast moves snappy
-  constructor(minCut = 1.6, beta = 0.6, dCut = 1) { Object.assign(this, { minCut, beta, dCut, x: null, dx: 0, t: 0 }); }
+  constructor(minCut = 2.2, beta = 6, dCut = 1.5) { Object.assign(this, { minCut, beta, dCut, x: null, dx: 0, t: 0 }); }
   a(cut, dt) { const r = 2 * Math.PI * cut * dt; return r / (r + 1); }
   f(x, t) {
     if (this.x === null) { this.x = x; this.t = t; return x; }
@@ -501,8 +501,8 @@ class BodyFilter {
 /* ---------- 3D club ---------- */
 let R; // renderer bundle
 function buildClub() {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(isMobile ? 1 : Math.min(devicePixelRatio, 1.5)); // phones: fewer pixels so tracking and drawing keep up
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   $('stage').prepend(renderer.domElement);
   const scene = new THREE.Scene();
@@ -766,7 +766,7 @@ function rigFromGLB(gltf) {
     // smooth every joint: tiny wobbles are damped, big fast moves pass straight through
     for (const b of all) {
       const pq = prevQ.get(b); if (!pq) { prevQ.set(b, b.quaternion.clone()); continue; }
-      const ang = pq.angleTo(b.quaternion), a = Math.min(1, 0.3 + ang * 2.5);
+      const ang = pq.angleTo(b.quaternion), a = Math.min(1, 0.55 + ang * 4);
       b.quaternion.copy(pq.slerp(b.quaternion, a)); 
     }
     inner.updateMatrixWorld(true);
@@ -825,7 +825,7 @@ let stream = null;
 async function startCamera(video, opts) {
   if (stream) stream.getTracks().forEach(t => t.stop());
   if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser cannot open the camera from this address. Open the page from https:// or from a file on a computer.');
-  stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { width: { ideal: 1280 }, height: { ideal: 720 }, ...opts } });
+  stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: isMobile ? { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 }, ...opts } : { width: { ideal: 1280 }, height: { ideal: 720 }, ...opts } });
   // see as much of the room as possible: zoom all the way out where the camera allows it
   const track = stream.getVideoTracks()[0], caps = track.getCapabilities?.() || {};
   if (caps.zoom && caps.zoom.min < (track.getSettings().zoom ?? caps.zoom.max)) await track.applyConstraints({ advanced: [{ zoom: caps.zoom.min }] }).catch(() => {});
