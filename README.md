@@ -2,14 +2,50 @@
 
 One web page (`index.html`). You dance in front of a camera, it tracks 33 body points with Google's MediaPipe pose model, and a 3D avatar copies your moves on a glowing club floor. No app install and no accounts. It's free to run.
 
-The page has four modes ("doors"):
+The page has five modes ("doors"):
 
 | Door | Runs on | What it does |
 |---|---|---|
+| **Dance class** | Mac / PC / TV | A coach shows a move, watches you copy it, corrects and praises you, and awards points and martial-arts belts. Built for people with Parkinson's. |
 | **Dance on this screen** | Mac / PC | Camera and avatar on the same machine. Plug the computer into the TV for the big-screen version. |
 | **Dance with a friend** | Two computers (or phones) in different homes | Each person's avatar dances side by side on one shared floor, to the same music. Join by link or a 5-letter code. |
 | **Be the big screen** | TV browser or computer | Shows a 5-letter code and a QR code. Plays demo moves until a phone connects, then your avatar dances live. |
 | **Use this phone as the camera** | Phone | Runs the tracking on the phone and sends only body-point data to the big screen (about 1 KB per frame, never video). |
+
+## Dance class: a coach, critiques, points and belts (built for Parkinson's)
+
+The new first door, **Dance class**, is the start of a product for people with Parkinson's. A gold **Coach** dancer stands beside your avatar. For each move it:
+
+1. **Shows you:** the coach takes the pose and the card (and the coach's voice) explains it, e.g. "Open wings: stretch both arms wide to the sides at shoulder height. Open your chest."
+2. **Watches you:** you get about 10 seconds. A bar shows how close you are. The clock pauses while the camera can't see you.
+3. **Coaches you like a teacher**, every couple of seconds, about the one thing that's most off: "Raise your left arm up to shoulder height", "Straighten your right elbow", "Keep your left hand up by your chin", "Turn your chest further to the right". When you're close it says "Nearly!" or "Think big!". When it's right: "Yes! Hold it there", "Lovely shape, stay there".
+4. **Grades the move:** hold the shape for the hold time and you get **Perfect** (+100). Otherwise your best stretch counts as **Great** (+50), **Good** (+20) or **Nice try** (+5, effort always earns something). Perfects in a row add a streak bonus (+25, +50, up to +100). The result is shown, spoken, and given with one tip for next time.
+
+A class is 6 moves (about 1½ to 2 minutes). At the end you see each move's grade, the points earned, and your progress to the next belt.
+
+**Belts:** points add up across classes (saved in that browser only). White 0 → Yellow 400 → Orange 1,000 → Green 2,000 → Blue 3,500 → Purple 5,500 → Brown 8,000 → Black 11,000. Earning a belt gets a ceremony screen. Each belt unlocks new moves and makes the coach a little stricter: a smaller margin for "perfect", a longer hold (1 s at white up to 2.4 s at black) and a shorter time to get there. At a steady pace, black belt takes roughly 30 to 50 classes.
+
+| Belt | Moves added |
+|---|---|
+| White | Reach for the sky, Open wings, Hands on shoulders, Clap up high |
+| Yellow | Jab right, Jab left, Double punch (boxing moves, in the spirit of Rock Steady Boxing) |
+| Orange | Disco point right / left, Give yourself a hug |
+| Green | Cactus arms |
+| Blue | Side stretch right / left |
+| Purple and up | Twist right / left (turning the chest, which Parkinson's tends to stiffen) |
+
+**Why it suits Parkinson's:**
+- **Big movement:** the moves are large, open and upright (reaching tall, opening the chest, straight arms), and the coaching keeps asking for more range ("Bigger!", "Think big!"). That follows the "move big" approach physiotherapists use for Parkinson's.
+- **Scores your real movement:** Move boost still makes the avatar's moves look bigger, but the coach scores what you really did, so it keeps encouraging bigger movement. People who chose "small and gentle" movements in the check-in get a bit more leeway.
+- **Seated or standing:** every move is upper body only. The intro says "If your balance feels unsteady, dance sitting down", and with Seated mode on, the coach sits on a stool too.
+- **Unhurried:** about 4 seconds to watch each move, about 10 seconds to try, and the clock waits for you. Small tremors don't count against you, because the score is averaged over the hold.
+- **Voice and text together:** the coach speaks every instruction and tip (the music dips while it talks), and the same words appear in large text. Turn the voice off with **Coach voice** (key **V**). **Next move** (key **N**) skips a move.
+
+This is a fitness and fun product, not a medical one. A real launch should say so and suggest that people check with their care team.
+
+**Limits:** the coach judges shapes you hold, not rhythm or flow yet. Depth is estimated, so the punch and twist moves (which depend on forward/back) are judged more loosely. Points live in one browser. Accounts would be needed to carry belts between devices or show progress to a class leader or therapist.
+
+**Testing hooks:** `?mode=class&test=mimic` makes the test dancer copy the coach, so every move should score Perfect. `&test=fake` uses a random dancer and shows the critiques. `&moves=reach,jabR` picks the moves. `&pts=380` starts with that many points. `window.__class.selfTest()` checks that each coach pose passes its own move, and `window.__class.cross()` shows how each pose scores against every other move (nothing scores Perfect on the wrong move; the closest is 0.87).
 
 ## Dancing close to a laptop (no need to fit your legs in)
 
