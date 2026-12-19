@@ -7,20 +7,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>GoGoGo dance mirror</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE   late-night club, playful, confident
 IDEA    the velvet rope and the dance floor: pick your door, then you're in
 PICTURE the avatar on a glowing tiled floor fills the whole screen
 COLOUR  near-black violet ground, hot magenta + electric cyan, lime accent
-TYPE    Unbounded for names, Inter for everything else
+TYPE    Barlow Condensed for names, Barlow Semi Condensed for everything else (DIN-like, narrow, easy to read)
 */
 :root{--bg:#09070f;--ink:#f3efff;--dim:#a79fc0;--mag:#ff2bd6;--cyan:#22e4ff;--lime:#c6ff3d;--card:#151024}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
-h1,h2,.brand{font-family:Unbounded,Inter,sans-serif;letter-spacing:-.01em;margin:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 'Barlow Semi Condensed',system-ui,sans-serif;overflow:hidden}
+h1,h2,.brand{font-family:'Barlow Condensed','Barlow Semi Condensed',sans-serif;letter-spacing:-.01em;margin:0}
 button,select,input{font:inherit;color:inherit}
 button,.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid #3a2f55;background:#1d1530;cursor:pointer}
 button:hover{border-color:var(--cyan)}
@@ -31,7 +31,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 /* home */
 #home{position:fixed;inset:0;overflow:auto;padding:clamp(24px,5vw,64px) max(5vw,16px);
   background:radial-gradient(ellipse at 80% 0%,#3b0d4a 0,transparent 55%),radial-gradient(ellipse at 0% 100%,#06323d 0,transparent 50%),var(--bg)}
-#home h1{font-size:clamp(34px,6vw,64px);line-height:1.05;text-wrap:balance;max-width:16ch}
+#home h1{font-size:clamp(40px,7vw,76px);line-height:1;text-wrap:balance;max-width:20ch}
 #home h1 span{color:var(--mag)}
 #home p.lede{color:var(--dim);max-width:60ch;margin:16px 0 32px;font-size:17px}
 .doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;max-width:1100px}
@@ -61,7 +61,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #pip video,#pip canvas,#phone video,#phone canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .flip{transform:scaleX(-1)}
 #join{position:fixed;top:50%;right:clamp(16px,5vw,64px);transform:translateY(-50%);width:min(340px,90vw);padding:24px;border-radius:24px;background:#0d0a17e6;border:1px solid #3a2f55;text-align:center;backdrop-filter:blur(8px)}
-#join .code{font-family:Unbounded,sans-serif;font-size:44px;letter-spacing:.12em;color:var(--cyan);margin:6px 0}
+#join .code{font-family:'Barlow Condensed',sans-serif;font-size:44px;letter-spacing:.12em;color:var(--cyan);margin:6px 0}
 #join .qr{background:#fff;border-radius:14px;padding:10px;width:200px;height:200px;margin:12px auto}
 #join .qr svg{width:100%;height:100%}
 #join p{margin:6px 0;color:var(--dim);font-size:14px}
@@ -83,15 +83,15 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
   background:radial-gradient(ellipse at 80% 0%,#3b0d4a 0,transparent 55%),radial-gradient(ellipse at 0% 100%,#06323d 0,transparent 50%),var(--bg)}
 #invite h2{font-size:clamp(30px,5vw,52px);line-height:1.1;text-wrap:balance;max-width:18ch;margin:0 auto}
 #invite p{color:var(--dim);font-size:clamp(17px,2vw,21px);max-width:44ch;margin:16px auto 30px}
-.bigbtn{all:unset;cursor:pointer;display:inline-block;padding:22px 44px;border-radius:999px;background:linear-gradient(135deg,#ff2bd6,#7a2bff);font:600 clamp(22px,3vw,28px) Unbounded,Inter,sans-serif}
+.bigbtn{all:unset;cursor:pointer;display:inline-block;padding:22px 44px;border-radius:999px;background:linear-gradient(135deg,#ff2bd6,#7a2bff);font:600 clamp(22px,3vw,28px) 'Barlow Condensed','Barlow Semi Condensed',sans-serif}
 .bigbtn:focus-visible{outline:4px solid var(--lime);outline-offset:4px}
 #duoPanel{position:fixed;top:50%;right:clamp(16px,5vw,64px);transform:translateY(-50%);width:min(380px,92vw);padding:24px;border-radius:24px;background:#0d0a17ee;border:1px solid #3a2f55;backdrop-filter:blur(8px);z-index:3}
-#duoPanel h3{font:600 22px Unbounded,Inter,sans-serif;margin:0 0 8px}
+#duoPanel h3{font:600 22px 'Barlow Condensed','Barlow Semi Condensed',sans-serif;margin:0 0 8px}
 #duoPanel p{margin:8px 0;color:var(--dim)}
 #duoPanel .linkrow{display:flex;gap:8px;margin:12px 0}
 #duoPanel .linkrow input{flex:1;font-size:14px}
 #duoPanel .row{display:flex;gap:8px;flex-wrap:wrap}
-#duoPanel .bigcode{font:600 30px Unbounded,sans-serif;letter-spacing:.12em;color:var(--cyan)}
+#duoPanel .bigcode{font:600 30px 'Barlow Condensed',sans-serif;letter-spacing:.12em;color:var(--cyan)}
 #duoPanel .status{margin-top:14px;padding:10px 14px;border-radius:14px;background:#151024;font-weight:600;color:var(--ink)}
 #duoPanel .x{position:absolute;top:10px;right:10px;min-height:36px;padding:4px 12px}
 #stage.inviting #pip{display:none!important}
@@ -105,29 +105,27 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 .beltchip svg{width:38px;height:24px;flex:0 0 auto}
 .beltchip b{color:var(--ink)}
 .beltchip .bp{width:72px;height:6px;border-radius:6px;background:#2c2244;overflow:hidden}.beltchip .bp i{display:block;height:100%;background:var(--lime)}
-/* class screen: a slim status bar on top, one coach panel at the bottom (left column on a sideways phone), dancers framed in the space between */
+/* class screen: one slim line of coaching along the bottom, a small status pill on top, nothing else over the dancers */
 #stage.classmode #hud,#stage.classmode #chip,#stage.classmode .guide{display:none!important}
-#cTop{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:999px;background:#0d0a17d9;border:1px solid #3a2f55;backdrop-filter:blur(6px);font-size:15px;white-space:nowrap;max-width:calc(100vw - 20px)}
-#cTop .beltchip{flex-wrap:nowrap}
-#cDots{display:flex;gap:6px}#cDots i{width:11px;height:11px;border-radius:50%;background:#3a2f55}#cDots i.done{background:var(--mag)}#cDots i.on{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
-#cLive{width:11px;height:11px;border-radius:50%;background:#ffb35c;flex:0 0 auto}#cLive.on{background:var(--lime);box-shadow:0 0 8px var(--lime)}
-#coach{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(720px,calc(100vw - 32px));padding:16px 20px;border-radius:24px;background:#0d0a17eb;border:1px solid #3a2f55;backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:10px}
-.crow{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-#cMove{font:600 clamp(20px,2.4vw,28px) Unbounded,Inter,sans-serif;margin:0;line-height:1.15}
-#cPhase{font-weight:600;font-size:17px;white-space:nowrap;color:var(--dim)}
-#cTip{margin:0;font-size:clamp(21px,2.4vw,28px);font-weight:600;line-height:1.25;min-height:2.5em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-#cTip.say{font-weight:500;color:var(--ink)}#cTip.good{color:var(--lime)}#cTip.fix{color:var(--cyan)}#cTip.warn{color:#ffb35c}
-.cbar{height:12px;border-radius:12px;background:#2c2244;overflow:hidden;position:relative}
+#cTop{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:5px 14px;border-radius:999px;background:#0d0a17b3;border:1px solid #3a2f55;font-size:16px;font-weight:500;white-space:nowrap;max-width:calc(100vw - 20px)}
+#cName{overflow:hidden;text-overflow:ellipsis}
+#cDots{display:flex;gap:5px}#cDots i{width:8px;height:8px;border-radius:50%;background:#3a2f55}#cDots i.done{background:var(--mag)}#cDots i.on{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+#cLive{width:9px;height:9px;border-radius:50%;background:#ffb35c;flex:0 0 auto}#cLive.on{background:var(--lime);box-shadow:0 0 8px var(--lime)}
+#coach{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(680px,calc(100vw - 20px));height:58px;padding:0 6px 0 18px;border-radius:18px;background:#0d0a17d9;border:1px solid #3a2f55;backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;overflow:hidden}
+#cTip{flex:1;margin:0;font-size:24px;font-weight:600;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cTip.say{color:var(--ink)}#cTip.good{color:var(--lime)}#cTip.fix{color:var(--cyan)}#cTip.warn{color:#ffb35c}
+#cPhase{min-width:3.2em;text-align:right;font-size:17px;font-weight:600;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+#coach .setopen{flex:0 0 auto;width:46px;height:46px;min-height:0;padding:0;font-size:22px;border-radius:12px}
+.cbar{position:absolute;left:0;right:0;top:0;height:4px;background:#2c2244}
 .cbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--mag),var(--cyan));transition:width .15s}
-.cbar i.time{background:#6a5f8f}.cbar i.hit{background:var(--lime);box-shadow:0 0 14px var(--lime)}
-.cbtns{display:flex;gap:10px}
-.cbtns button{flex:1;min-height:52px;font-size:17px;font-weight:600;padding:8px 10px}
-#stage.classmode #beats{top:calc(max(10px,env(safe-area-inset-top)) + 54px);left:50%;right:auto;transform:translateX(-50%)}
+.cbar i.time{background:#6a5f8f}.cbar i.hit{background:var(--lime);box-shadow:0 0 10px var(--lime)}
+#stage.classmode #beats{top:calc(max(10px,env(safe-area-inset-top)) + 44px);left:50%;right:auto;transform:translateX(-50%)}
+#stage:not(.classmode) .inclass{display:none}
 /* settings sheet: every less-used control lives here instead of along the bottom of the screen */
 #sheet{position:fixed;inset:0;z-index:7;background:#05030acc;display:flex;align-items:flex-end;justify-content:center}
 .sheetbox{width:min(760px,100%);max-height:88vh;overflow:auto;background:#120d1f;border:1px solid #3a2f55;border-bottom:0;border-radius:24px 24px 0 0;padding:0 max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 .sheethead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#120d1f;padding:16px 0 8px;z-index:1}
-.sheethead h3{font:600 22px Unbounded,Inter,sans-serif;margin:0}
+.sheethead h3{font:600 22px 'Barlow Condensed','Barlow Semi Condensed',sans-serif;margin:0}
 #sheetDone{background:linear-gradient(135deg,#ff2bd6,#7a2bff);border:0;font-weight:600;min-width:110px;min-height:48px}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
 .sgrid h4{grid-column:1/-1;margin:12px 0 0;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
@@ -159,9 +157,9 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 .wprog{display:flex;gap:8px;margin-bottom:22px}.wprog i{height:8px;flex:1;border-radius:8px;background:#2c2244}.wprog i.done{background:var(--mag)}.wprog i.on{background:var(--cyan)}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
 .opt{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:120px;padding:24px;border-radius:22px;background:var(--card);border:2px solid #3a2f55}
-.opt b{font-family:Unbounded,Inter,sans-serif;font-size:clamp(21px,2.4vw,26px);font-weight:600;display:flex;align-items:center;gap:12px}
+.opt b{font-family:'Barlow Condensed','Barlow Semi Condensed',sans-serif;font-size:clamp(21px,2.4vw,26px);font-weight:600;display:flex;align-items:center;gap:12px}
 .opt span{color:var(--dim);font-size:17px}
-.opt kbd{font:600 15px Inter,sans-serif;min-width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:#2c2244;color:var(--ink)}
+.opt kbd{font:600 15px 'Barlow Semi Condensed',sans-serif;min-width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:#2c2244;color:var(--ink)}
 .opt:hover{border-color:var(--cyan)}
 .opt:focus-visible{outline:4px solid var(--lime);outline-offset:3px}
 .opt.go{background:linear-gradient(135deg,#ff2bd6,#7a2bff);border-color:transparent;min-height:100px}.opt.go span{color:#fff}
@@ -202,23 +200,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 }
 /* TVs and big screens seen from across the room: scale the overlays up */
 @media (min-width:1600px) and (min-height:850px){#chip,#beats,#pip,.guide,#hud,#join,#duoPanel,#toast,#coach,#cTop,.sheetbox{zoom:1.4}}
-/* phone upright: the coach panel is a full-width sheet along the bottom */
-@media (max-width:600px) and (min-height:501px){
-  #coach{left:0;right:0;transform:none;width:auto;bottom:0;border-radius:24px 24px 0 0;border-bottom:0;padding:14px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:9px}
-  #cMove{font-size:19px}#cPhase{font-size:16px}#cTip{font-size:21px}
-  #cTop{font-size:14px;gap:10px;padding:6px 12px}#cTop .bp{display:none}
-  .cbtns button{font-size:16px;min-height:50px}
-}
-/* phone sideways: the coach panel becomes a column on the left, dancers on the right */
-@media (max-height:500px){
-  #coach{left:0;top:0;bottom:0;transform:none;width:min(42vw,360px);border-radius:0 22px 22px 0;border-left:0;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow:auto;gap:8px}
-  .crow{flex-direction:column;gap:2px}#cMove{font-size:18px}#cPhase{font-size:15px}
-  #cTip{font-size:19px;-webkit-line-clamp:5;min-height:0}
-  .cbtns{flex-wrap:wrap;margin-top:auto}.cbtns button{min-height:46px;font-size:15px;flex:1 1 40%}
-  #cTop,#stage.classmode #beats{left:calc(50vw + min(42vw,360px) / 2);font-size:13px;padding:5px 12px}#cTop .bp{display:none}
-  #stage.classmode #toast{left:calc(50vw + min(42vw,360px) / 2)}
-  .sheetbox{max-height:96vh}
-}
+@media (max-height:500px){.sheetbox{max-height:96vh}}
 /* compact: phones in portrait (narrow) or landscape (short). Everything shrinks to the corners so the dancer stays in the clear */
 @media (max-width:600px),(max-height:500px){
   #hud button,#hud select{min-height:44px;padding:6px 16px;font-size:16px}
@@ -334,12 +316,11 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
     <div class="status" id="duoStatus">Connecting…</div>
   </div>
   <div id="toast" class="off" role="status"></div>
-  <div id="cTop" class="hidden"><span id="cLive" title="Camera"></span><span id="cBelt"></span><span id="cDots"></span></div>
+  <div id="cTop" class="hidden"><span id="cLive" title="Camera"></span><span id="cDots"></span><span id="cName"></span></div>
   <div id="coach" class="hidden">
-    <div class="crow"><h3 id="cMove"></h3><span id="cPhase"></span></div>
-    <p id="cTip" role="status" aria-live="polite"></p>
     <div class="cbar" aria-hidden="true"><i id="cScore"></i></div>
-    <div class="cbtns"><button id="skipBtn">Next move</button><button id="voiceBtn" aria-pressed="true">Voice: on</button><button class="setopen" aria-haspopup="dialog">⚙ Settings</button></div>
+    <p id="cTip" role="status" aria-live="polite"></p><span id="cPhase"></span>
+    <button class="setopen" aria-haspopup="dialog" aria-label="Settings">⚙</button>
   </div>
   <section id="classEnd" class="hidden" aria-live="polite">
     <div class="wbox">
@@ -361,6 +342,9 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
       <div class="sheethead"><h3 id="sheetTitle">Settings</h3><button id="sheetDone">Done</button></div>
       <div class="sgrid">
         <button id="back2" class="leave">← Leave the class</button>
+        <h4 class="inclass">Class</h4>
+        <button id="skipBtn" class="inclass">Next move</button>
+        <button id="voiceBtn" class="inclass" aria-pressed="true">Coach voice: on</button>
         <h4>How you dance</h4>
         <button id="seatBtn" aria-pressed="false">Seated: off</button>
         <select id="boostSel" aria-label="Move boost">
@@ -687,7 +671,7 @@ function buildClub() {
   }
   // seated: three-quarter view so bent knees read; standing: straight on
   const setView = seated => {
-    if (R?.duo && R.tight) { if (seated) { camera.position.set(1.0, 1.3, 4.3); controls.target.set(0, 0.85, 0.1); } else { camera.position.set(0, 1.25, 4.4); controls.target.set(0, 0.95, 0); } }
+    if (R?.duo && R.tight) { if (seated) { camera.position.set(1.0, 1.3, 4.5); controls.target.set(0, 0.85, 0.1); } else { camera.position.set(0, 1.25, 4.9); controls.target.set(0, 0.95, 0); } }
     else if (R?.duo) { if (seated) { camera.position.set(1.4, 1.35, 5.0); controls.target.set(0, 0.85, 0.1); } else { camera.position.set(0, 1.3, 5.4); controls.target.set(0, 0.95, 0); } }
     else if (seated) { camera.position.set(1.9, 1.25, 3.7); controls.target.set(0, 0.8, 0.1); } else { camera.position.set(0, 1.25, 4.4); controls.target.set(0, 0.95, 0); }
     controls.update();
@@ -703,7 +687,7 @@ function buildClub() {
 
 function makeTag(text, color) { // floating name above a dancer
   const c = document.createElement('canvas'); c.width = 256; c.height = 72; const x = c.getContext('2d');
-  x.font = '600 40px Unbounded, Inter, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '600 44px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillStyle = '#0d0a17cc'; x.beginPath(); x.roundRect(4, 4, 248, 64, 32); x.fill(); x.fillStyle = color; x.fillText(text, 128, 38);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false }));
   sp.scale.set(0.5, 0.14, 1); sp.position.y = 2.08; return sp;
@@ -1392,49 +1376,50 @@ function measure(P) {
 }
 // a check passes fully inside [min, max] and fades to zero `tol` beyond it; lo / hi are what the coach says when you're under / over
 const chk = (f, min, max, tol, lo, hi) => ({ f, min, max, tol, lo, hi });
-const arm = (k, key, min, max, tol, lo, hi) => chk(M => M[k][key], min, max, tol, lo && lo.replace(/\{s\}/g, CS[k].name), hi && hi.replace(/\{s\}/g, CS[k].name));
+const side = (t, k) => t && t.replace(/\{s\}/g, CS[k].name).replace(/\{S\}/g, CS[k].name[0].toUpperCase() + CS[k].name.slice(1));
+const arm = (k, key, min, max, tol, lo, hi) => chk(M => M[k][key], min, max, tol, side(lo, k), side(hi, k));
 const both = (...a) => ['L', 'R'].map(k => arm(k, ...a));
 const flip = k => k === 'L' ? 'R' : 'L';
 const MOVES = [
-  { id: 'reach', belt: 0, name: 'Reach for the sky', say: 'Lift both arms straight up, as high as they go. Stretch tall.',
-    checks: [...both('elev', 150, 180, 40, 'Bigger! Lift your {s} arm higher, right up to the sky'), ...both('bend', 0, 30, 40, null, 'Straighten your {s} elbow and reach')],
+  { id: 'reach', belt: 0, cue: 'Both arms straight up', name: 'Reach for the sky', say: 'Lift both arms straight up, as high as they go. Stretch tall.',
+    checks: [...both('elev', 150, 180, 40, 'Bigger! {S} arm higher'), ...both('bend', 0, 30, 40, null, 'Straighten your {s} elbow')],
     coach: { L: [[0.15, 1, 0], [0.1, 1, 0]], R: [[0.15, 1, 0], [0.1, 1, 0]] } },
-  { id: 'wings', belt: 0, name: 'Open wings', say: 'Stretch both arms wide to the sides at shoulder height. Open your chest.',
-    checks: [...both('elev', 75, 108, 35, 'Raise your {s} arm up to shoulder height', 'Lower your {s} arm a little, level with your shoulder'),
-      ...both('bend', 0, 30, 40, null, 'Straighten your {s} elbow, reach to the wall'), ...both('out', 0.75, 1, 0.5, 'Open your {s} arm wider, out to the side')],
+  { id: 'wings', belt: 0, cue: 'Arms wide at shoulder height', name: 'Open wings', say: 'Stretch both arms wide to the sides at shoulder height. Open your chest.',
+    checks: [...both('elev', 75, 108, 35, '{S} arm to shoulder height', '{S} arm a little lower'),
+      ...both('bend', 0, 30, 40, null, 'Straighten your {s} elbow'), ...both('out', 0.75, 1, 0.5, 'Open your {s} arm wider')],
     coach: { L: [[1, 0.02, 0], [1, 0.02, 0]], R: [[1, 0.02, 0], [1, 0.02, 0]] } },
-  { id: 'shoulders', belt: 0, name: 'Hands on shoulders', say: 'Put each hand on its own shoulder and lift your elbows out wide.',
-    checks: [...both('own', 0, 0.45, 0.6, null, 'Bring your {s} hand to your {s} shoulder'), ...both('elev', 50, 115, 35, 'Lift your {s} elbow out wider', 'Lower your {s} elbow a little')],
+  { id: 'shoulders', belt: 0, cue: 'Hands on shoulders, elbows out', name: 'Hands on shoulders', say: 'Put each hand on its own shoulder and lift your elbows out wide.',
+    checks: [...both('own', 0, 0.45, 0.6, null, '{S} hand to your shoulder'), ...both('elev', 50, 115, 35, 'Lift your {s} elbow out', '{S} elbow a little lower')],
     coach: { L: [[1, -0.35, 0.25], [-0.217, 0.13, -0.014]], R: [[1, -0.35, 0.25], [-0.217, 0.13, -0.014]] } },
-  { id: 'clap', belt: 0, name: 'Clap up high', say: 'Bring your hands together, high above your head.',
-    checks: [chk(M => M.gap, 0, 0.5, 0.8, null, 'Bring your hands closer together'), ...both('above', 0.1, 9, 0.6, 'Lift your {s} hand higher, above your head')],
+  { id: 'clap', belt: 0, cue: 'Clap above your head', name: 'Clap up high', say: 'Bring your hands together, high above your head.',
+    checks: [chk(M => M.gap, 0, 0.5, 0.8, null, 'Hands closer together'), ...both('above', 0.1, 9, 0.6, '{S} hand above your head')],
     coach: { L: [[0.15, 1, 0.15], [-0.201, 0.165, 0]], R: [[0.15, 1, 0.15], [-0.201, 0.165, 0]] } },
-  ...['R', 'L'].map(k => ({ id: 'jab' + k, belt: 1, name: `Jab ${CS[k].name}`, say: `Punch your ${CS[k].name} fist straight out in front. Keep the other hand up by your chin.`,
-    checks: [arm(k, 'whole', 65, 115, 35, 'Lift your {s} fist up to shoulder height', 'Lower your {s} fist to shoulder height'),
-      arm(k, 'bend', 0, 35, 40, null, 'Punch all the way out, straighten your {s} arm'), arm(k, 'fwd', 0.7, 1, 0.5, 'Punch your {s} fist straight forward'),
-      arm(flip(k), 'face', 0, 0.75, 0.6, null, `Keep your {s} hand up by your chin`)],
+  ...['R', 'L'].map(k => ({ id: 'jab' + k, belt: 1, cue: `${CS[k].name[0].toUpperCase() + CS[k].name.slice(1)} fist straight out`, name: `Jab ${CS[k].name}`, say: `Punch your ${CS[k].name} fist straight out in front. Keep the other hand up by your chin.`,
+    checks: [arm(k, 'whole', 65, 115, 35, '{S} fist to shoulder height', '{S} fist a little lower'),
+      arm(k, 'bend', 0, 35, 40, null, 'Punch all the way out'), arm(k, 'fwd', 0.7, 1, 0.5, 'Punch straight forward'),
+      arm(flip(k), 'face', 0, 0.75, 0.6, null, '{S} hand up by your chin')],
     coach: { [k]: [[0, 0.02, 1], [0, 0.02, 1]], [flip(k)]: [[0.02, -0.2, 0.2], [-0.11, 0.26, 0]] } })),
-  { id: 'double', belt: 1, name: 'Double punch', say: 'Punch both fists straight out in front of you, strong and big.',
-    checks: [...both('whole', 65, 115, 35, 'Lift your {s} fist up to shoulder height', 'Lower your {s} fist to shoulder height'),
-      ...both('bend', 0, 35, 40, null, 'Punch all the way out, straighten your {s} arm'), ...both('fwd', 0.7, 1, 0.5, 'Push your {s} fist straight out in front')],
+  { id: 'double', belt: 1, cue: 'Both fists straight out', name: 'Double punch', say: 'Punch both fists straight out in front of you, strong and big.',
+    checks: [...both('whole', 65, 115, 35, '{S} fist to shoulder height', '{S} fist a little lower'),
+      ...both('bend', 0, 35, 40, null, 'Punch all the way out'), ...both('fwd', 0.7, 1, 0.5, '{S} fist straight out in front')],
     coach: { L: [[-0.05, 0.02, 1], [-0.05, 0.02, 1]], R: [[-0.05, 0.02, 1], [-0.05, 0.02, 1]] } },
-  ...['R', 'L'].map(k => ({ id: 'disco' + k, belt: 2, name: `Disco point ${CS[k].name}`, say: `Point your ${CS[k].name} arm up high and out to the side. ${CS[flip(k)].name[0].toUpperCase() + CS[flip(k)].name.slice(1)} arm points down low.`,
-    checks: [arm(k, 'elev', 122, 168, 35, 'Bigger! Point your {s} arm up higher', 'Bring your {s} arm out to the side a little'), arm(k, 'bend', 0, 30, 40, null, 'Straighten your {s} arm'),
-      arm(k, 'out', 0.35, 1, 0.5, 'Point your {s} arm out to the side, not in front'), arm(flip(k), 'elev', 12, 60, 30, 'Move your {s} hand a little out from your side', 'Point your {s} arm down low')],
+  ...['R', 'L'].map(k => ({ id: 'disco' + k, belt: 2, cue: `${CS[k].name[0].toUpperCase() + CS[k].name.slice(1)} arm up high, other down`, name: `Disco point ${CS[k].name}`, say: `Point your ${CS[k].name} arm up high and out to the side. ${CS[flip(k)].name[0].toUpperCase() + CS[flip(k)].name.slice(1)} arm points down low.`,
+    checks: [arm(k, 'elev', 122, 168, 35, 'Bigger! {S} arm higher', '{S} arm more to the side'), arm(k, 'bend', 0, 30, 40, null, 'Straighten your {s} arm'),
+      arm(k, 'out', 0.35, 1, 0.5, '{S} arm out to the side'), arm(flip(k), 'elev', 12, 60, 30, '{S} hand a little out from your side', '{S} arm down low')],
     coach: { [k]: [[0.6, 0.85, 0.1], [0.6, 0.85, 0.1]], [flip(k)]: [[0.45, -0.85, 0.15], [0.45, -0.85, 0.15]] } })),
-  { id: 'hug', belt: 2, name: 'Give yourself a hug', say: 'Cross your arms and hold the opposite shoulders. Squeeze.',
-    checks: both('cross', 0, 0.6, 0.7, null, 'Reach your {s} hand over to your other shoulder'),
+  { id: 'hug', belt: 2, cue: 'Hug your shoulders', name: 'Give yourself a hug', say: 'Cross your arms and hold the opposite shoulders. Squeeze.',
+    checks: both('cross', 0, 0.6, 0.7, null, '{S} hand to the other shoulder'),
     coach: { L: [[-0.16, -0.1, 0.21], [-0.22, 0.12, -0.11]], R: [[-0.16, -0.14, 0.24], [-0.22, 0.14, -0.13]] } },
-  { id: 'cactus', belt: 3, name: 'Cactus arms', say: 'Elbows out at shoulder height, hands pointing up to the ceiling. Squeeze your shoulder blades.',
-    checks: [...both('elev', 70, 112, 35, 'Lift your {s} elbow up to shoulder height', 'Lower your {s} elbow to shoulder height'),
-      ...both('fore', 140, 180, 40, 'Point your {s} hand up to the ceiling')],
+  { id: 'cactus', belt: 3, cue: 'Elbows out, hands up', name: 'Cactus arms', say: 'Elbows out at shoulder height, hands pointing up to the ceiling. Squeeze your shoulder blades.',
+    checks: [...both('elev', 70, 112, 35, '{S} elbow to shoulder height', '{S} elbow a little lower'),
+      ...both('fore', 140, 180, 40, '{S} hand up to the ceiling')],
     coach: { L: [[1, 0, 0.05], [0, 1, 0]], R: [[1, 0, 0.05], [0, 1, 0]] } },
-  ...['R', 'L'].map(k => ({ id: 'lean' + k, belt: 4, name: `Side stretch ${CS[k].name}`, say: `Reach your ${CS[flip(k)].name} arm up and over your head, and lean to your ${CS[k].name}.`,
-    checks: [chk(M => M.tilt * CS[flip(k)].out, 10, 40, 15, `Lean a little further to your ${CS[k].name}`, 'Not so far, lean gently'),
-      arm(flip(k), 'elev', 130, 180, 40, 'Lift your {s} arm up and over')],
+  ...['R', 'L'].map(k => ({ id: 'lean' + k, belt: 4, cue: `Arm over, lean ${CS[k].name}`, name: `Side stretch ${CS[k].name}`, say: `Reach your ${CS[flip(k)].name} arm up and over your head, and lean to your ${CS[k].name}.`,
+    checks: [chk(M => M.tilt * CS[flip(k)].out, 10, 40, 15, `Lean further ${CS[k].name}`, 'Gently, not so far'),
+      arm(flip(k), 'elev', 130, 180, 40, '{S} arm up and over')],
     coach: { [flip(k)]: [[0.3, 1, 0], [-0.4, 1, 0]], tilt: 18 * CS[flip(k)].out } })),
-  ...['R', 'L'].map(k => ({ id: 'twist' + k, belt: 5, name: `Twist ${CS[k].name}`, say: `Fists up by your chest, and turn your whole chest to the ${CS[k].name}.`,
-    checks: [chk(M => M.twist * CS[flip(k)].out, 18, 70, 15, `Turn your chest further to the ${CS[k].name}`, 'Not so far, turn gently'), ...both('face', 0, 1.1, 0.7, null, 'Keep your {s} fist up near your chest')],
+  ...['R', 'L'].map(k => ({ id: 'twist' + k, belt: 5, cue: `Turn your chest ${CS[k].name}`, name: `Twist ${CS[k].name}`, say: `Fists up by your chest, and turn your whole chest to the ${CS[k].name}.`,
+    checks: [chk(M => M.twist * CS[flip(k)].out, 18, 70, 15, `Turn your chest further ${CS[k].name}`, 'Gently, not so far'), ...both('face', 0, 1.1, 0.7, null, '{S} fist up by your chest')],
     coach: { L: [[0.02, -0.2, 0.2], [-0.11, 0.26, 0]], R: [[0.02, -0.2, 0.2], [-0.11, 0.26, 0]], twist: -32 * CS[flip(k)].out } })),
 ];
 // the coach's demonstration pose for a move, in your own left/right
@@ -1456,8 +1441,8 @@ function coachPose(mv) {
 const mirrorP = P => P.map((_, i) => P[SWAP[i]].clone().setX(-P[SWAP[i]].x));
 function scoreMove(mv, pkt, K) {
   const body = packetToBody(pkt, false), V = body.V;
-  if (Math.min(V[11], V[12]) < 0.4) return { s: null, tip: 'I need to see your shoulders. Sit or stand where the camera sees your head and chest' };
-  if ([13, 14, 15, 16].some(i => V[i] < 0.35)) return { s: null, tip: "I can't see both hands. Move back a little so your arms stay in the picture" };
+  if (Math.min(V[11], V[12]) < 0.4) return { s: null, tip: 'I need to see your head and chest' };
+  if ([13, 14, 15, 16].some(i => V[i] < 0.35)) return { s: null, tip: "Move back so I can see both hands" };
   const M = measure(body.P); let min = 1, sum = 0, worst = null, wv = 2;
   for (const c of mv.checks) {
     const v = c.f(M), d = v < c.min ? c.min - v : v > c.max ? v - c.max : 0, sc = Math.max(0, 1 - d / (c.tol * K));
@@ -1490,17 +1475,21 @@ const lesson = {
     if (compactScreen.matches && !$('pip').classList.contains('hidden')) $('pipBtn').click(); // small screens: the camera preview gives way to the dancers (Settings can bring it back)
     $('cDots').innerHTML = this.moves.map(() => '<i></i>').join('');
     this.go('intro');
-    this.tip((b ? `Welcome back, ${BELTS[b].name} belt! ` : '') + 'Copy the coach. Move big and take your time. If your balance feels unsteady, dance sitting down.', 'say');
+    this.tip(b ? `Welcome back, ${BELTS[b].name} belt` : 'Copy the coach. Move big.', 'say');
     requestAnimationFrame(frameStage);
     this.say(`Welcome to class. Copy the coach, move big, and take your time. If your balance feels unsteady, dance sitting down.`);
   },
   go(ph) {
     this.phase = ph; this.pt = 0; const mv = this.moves[this.i];
-    if (ph === 'watch') { this.tip(mv.say, 'say'); this.say(`${mv.name}. ${mv.say}`, true); }
+    if (ph === 'watch') { this.tip(mv.cue, 'say'); this.say(`${mv.name}. ${mv.say}`, true); }
     if (ph === 'try') { Object.assign(this, { tt: 0, holdRun: 0, best: 0, samples: [], lastTalk: 0, cur: null }); this.tip('Your turn!', 'good'); this.say('Your turn!'); }
     this.render(true);
   },
-  tip(text, kind) { if (text === this.tipText) return; this.tipText = text; $('cTip').textContent = text; $('cTip').className = kind || ''; },
+  tip(text, kind) { // one line only: long text shrinks a little to fit rather than wrapping over the dancers
+    if (text === this.tipText) return; this.tipText = text; const el = $('cTip');
+    el.textContent = text; el.className = kind || ''; this.fit();
+  },
+  fit() { const el = $('cTip'); el.style.fontSize = ''; for (let f = parseFloat(getComputedStyle(el).fontSize); el.scrollWidth > el.clientWidth + 1 && f > 16; f--) el.style.fontSize = (f - 1) + 'px'; },
   say(text, force) {
     if (!this.voice || !window.speechSynthesis) return;
     const now = performance.now(); if (!force && (text === this.lastSaid && now - this.saidAt < 6000 || now - this.saidAt < 3000)) return;
@@ -1526,7 +1515,7 @@ const lesson = {
     if (this.phase === 'watch' && this.pt > 4) return this.go('try');
     if (this.phase === 'result' && this.pt > 3.2) { this.i++; return this.i < this.moves.length ? this.go('watch') : this.end(); }
     if (this.phase !== 'try') return this.render();
-    const r = pkt ? scoreMove(mv, pkt, d.K) : { s: null, tip: "I can't see you. Sit or stand where the camera can see your head, chest and arms" };
+    const r = pkt ? scoreMove(mv, pkt, d.K) : { s: null, tip: "I can't see you. Move into view" };
     this.cur = r.s;
     if (r.s != null) { // the clock only runs while you are in view
       this.tt += dt;
@@ -1551,7 +1540,7 @@ const lesson = {
     prog.pts += pts; this.earned += pts; if (g.name === 'Perfect') prog.perfects++; prog.bestStreak = Math.max(prog.bestStreak, this.streak); saveProg();
     this.results.push({ mv: this.moves[this.i], g: g.name, pts });
     const line = pickOne(DONE_SAY[g.name]);
-    this.tip(line + (g.name !== 'Perfect' && !skipped && lastTip ? `. Tip: ${lc(lastTip.replace(/^Bigger! /, ''))}` : ''), g.name === 'Perfect' || g.name === 'Great' ? 'good' : 'fix');
+    this.tip(line, g.name === 'Perfect' || g.name === 'Great' ? 'good' : 'fix');
     this.say(line, true);
     toast(`${g.name}${pts ? ` +${pts}` : ''}${bonus ? ` (streak ×${this.streak})` : ''}`);
     this.go('result');
@@ -1573,17 +1562,16 @@ const lesson = {
   render(force) {
     const now = performance.now(); if (!force && now - (this.drawn || 0) < 100) return; this.drawn = now;
     const mv = this.moves[this.i];
-    $('cBelt').innerHTML = beltLine(prog.pts).html;
     $('cLive').classList.toggle('on', !!this.live); $('cLive').title = this.live ? 'Camera can see you' : 'Camera cannot see you';
     $('cDots').querySelectorAll('i').forEach((d, k) => d.className = k < this.i || (k === this.i && this.phase === 'result') ? 'done' : k === this.i && this.phase !== 'intro' ? 'on' : '');
     $('cDots').setAttribute('aria-label', mv ? `Move ${Math.min(this.i + 1, this.moves.length)} of ${this.moves.length}` : '');
-    $('cMove').textContent = this.phase === 'intro' ? 'Get ready' : mv.name;
+    $('cName').textContent = this.phase === 'intro' ? `${BELTS[beltOf(prog.pts)].name} belt` : mv.name;
     const trying = this.phase === 'try', watching = this.phase === 'watch' || this.phase === 'intro', bar = $('cScore');
     bar.style.width = trying && this.cur != null ? Math.round(this.cur * 100) + '%' : watching ? Math.min(100, Math.round(this.pt / 4 * 100)) + '%' : this.phase === 'result' ? '100%' : '0%';
     bar.classList.toggle('time', watching); bar.classList.toggle('hit', (trying && this.cur >= 0.9) || (this.phase === 'result' && this.results.at(-1)?.g === 'Perfect'));
-    $('cPhase').textContent = this.paused ? 'Paused' : this.phase === 'watch' ? 'Watch the coach' : this.phase === 'intro' ? `${this.moves.length} moves`
-      : this.phase === 'result' ? `${this.results.at(-1)?.g || ''} +${this.results.at(-1)?.pts ?? 0}` : this.holdRun > 0 ? `Hold it… ${Math.max(0, this.d.hold - this.holdRun).toFixed(1)}s`
-      : this.cur == null ? 'Waiting for you' : `Your turn · ${Math.ceil(Math.max(0, this.d.win - this.tt))}s`;
+    $('cPhase').textContent = this.paused ? 'Paused' : this.phase === 'watch' || this.phase === 'intro' ? 'Watch'
+      : this.phase === 'result' ? `+${this.results.at(-1)?.pts ?? 0}` : this.holdRun > 0 ? `Hold ${Math.max(0, this.d.hold - this.holdRun).toFixed(1)}`
+      : this.cur == null ? '' : `${Math.ceil(Math.max(0, this.d.win - this.tt))}s`;
   },
   state() { return { phase: this.phase, i: this.i, move: this.moves[this.i]?.id, cur: this.cur, best: this.best, results: this.results.map(r => [r.mv.id, r.g, r.pts]), pts: prog.pts, belt: BELTS[beltOf(prog.pts)].name }; },
 };
@@ -1606,7 +1594,8 @@ function frameStage() {
   const tight = lesson.active && (innerWidth - I.l - I.r) < (innerHeight - I.t - I.b) * 0.9; // upright phone: bring the camera closer so both dancers are bigger
   if (tight !== !!R.tight) { R.tight = tight; R.setView(S.seated); }
 }
-new ResizeObserver(() => frameStage()).observe($('coach'));
+new ResizeObserver(() => { frameStage(); lesson.fit(); }).observe($('coach'));
+document.fonts?.ready.then(() => lesson.fit());
 addEventListener('resize', () => requestAnimationFrame(frameStage));
 // Settings sheet (all modes). In a class, the lesson pauses while it is open
 function openSheet(on) {
@@ -1629,8 +1618,8 @@ async function goClass() {
   if (!ok) return;
   lesson.start();
 }
-$('voiceBtn').onclick = () => { lesson.voice = !lesson.voice; $('voiceBtn').textContent = 'Voice: ' + (lesson.voice ? 'on' : 'off'); $('voiceBtn').setAttribute('aria-pressed', lesson.voice); if (!lesson.voice) speechSynthesis?.cancel(); };
-$('skipBtn').onclick = () => lesson.skip();
+$('voiceBtn').onclick = () => { lesson.voice = !lesson.voice; $('voiceBtn').textContent = 'Coach voice: ' + (lesson.voice ? 'on' : 'off'); $('voiceBtn').setAttribute('aria-pressed', lesson.voice); if (!lesson.voice) speechSynthesis?.cancel(); };
+$('skipBtn').onclick = () => { openSheet(false); lesson.skip(); };
 $('ceAgain').onclick = () => lesson.start();
 $('ceDoors').onclick = () => { location.href = location.pathname; };
 { const bl = beltLine(prog.pts); $('homeBelt').innerHTML = bl.html; }
