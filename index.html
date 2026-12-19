@@ -105,17 +105,35 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 .beltchip svg{width:38px;height:24px;flex:0 0 auto}
 .beltchip b{color:var(--ink)}
 .beltchip .bp{width:72px;height:6px;border-radius:6px;background:#2c2244;overflow:hidden}.beltchip .bp i{display:block;height:100%;background:var(--lime)}
-#coach{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 108px);width:min(640px,calc(100vw - 24px));padding:14px 20px;border-radius:22px;background:#0d0a17e6;border:1px solid #3a2f55;backdrop-filter:blur(8px);z-index:2}
-.ctop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--dim)}
-#cMove{font:600 clamp(20px,2.6vw,28px) Unbounded,Inter,sans-serif;margin:6px 0 2px}
-#cSay{margin:0;color:var(--dim);font-size:17px}
-#cTip{margin:10px 0 8px;font-size:clamp(19px,2.2vw,24px);font-weight:600;min-height:1.5em;line-height:1.25}
-#cTip.good{color:var(--lime)}#cTip.fix{color:var(--cyan)}#cTip.warn{color:#ffb35c}
-.cmeter{display:flex;align-items:center;gap:12px}
-.cbar{flex:1;height:14px;border-radius:14px;background:#2c2244;overflow:hidden;position:relative}
+/* class screen: a slim status bar on top, one coach panel at the bottom (left column on a sideways phone), dancers framed in the space between */
+#stage.classmode #hud,#stage.classmode #chip,#stage.classmode .guide{display:none!important}
+#cTop{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:999px;background:#0d0a17d9;border:1px solid #3a2f55;backdrop-filter:blur(6px);font-size:15px;white-space:nowrap;max-width:calc(100vw - 20px)}
+#cTop .beltchip{flex-wrap:nowrap}
+#cDots{display:flex;gap:6px}#cDots i{width:11px;height:11px;border-radius:50%;background:#3a2f55}#cDots i.done{background:var(--mag)}#cDots i.on{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+#cLive{width:11px;height:11px;border-radius:50%;background:#ffb35c;flex:0 0 auto}#cLive.on{background:var(--lime);box-shadow:0 0 8px var(--lime)}
+#coach{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(720px,calc(100vw - 32px));padding:16px 20px;border-radius:24px;background:#0d0a17eb;border:1px solid #3a2f55;backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:10px}
+.crow{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#cMove{font:600 clamp(20px,2.4vw,28px) Unbounded,Inter,sans-serif;margin:0;line-height:1.15}
+#cPhase{font-weight:600;font-size:17px;white-space:nowrap;color:var(--dim)}
+#cTip{margin:0;font-size:clamp(21px,2.4vw,28px);font-weight:600;line-height:1.25;min-height:2.5em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#cTip.say{font-weight:500;color:var(--ink)}#cTip.good{color:var(--lime)}#cTip.fix{color:var(--cyan)}#cTip.warn{color:#ffb35c}
+.cbar{height:12px;border-radius:12px;background:#2c2244;overflow:hidden;position:relative}
 .cbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--mag),var(--cyan));transition:width .15s}
-.cbar i.hit{background:var(--lime);box-shadow:0 0 14px var(--lime)}
-#cPhase{font-weight:600;font-size:15px;white-space:nowrap}
+.cbar i.time{background:#6a5f8f}.cbar i.hit{background:var(--lime);box-shadow:0 0 14px var(--lime)}
+.cbtns{display:flex;gap:10px}
+.cbtns button{flex:1;min-height:52px;font-size:17px;font-weight:600;padding:8px 10px}
+#stage.classmode #beats{top:calc(max(10px,env(safe-area-inset-top)) + 54px);left:50%;right:auto;transform:translateX(-50%)}
+/* settings sheet: every less-used control lives here instead of along the bottom of the screen */
+#sheet{position:fixed;inset:0;z-index:7;background:#05030acc;display:flex;align-items:flex-end;justify-content:center}
+.sheetbox{width:min(760px,100%);max-height:88vh;overflow:auto;background:#120d1f;border:1px solid #3a2f55;border-bottom:0;border-radius:24px 24px 0 0;padding:0 max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.sheethead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#120d1f;padding:16px 0 8px;z-index:1}
+.sheethead h3{font:600 22px Unbounded,Inter,sans-serif;margin:0}
+#sheetDone{background:linear-gradient(135deg,#ff2bd6,#7a2bff);border:0;font-weight:600;min-width:110px;min-height:48px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.sgrid h4{grid-column:1/-1;margin:12px 0 0;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.sgrid button,.sgrid select{width:100%;min-height:52px;font-size:17px;border-radius:14px;text-align:left;padding:10px 16px}
+.sgrid .leave{grid-column:1/-1;border-color:#5a3a4a}
+#stage:not(.classmode) #back2{display:none}
 #classEnd{position:fixed;inset:0;z-index:8;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);text-align:center;
   background:radial-gradient(ellipse at 85% 0%,#3b0d4a 0,transparent 55%),radial-gradient(ellipse at 0% 100%,#06323d 0,transparent 50%),#09070ff2}
 #classEnd .wbox{width:min(640px,100%)}
@@ -183,10 +201,27 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
   #chip{max-width:calc(100vw - min(24vw,220px) - 48px)}
 }
 /* TVs and big screens seen from across the room: scale the overlays up */
-@media (min-width:1600px) and (min-height:850px){#chip,#beats,#pip,.guide,#hud,#join,#duoPanel,#toast,#coach{zoom:1.4}}
+@media (min-width:1600px) and (min-height:850px){#chip,#beats,#pip,.guide,#hud,#join,#duoPanel,#toast,#coach,#cTop,.sheetbox{zoom:1.4}}
+/* phone upright: the coach panel is a full-width sheet along the bottom */
+@media (max-width:600px) and (min-height:501px){
+  #coach{left:0;right:0;transform:none;width:auto;bottom:0;border-radius:24px 24px 0 0;border-bottom:0;padding:14px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:9px}
+  #cMove{font-size:19px}#cPhase{font-size:16px}#cTip{font-size:21px}
+  #cTop{font-size:14px;gap:10px;padding:6px 12px}#cTop .bp{display:none}
+  .cbtns button{font-size:16px;min-height:50px}
+}
+/* phone sideways: the coach panel becomes a column on the left, dancers on the right */
+@media (max-height:500px){
+  #coach{left:0;top:0;bottom:0;transform:none;width:min(42vw,360px);border-radius:0 22px 22px 0;border-left:0;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow:auto;gap:8px}
+  .crow{flex-direction:column;gap:2px}#cMove{font-size:18px}#cPhase{font-size:15px}
+  #cTip{font-size:19px;-webkit-line-clamp:5;min-height:0}
+  .cbtns{flex-wrap:wrap;margin-top:auto}.cbtns button{min-height:46px;font-size:15px;flex:1 1 40%}
+  #cTop,#stage.classmode #beats{left:calc(50vw + min(42vw,360px) / 2);font-size:13px;padding:5px 12px}#cTop .bp{display:none}
+  #stage.classmode #toast{left:calc(50vw + min(42vw,360px) / 2)}
+  .sheetbox{max-height:96vh}
+}
 /* compact: phones in portrait (narrow) or landscape (short). Everything shrinks to the corners so the dancer stays in the clear */
 @media (max-width:600px),(max-height:500px){
-  #hud button,#hud select{min-height:38px;padding:6px 12px;font-size:14px}
+  #hud button,#hud select{min-height:44px;padding:6px 16px;font-size:16px}
   .guide{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);padding:5px 12px}
   .guide .msg{font-size:13px}
   #chip{font-size:12px;padding:5px 10px;max-width:calc(100vw - 200px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -197,9 +232,6 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
   #duoPanel,#join{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 52px);transform:none;left:auto;right:max(12px,env(safe-area-inset-right));width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 120px);overflow:auto;padding:16px}
   #join .qr{width:120px;height:120px}#join .code{font-size:30px}
   .door{min-height:0;padding:20px}
-  #coach{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 88px);padding:10px 14px;border-radius:16px}
-  #cMove{font-size:18px;margin:2px 0 0}#cSay{font-size:14px;line-height:1.3}#cTip{font-size:16px;margin:6px 0}
-  .ctop{font-size:12px}.beltchip svg{width:30px;height:19px}.beltchip .bp{width:48px}
 }
 
 </style>
@@ -302,12 +334,12 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
     <div class="status" id="duoStatus">Connecting…</div>
   </div>
   <div id="toast" class="off" role="status"></div>
+  <div id="cTop" class="hidden"><span id="cLive" title="Camera"></span><span id="cBelt"></span><span id="cDots"></span></div>
   <div id="coach" class="hidden">
-    <div class="ctop"><span id="cBelt"></span><span id="cStep"></span></div>
-    <h3 id="cMove"></h3>
-    <p id="cSay"></p>
+    <div class="crow"><h3 id="cMove"></h3><span id="cPhase"></span></div>
     <p id="cTip" role="status" aria-live="polite"></p>
-    <div class="cmeter"><div class="cbar" aria-hidden="true"><i id="cScore"></i></div><span id="cPhase"></span></div>
+    <div class="cbar" aria-hidden="true"><i id="cScore"></i></div>
+    <div class="cbtns"><button id="skipBtn">Next move</button><button id="voiceBtn" aria-pressed="true">Voice: on</button><button class="setopen" aria-haspopup="dialog">⚙ Settings</button></div>
   </div>
   <section id="classEnd" class="hidden" aria-live="polite">
     <div class="wbox">
@@ -322,32 +354,43 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
   <div id="hud">
     <button id="back">← Doors</button>
     <button id="duoBtn" class="hidden">Invite</button>
-    <select id="avatarSel" aria-label="Avatar">
-      <option value="neon">Avatar: Neon</option>
-      <option value="robot">Avatar: Robot (rigged GLB)</option>
-      <option value="file">Avatar: load my .glb…</option>
-    </select>
-    <input type="file" id="glbFile" accept=".glb,.gltf" class="hidden">
-    <select id="camSel" aria-label="Camera" class="hidden"></select>
-    <button id="skipBtn" class="hidden">Next move</button>
-    <button id="voiceBtn" class="hidden" aria-pressed="true">Coach voice: on</button>
-    <button id="askBtn">Check-in questions</button>
-    <button id="seatBtn" aria-pressed="false">Seated: off</button>
-    <select id="boostSel" aria-label="Move boost">
-      <option value="1">Move boost: off</option><option value="1.5">Move boost: 1.5×</option><option value="2">Move boost: 2×</option><option value="2.5">Move boost: 2.5×</option>
-    </select>
-    <select id="musicSel" aria-label="Music">
-      <option value="0.6">Music: on</option><option value="0.3">Music: quiet</option><option value="1">Music: loud</option><option value="0">Music: off</option><option value="file">Music: my own file…</option><option value="club">Music: club beat</option>
-    </select>
-    <input type="file" id="musicFile" accept="audio/*" class="hidden">
-    <button id="cueBtn" aria-pressed="false">Beat cues: off</button>
-    <select id="bpmSel" aria-label="Music style and tempo">
-      <option value="80">Style: Slow soul · 80</option><option value="110">Style: Groove · 110</option><option value="128">Style: House · 128</option><option value="140">Style: High energy · 140</option>
-    </select>
-    <button id="ikBtn" aria-pressed="true">IK: on</button>
-    <button id="mirrorBtn">Mirror: on</button>
-    <button id="pipBtn" class="hidden">Camera view: on</button>
-    <button id="fsBtn">Full screen</button>
+    <button id="setBtn" class="setopen" aria-haspopup="dialog">⚙ Settings</button>
+  </div>
+  <div id="sheet" class="hidden" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheetbox">
+      <div class="sheethead"><h3 id="sheetTitle">Settings</h3><button id="sheetDone">Done</button></div>
+      <div class="sgrid">
+        <button id="back2" class="leave">← Leave the class</button>
+        <h4>How you dance</h4>
+        <button id="seatBtn" aria-pressed="false">Seated: off</button>
+        <select id="boostSel" aria-label="Move boost">
+          <option value="1">Move boost: off</option><option value="1.5">Move boost: 1.5×</option><option value="2">Move boost: 2×</option><option value="2.5">Move boost: 2.5×</option>
+        </select>
+        <button id="mirrorBtn">Mirror: on</button>
+        <button id="askBtn">Check-in questions</button>
+        <h4>Music and beat</h4>
+        <select id="musicSel" aria-label="Music">
+          <option value="0.6">Music: on</option><option value="0.3">Music: quiet</option><option value="1">Music: loud</option><option value="0">Music: off</option><option value="file">Music: my own file…</option><option value="club">Music: club beat</option>
+        </select>
+        <input type="file" id="musicFile" accept="audio/*" class="hidden">
+        <select id="bpmSel" aria-label="Music style and tempo">
+          <option value="80">Style: Slow soul · 80</option><option value="110">Style: Groove · 110</option><option value="128">Style: House · 128</option><option value="140">Style: High energy · 140</option>
+        </select>
+        <button id="cueBtn" aria-pressed="false">Beat cues: off</button>
+        <h4>Your dancer</h4>
+        <select id="avatarSel" aria-label="Avatar">
+          <option value="neon">Avatar: Neon</option>
+          <option value="robot">Avatar: Robot (rigged GLB)</option>
+          <option value="file">Avatar: load my .glb…</option>
+        </select>
+        <input type="file" id="glbFile" accept=".glb,.gltf" class="hidden">
+        <button id="ikBtn" aria-pressed="true">IK: on</button>
+        <h4>Camera and screen</h4>
+        <select id="camSel" aria-label="Camera" class="hidden"></select>
+        <button id="pipBtn" class="hidden">Camera view: on</button>
+        <button id="fsBtn">Full screen</button>
+      </div>
+        </div>
   </div>
 </section>
 
@@ -608,7 +651,13 @@ function buildClub() {
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.85, 0.5, 0.15); composer.addPass(bloom);
   composer.addPass(new OutputPass());
-  const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.fov = w < h ? Math.min(68, 2 * Math.atan(Math.tan(19 * Math.PI / 180) * 1.1 / (w / h)) * 180 / Math.PI) : 38; camera.updateProjectionMatrix(); };
+  // insets = screen space taken by panels (class screen): the camera frames the dancers in the space that is left, and the club still fills the whole screen
+  const resize = () => {
+    const w = innerWidth, h = innerHeight, I = R?.insets || { t: 0, r: 0, b: 0, l: 0 }, fw = Math.max(120, w - I.l - I.r), fh = Math.max(120, h - I.t - I.b);
+    renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = fw / fh;
+    camera.fov = fw < fh ? Math.min(68, 2 * Math.atan(Math.tan(19 * Math.PI / 180) * 1.1 / (fw / fh)) * 180 / Math.PI) : 38;
+    camera.setViewOffset(fw, fh, -I.l, -I.t, w, h); camera.updateProjectionMatrix();
+  };
   addEventListener('resize', resize); resize();
   const col = new THREE.Color(), cA = new THREE.Color(0xff2bd6), cB = new THREE.Color(0x22e4ff), cLime = new THREE.Color(0xc6ff3d);
   // seat for seated mode (stool / wheelchair stand-in)
@@ -638,7 +687,8 @@ function buildClub() {
   }
   // seated: three-quarter view so bent knees read; standing: straight on
   const setView = seated => {
-    if (R?.duo) { if (seated) { camera.position.set(1.4, 1.35, 5.0); controls.target.set(0, 0.85, 0.1); } else { camera.position.set(0, 1.3, 5.4); controls.target.set(0, 0.95, 0); } }
+    if (R?.duo && R.tight) { if (seated) { camera.position.set(1.0, 1.3, 4.3); controls.target.set(0, 0.85, 0.1); } else { camera.position.set(0, 1.25, 4.4); controls.target.set(0, 0.95, 0); } }
+    else if (R?.duo) { if (seated) { camera.position.set(1.4, 1.35, 5.0); controls.target.set(0, 0.85, 0.1); } else { camera.position.set(0, 1.3, 5.4); controls.target.set(0, 0.95, 0); } }
     else if (seated) { camera.position.set(1.9, 1.25, 3.7); controls.target.set(0, 0.8, 0.1); } else { camera.position.set(0, 1.25, 4.4); controls.target.set(0, 0.95, 0); }
     controls.update();
   };
@@ -648,7 +698,7 @@ function buildClub() {
     slots[0].position.x = left ? -x : x; slots[1].position.x = left ? x : -x;
     tags.forEach(tg => { tg.visible = on; }); setView(S.seated);
   };
-  R = { renderer, scene, camera, animate, setView, setDuo, slots, tags, seatedView: S.seated, duo: false }; setView(S.seated);
+  R = { renderer, scene, camera, animate, setView, setDuo, slots, tags, resize, insets: null, seatedView: S.seated, duo: false }; setView(S.seated);
 }
 
 function makeTag(text, color) { // floating name above a dancer
@@ -1436,14 +1486,17 @@ const lesson = {
     this.moves = []; while (this.moves.length < 6) this.moves.push(...order.slice(0, 6 - this.moves.length));
     if (params.has('moves')) this.moves = params.get('moves').split(',').map(id => MOVES.find(m => m.id === id)).filter(Boolean); // testing
     Object.assign(this, { active: true, i: 0, results: [], streak: 0, earned: 0, startPts: prog.pts, d: this.diff() });
-    show($('coach')); show($('classEnd'), false); show($('voiceBtn')); show($('skipBtn'));
+    show($('coach')); show($('cTop')); show($('classEnd'), false); $('stage').classList.add('classmode');
+    if (compactScreen.matches && !$('pip').classList.contains('hidden')) $('pipBtn').click(); // small screens: the camera preview gives way to the dancers (Settings can bring it back)
+    $('cDots').innerHTML = this.moves.map(() => '<i></i>').join('');
     this.go('intro');
-    this.tip(b ? `Welcome back, ${BELTS[b].name} belt` : 'Welcome to class', 'good');
+    this.tip((b ? `Welcome back, ${BELTS[b].name} belt! ` : '') + 'Copy the coach. Move big and take your time. If your balance feels unsteady, dance sitting down.', 'say');
+    requestAnimationFrame(frameStage);
     this.say(`Welcome to class. Copy the coach, move big, and take your time. If your balance feels unsteady, dance sitting down.`);
   },
   go(ph) {
     this.phase = ph; this.pt = 0; const mv = this.moves[this.i];
-    if (ph === 'watch') { this.tip('Watch the coach', 'fix'); this.say(`${mv.name}. ${mv.say}`, true); }
+    if (ph === 'watch') { this.tip(mv.say, 'say'); this.say(`${mv.name}. ${mv.say}`, true); }
     if (ph === 'try') { Object.assign(this, { tt: 0, holdRun: 0, best: 0, samples: [], lastTalk: 0, cur: null }); this.tip('Your turn!', 'good'); this.say('Your turn!'); }
     this.render(true);
   },
@@ -1465,6 +1518,8 @@ const lesson = {
   tick(t, pkt) {
     const dt = this.lastT == null ? 0 : Math.min(0.1, Math.max(0, t - this.lastT)); this.lastT = t;
     if (!this.active || this.phase === 'done') return;
+    this.live = !!pkt;
+    if (this.paused) return this.render(); // Settings open: the class waits
     this.pt += dt;
     const mv = this.moves[this.i], d = this.d;
     if (this.phase === 'intro' && this.pt > 4) return this.go('watch');
@@ -1503,7 +1558,7 @@ const lesson = {
   },
   skip() { if (this.phase === 'try') this.finish(null); else if (this.phase === 'watch' || this.phase === 'intro') this.go('try'); },
   end() {
-    this.phase = 'done'; prog.classes++; saveProg(); show($('coach'), false);
+    this.phase = 'done'; prog.classes++; saveProg(); show($('coach'), false); show($('cTop'), false); frameStage();
     const before = beltOf(this.startPts), after = beltOf(prog.pts), bl = beltLine(prog.pts), up = after > before;
     $('ceTitle').textContent = up ? `You earned your ${BELTS[after].name} belt!` : 'Class complete. Well danced!';
     $('ceBelt').innerHTML = beltSVG(after); $('ceBelt').classList.toggle('promo', up);
@@ -1519,15 +1574,16 @@ const lesson = {
     const now = performance.now(); if (!force && now - (this.drawn || 0) < 100) return; this.drawn = now;
     const mv = this.moves[this.i];
     $('cBelt').innerHTML = beltLine(prog.pts).html;
-    $('cStep').textContent = mv ? `Move ${Math.min(this.i + 1, this.moves.length)} of ${this.moves.length}` : '';
-    $('cMove').textContent = this.phase === 'intro' ? 'Copy the coach' : mv.name;
-    $('cSay').textContent = this.phase === 'intro' ? 'Move big and take your time. If your balance feels unsteady, dance sitting down.' : mv.say;
-    const trying = this.phase === 'try';
-    $('cScore').style.width = trying && this.cur != null ? Math.round(this.cur * 100) + '%' : '0%';
-    $('cScore').classList.toggle('hit', trying && this.cur >= 0.9);
-    $('cPhase').textContent = this.phase === 'watch' ? 'Watch the coach' : this.phase === 'intro' ? 'Get ready'
-      : this.phase === 'result' ? (this.results.at(-1)?.g || '') : this.holdRun > 0 ? `Hold it… ${Math.max(0, this.d.hold - this.holdRun).toFixed(1)}s`
-      : this.cur == null ? 'Paused' : `Your turn · ${Math.ceil(Math.max(0, this.d.win - this.tt))}s`;
+    $('cLive').classList.toggle('on', !!this.live); $('cLive').title = this.live ? 'Camera can see you' : 'Camera cannot see you';
+    $('cDots').querySelectorAll('i').forEach((d, k) => d.className = k < this.i || (k === this.i && this.phase === 'result') ? 'done' : k === this.i && this.phase !== 'intro' ? 'on' : '');
+    $('cDots').setAttribute('aria-label', mv ? `Move ${Math.min(this.i + 1, this.moves.length)} of ${this.moves.length}` : '');
+    $('cMove').textContent = this.phase === 'intro' ? 'Get ready' : mv.name;
+    const trying = this.phase === 'try', watching = this.phase === 'watch' || this.phase === 'intro', bar = $('cScore');
+    bar.style.width = trying && this.cur != null ? Math.round(this.cur * 100) + '%' : watching ? Math.min(100, Math.round(this.pt / 4 * 100)) + '%' : this.phase === 'result' ? '100%' : '0%';
+    bar.classList.toggle('time', watching); bar.classList.toggle('hit', (trying && this.cur >= 0.9) || (this.phase === 'result' && this.results.at(-1)?.g === 'Perfect'));
+    $('cPhase').textContent = this.paused ? 'Paused' : this.phase === 'watch' ? 'Watch the coach' : this.phase === 'intro' ? `${this.moves.length} moves`
+      : this.phase === 'result' ? `${this.results.at(-1)?.g || ''} +${this.results.at(-1)?.pts ?? 0}` : this.holdRun > 0 ? `Hold it… ${Math.max(0, this.d.hold - this.holdRun).toFixed(1)}s`
+      : this.cur == null ? 'Waiting for you' : `Your turn · ${Math.ceil(Math.max(0, this.d.win - this.tt))}s`;
   },
   state() { return { phase: this.phase, i: this.i, move: this.moves[this.i]?.id, cur: this.cur, best: this.best, results: this.results.map(r => [r.mv.id, r.g, r.pts]), pts: prog.pts, belt: BELTS[beltOf(prog.pts)].name }; },
 };
@@ -1536,6 +1592,32 @@ window.__class = { state: () => lesson.state(), skip: () => lesson.skip(), moves
   cross: () => MOVES.map(a => [a.id, MOVES.map(mv => { const P = coachPose(a), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1.5).s.toFixed(2); }).join(' ')]),
   selfTest: () => MOVES.map(mv => { const P = coachPose(mv), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return [mv.id, +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1).s.toFixed(3)]; }) };
 
+// keep the dancers in the clear space between the class panels (and the whole screen when there are none)
+const compactScreen = matchMedia('(max-width:600px),(max-height:500px)');
+function frameStage() {
+  if (!R) return;
+  const I = { t: 0, r: 0, b: 0, l: 0 };
+  if (lesson.active && !$('coach').classList.contains('hidden')) {
+    const c = $('coach').getBoundingClientRect(), tb = $('cTop').getBoundingClientRect();
+    if (c.left < 2 && c.height > innerHeight * 0.75) I.l = c.right; else I.b = Math.max(0, innerHeight - c.top);
+    I.t = Math.max(0, tb.bottom);
+  }
+  R.insets = I; R.resize();
+  const tight = lesson.active && (innerWidth - I.l - I.r) < (innerHeight - I.t - I.b) * 0.9; // upright phone: bring the camera closer so both dancers are bigger
+  if (tight !== !!R.tight) { R.tight = tight; R.setView(S.seated); }
+}
+new ResizeObserver(() => frameStage()).observe($('coach'));
+addEventListener('resize', () => requestAnimationFrame(frameStage));
+// Settings sheet (all modes). In a class, the lesson pauses while it is open
+function openSheet(on) {
+  show($('sheet'), on); lesson.paused = on && lesson.active;
+  if (on) $('sheetDone').focus(); else document.querySelector('#stage.classmode #coach .setopen, #setBtn')?.focus();
+}
+document.querySelectorAll('.setopen').forEach(b => b.onclick = () => openSheet(true));
+$('sheetDone').onclick = () => openSheet(false);
+$('sheet').onclick = e => { if (e.target === $('sheet')) openSheet(false); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').classList.contains('hidden')) openSheet(false); });
+$('back2').onclick = () => { location.href = location.pathname; };
 async function goClass() {
   R || buildClub();
   if (!lesson.av) {
@@ -1547,7 +1629,7 @@ async function goClass() {
   if (!ok) return;
   lesson.start();
 }
-$('voiceBtn').onclick = () => { lesson.voice = !lesson.voice; $('voiceBtn').textContent = 'Coach voice: ' + (lesson.voice ? 'on' : 'off'); $('voiceBtn').setAttribute('aria-pressed', lesson.voice); if (!lesson.voice) speechSynthesis?.cancel(); };
+$('voiceBtn').onclick = () => { lesson.voice = !lesson.voice; $('voiceBtn').textContent = 'Voice: ' + (lesson.voice ? 'on' : 'off'); $('voiceBtn').setAttribute('aria-pressed', lesson.voice); if (!lesson.voice) speechSynthesis?.cancel(); };
 $('skipBtn').onclick = () => lesson.skip();
 $('ceAgain').onclick = () => lesson.start();
 $('ceDoors').onclick = () => { location.href = location.pathname; };
