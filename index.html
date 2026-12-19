@@ -340,7 +340,7 @@ function loading(on, msg, pct) {
 function fail(msg) { loading(true, msg, 100); $('loading').querySelector('h2').textContent = 'The bouncer said no'; }
 
 class OneEuro { // smooths jitter while keeping fast moves snappy
-  constructor(minCut = 2.2, beta = 6, dCut = 1.5) { Object.assign(this, { minCut, beta, dCut, x: null, dx: 0, t: 0 }); }
+  constructor(minCut = 1.9, beta = 4, dCut = 1.2) { Object.assign(this, { minCut, beta, dCut, x: null, dx: 0, t: 0 }); }
   a(cut, dt) { const r = 2 * Math.PI * cut * dt; return r / (r + 1); }
   f(x, t) {
     if (this.x === null) { this.x = x; this.t = t; return x; }
@@ -370,8 +370,8 @@ function packetToBody(pkt, mirror) {
   const cx = hipsSeen || !pkt.s ? pkt.h[0] : pkt.s[0];
   const lateral = (cx - 0.5) * 3.2 * (mirror ? -1 : 1);
   // shoulder height in the picture, in shoulder-widths, so the bounce works at any distance
-  const bob = pkt.s && pkt.s[2] > 0.02 ? pkt.s[1] / pkt.s[2] : null;
-  return { P, V, lateral, hipsSeen, bob };
+  const shY = pkt.s && pkt.s[2] > 0.02 ? pkt.s[1] : null, shW = pkt.s ? pkt.s[2] : 0;
+  return { P, V, lateral, hipsSeen, shY, shW };
 }
 
 function demoBody(t) { // procedural groove used when nobody is dancing
@@ -454,6 +454,14 @@ class BodyFilter {
   }
   run(body, t, o = {}) {
     const { P, V } = body, seated = !!o.seated;
+    // a bad tracker frame (body squashed or blown up) is dropped: reuse the last good one
+    const shoulderM = P[11].distanceTo(P[12]);
+    const torsoM = body.hipsSeen ? mid(P[11], P[12]).distanceTo(mid(P[23], P[24])) : 0.5;
+    if (this.good && (shoulderM < 0.12 || shoulderM > 0.75 || torsoM < 0.25 || torsoM > 0.85 || P[0].y < P[23].y)) { P.forEach((p, i) => p.copy(this.good[i])); }
+    // points the camera is unsure about (a hand out of frame, an arm behind you) hold their last trusted place
+    this.held = this.held || [];
+    for (let i = 0; i < 23; i++) { if (V[i] >= 0.35 || !this.held[i]) this.held[i] = P[i].clone(); else P[i].copy(this.held[i]); }
+    this.good = P.map(p => p.clone());
     if (seated) { // chair or wheelchair: only the upper body is tracked; hips sit still, legs rest on the seat
       if (Math.min(V[23], V[24]) < 0.5) { P[23].set(0.11, 0, 0); P[24].set(-0.11, 0, 0); }
       this.legBlend = 1;
@@ -470,12 +478,17 @@ class BodyFilter {
     // legs out of view: the upper body drives them. When the shoulders drop, the hips drop the same amount
     // and the knees bend (two-bone IK) with the feet planted on the floor. Not in seated mode.
     let dip = 0;
-    if (!seated && body.bob != null) {
+    if (!seated && body.shY != null && Math.min(V[11], V[12]) > 0.5) {
       const dt = this.bobT == null ? 0 : Math.min(0.1, Math.max(0, t - this.bobT)); this.bobT = t;
+      // measure the dip against your widest recent shoulder width, so turning sideways doesn't read as a squat
+      this.refW = Math.max(body.shW, (this.refW || body.shW) * (1 - 0.03 * dt));
+      body.bob = body.shY / this.refW;
       // standing height = tallest recent posture; it only creeps down slowly, so a held squat stays a squat for ~10 s
       this.bobBase = this.bobBase == null ? body.bob : Math.min(body.bob, this.bobBase + 0.04 * dt);
-      dip = Math.min(0.38, Math.max(0, (body.bob - this.bobBase - 0.03) * 0.42)) * this.legBlend; // shoulder-widths to metres, small dead zone
-    }
+      const want = Math.min(0.38, Math.max(0, (body.bob - this.bobBase - 0.03) * 0.42)) * this.legBlend; // shoulder-widths to metres, small dead zone
+      this.dip = (this.dip || 0) + THREE.MathUtils.clamp(want - (this.dip || 0), -1.5 * dt, 1.5 * dt); // a real squat takes a moment: no sudden drops
+      dip = this.dip;
+    } else if (!seated && this.dip) { this.dip *= 0.9; dip = this.dip; }
     if (!seated && o.beat != null) dip += 0.018 * (o.pulse || 0) * this.legBlend; // small bounce on the beat
     if (this.legBlend > 0.01) for (const [h, k, a, he, to, side] of [[23, 25, 27, 29, 31, 0], [24, 26, 28, 30, 32, 1]]) {
       const H = P[h], tap = seated && o.tap ? 0.035 * o.pulse * (o.count % 2 === side ? 1 : 0) : 0;
@@ -773,7 +786,7 @@ function rigFromGLB(gltf) {
     // smooth every joint: tiny wobbles are damped, big fast moves pass straight through
     for (const b of all) {
       const pq = prevQ.get(b); if (!pq) { prevQ.set(b, b.quaternion.clone()); continue; }
-      const ang = pq.angleTo(b.quaternion), a = Math.min(1, 0.55 + ang * 4);
+      const ang = pq.angleTo(b.quaternion), a = Math.min(1, 0.55 + ang * 4, ang > 0.35 ? 0.35 / ang : 1); // no joint turns more than 20° a frame, so a bad frame can't flip a limb
       b.quaternion.copy(pq.slerp(b.quaternion, a)); 
     }
     inner.updateMatrixWorld(true);
