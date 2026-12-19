@@ -99,6 +99,39 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #toast.off{opacity:0;pointer-events:none}
 #wInvite{margin:0 0 14px;color:var(--lime);font-weight:600;font-size:18px}
 
+/* dance class */
+.door.class{border-color:#5a4a1f;background:linear-gradient(160deg,#2a2010,var(--card) 60%)}
+.beltchip{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.beltchip svg{width:38px;height:24px;flex:0 0 auto}
+.beltchip b{color:var(--ink)}
+.beltchip .bp{width:72px;height:6px;border-radius:6px;background:#2c2244;overflow:hidden}.beltchip .bp i{display:block;height:100%;background:var(--lime)}
+#coach{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 108px);width:min(640px,calc(100vw - 24px));padding:14px 20px;border-radius:22px;background:#0d0a17e6;border:1px solid #3a2f55;backdrop-filter:blur(8px);z-index:2}
+.ctop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--dim)}
+#cMove{font:600 clamp(20px,2.6vw,28px) Unbounded,Inter,sans-serif;margin:6px 0 2px}
+#cSay{margin:0;color:var(--dim);font-size:17px}
+#cTip{margin:10px 0 8px;font-size:clamp(19px,2.2vw,24px);font-weight:600;min-height:1.5em;line-height:1.25}
+#cTip.good{color:var(--lime)}#cTip.fix{color:var(--cyan)}#cTip.warn{color:#ffb35c}
+.cmeter{display:flex;align-items:center;gap:12px}
+.cbar{flex:1;height:14px;border-radius:14px;background:#2c2244;overflow:hidden;position:relative}
+.cbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--mag),var(--cyan));transition:width .15s}
+.cbar i.hit{background:var(--lime);box-shadow:0 0 14px var(--lime)}
+#cPhase{font-weight:600;font-size:15px;white-space:nowrap}
+#classEnd{position:fixed;inset:0;z-index:8;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);text-align:center;
+  background:radial-gradient(ellipse at 85% 0%,#3b0d4a 0,transparent 55%),radial-gradient(ellipse at 0% 100%,#06323d 0,transparent 50%),#09070ff2}
+#classEnd .wbox{width:min(640px,100%)}
+#classEnd h2{font-size:clamp(26px,4vw,42px);line-height:1.1;text-wrap:balance}
+#classEnd p{color:var(--dim);font-size:clamp(17px,2vw,20px);margin:12px 0 20px}
+#ceBelt svg{width:min(220px,50vw);height:auto}
+#ceBelt.promo svg{animation:beltIn 1.2s ease-out both;filter:drop-shadow(0 0 24px #ffd93d88)}
+@keyframes beltIn{0%{transform:scale(.3) rotate(-12deg);opacity:0}60%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:none}}
+#ceList{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px;text-align:left}
+#ceList li{display:grid;grid-template-columns:1fr auto 4.5em;gap:12px;padding:10px 16px;border-radius:14px;background:#151024;border:1px solid #2c2244;font-size:17px}
+#ceList li span:last-child{text-align:right;color:var(--lime);font-weight:600}
+#ceList li.tot{background:#1d1530;font-weight:600}
+.g-Perfect{color:var(--lime)}.g-Great{color:var(--cyan)}.g-Good{color:#ffd93d}.g-Nicetry,.g-Skipped{color:var(--dim)}
+#ceBar{display:flex;justify-content:center;margin-bottom:8px}
+#classEnd .wnav{justify-content:center;align-items:center}
+
 /* welcome check-in */
 #welcome{position:fixed;inset:0;z-index:8;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);
   background:radial-gradient(ellipse at 85% 0%,#3b0d4a 0,transparent 55%),radial-gradient(ellipse at 0% 100%,#06323d 0,transparent 50%),#09070ff2}
@@ -150,7 +183,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
   #chip{max-width:calc(100vw - min(24vw,220px) - 48px)}
 }
 /* TVs and big screens seen from across the room: scale the overlays up */
-@media (min-width:1600px) and (min-height:850px){#chip,#beats,#pip,.guide,#hud,#join,#duoPanel,#toast{zoom:1.4}}
+@media (min-width:1600px) and (min-height:850px){#chip,#beats,#pip,.guide,#hud,#join,#duoPanel,#toast,#coach{zoom:1.4}}
 /* compact: phones in portrait (narrow) or landscape (short). Everything shrinks to the corners so the dancer stays in the clear */
 @media (max-width:600px),(max-height:500px){
   #hud button,#hud select{min-height:38px;padding:6px 12px;font-size:14px}
@@ -164,6 +197,9 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
   #duoPanel,#join{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 52px);transform:none;left:auto;right:max(12px,env(safe-area-inset-right));width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 120px);overflow:auto;padding:16px}
   #join .qr{width:120px;height:120px}#join .code{font-size:30px}
   .door{min-height:0;padding:20px}
+  #coach{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 88px);padding:10px 14px;border-radius:16px}
+  #cMove{font-size:18px;margin:2px 0 0}#cSay{font-size:14px;line-height:1.3}#cTip{font-size:16px;margin:6px 0}
+  .ctop{font-size:12px}.beltchip svg{width:30px;height:19px}.beltchip .bp{width:48px}
 }
 
 </style>
@@ -181,6 +217,12 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
   <h1>GoGoGo <span>dance mirror</span></h1>
   <p class="lede">Dance in front of a camera and an avatar copies you on the big screen. Pick how you want to plug in.</p>
   <div class="doors">
+    <button class="door class" data-go="class">
+      <svg viewBox="0 0 56 56" fill="none" stroke="#ffd93d" stroke-width="3"><circle cx="28" cy="11" r="6"/><path d="M28 17v16M14 12l14 10 14-10M20 50l8-17 8 17"/><path d="M4 36h48" stroke="#ff2bd6"/></svg>
+      <h2>Dance class</h2>
+      <p>A coach shows you a move, watches you copy it, and tells you how to make it better, like a real teacher. Built for people with Parkinson's: big, open moves you can do sitting or standing.</p>
+      <span class="tag" id="homeBelt"></span>
+    </button>
     <button class="door" data-go="local">
       <svg viewBox="0 0 56 56" fill="none" stroke="#22e4ff" stroke-width="3"><rect x="6" y="10" width="44" height="28" rx="4"/><path d="M20 46h16M28 38v8"/><circle cx="28" cy="24" r="6" stroke="#ff2bd6"/></svg>
       <h2>Dance on this screen</h2>
@@ -260,6 +302,23 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
     <div class="status" id="duoStatus">Connecting…</div>
   </div>
   <div id="toast" class="off" role="status"></div>
+  <div id="coach" class="hidden">
+    <div class="ctop"><span id="cBelt"></span><span id="cStep"></span></div>
+    <h3 id="cMove"></h3>
+    <p id="cSay"></p>
+    <p id="cTip" role="status" aria-live="polite"></p>
+    <div class="cmeter"><div class="cbar" aria-hidden="true"><i id="cScore"></i></div><span id="cPhase"></span></div>
+  </div>
+  <section id="classEnd" class="hidden" aria-live="polite">
+    <div class="wbox">
+      <div id="ceBelt"></div>
+      <h2 id="ceTitle"></h2>
+      <p id="ceHelp"></p>
+      <ul id="ceList"></ul>
+      <div id="ceBar"></div>
+      <div class="wnav"><button id="ceDoors">← Doors</button><button id="ceAgain" class="bigbtn">Another class</button></div>
+    </div>
+  </section>
   <div id="hud">
     <button id="back">← Doors</button>
     <button id="duoBtn" class="hidden">Invite</button>
@@ -270,6 +329,8 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
     </select>
     <input type="file" id="glbFile" accept=".glb,.gltf" class="hidden">
     <select id="camSel" aria-label="Camera" class="hidden"></select>
+    <button id="skipBtn" class="hidden">Next move</button>
+    <button id="voiceBtn" class="hidden" aria-pressed="true">Coach voice: on</button>
     <button id="askBtn">Check-in questions</button>
     <button id="seatBtn" aria-pressed="false">Seated: off</button>
     <select id="boostSel" aria-label="Move boost">
@@ -1009,7 +1070,12 @@ function startStage() {
     const feet = worldFeet(F.P, 0);
     R.tags[0].position.x = F.lat;
     const withFriend = duo.active && duo.connected;
-    R.slots[1].visible = withFriend;
+    R.slots[1].visible = withFriend || lesson.active;
+    if (lesson.active) { // dance class: the coach demonstrates beside you and watches your real (unboosted) movement
+      lesson.tick(t, live ? latest : null);
+      const Fc = lesson.filt.run(lesson.coachBody(beatT), t, { seated: S.seated, boost: 1, tap: true, pulse: cue.pulse, count, beat: beatT, latScale: 0 });
+      lesson.av.update(Fc.P); R.tags[1].position.x = Fc.lat; feet.push(...worldFeet(Fc.P, 1)); cue.partnerSeated = S.seated;
+    }
     if (withFriend) {
       const pm = duo.partnerMe || {}, plive = duo.pkt && performance.now() - duo.pktAt < 1500;
       cue.partnerSeated = !!pm.seated;
@@ -1035,7 +1101,7 @@ async function goLocal(onPacket) {
   loading(true, 'Opening the camera', 10);
   try {
     const video = $('vid');
-    if (params.get('test') === 'fake') { loading(false); return fakeDancer(onPacket); } // developer test: no camera, a synthetic dancer
+    if (['fake', 'mimic'].includes(params.get('test'))) { loading(false); return fakeDancer(onPacket); } // developer test: no camera, a synthetic dancer
     await startCamera(video, { facingMode: 'user' });
     await getLandmarker();
     loading(false);
@@ -1053,7 +1119,9 @@ function fakeDancer(onPacket) {
   sourceLabel = '(test dancer)'; startStage();
   const phase = Math.random() * 4;
   setInterval(() => {
-    const b = demoBody(stageBeat * 0.5 + phase), w = [];
+    // ?test=mimic: in a dance class, copy the coach's pose exactly (should score Perfect every time)
+    const mimic = params.get('test') === 'mimic' && lesson.active && lesson.phase === 'try';
+    const b = mimic ? { P: coachPose(lesson.moves[lesson.i]) } : demoBody(stageBeat * 0.5 + phase), w = [];
     b.P.forEach(p => w.push(+p.x.toFixed(4), +(-p.y).toFixed(4), +(-p.z).toFixed(4), 1));
     const pkt = { w, h: [0.5 + 0.08 * Math.sin(stageBeat), 0.55], s: [0.5, 0.3, 0.2] };
     latest = pkt; latestAt = performance.now(); onPacket && onPacket(pkt);
@@ -1232,6 +1300,259 @@ async function goDuo(code) {
   duo.start(code);
 }
 
+/* ---------- dance class: a coach shows a move, watches you, corrects and praises, and awards points and belts ----------
+   Built first for people with Parkinson's: big, open, upper-body moves (they work seated or standing), slow pacing,
+   steady rhythm, and coaching that keeps asking for bigger movement. Scores use your real tracked movement
+   (before Move boost), so the coach keeps nudging you to move big even when the avatar is boosted. */
+const BELTS = [
+  { name: 'White', pts: 0, c: '#f3efff' }, { name: 'Yellow', pts: 400, c: '#ffd93d' }, { name: 'Orange', pts: 1000, c: '#ff8a1f' },
+  { name: 'Green', pts: 2000, c: '#2bd67a' }, { name: 'Blue', pts: 3500, c: '#2b8cff' }, { name: 'Purple', pts: 5500, c: '#a64dff' },
+  { name: 'Brown', pts: 8000, c: '#9a6a3a' }, { name: 'Black', pts: 11000, c: '#16121f' } ];
+const prog = { pts: 0, classes: 0, perfects: 0, bestStreak: 0 };
+try { Object.assign(prog, JSON.parse(localStorage.getItem('gogogo-progress') || '{}')); } catch (e) {}
+if (params.has('pts')) prog.pts = Math.max(0, +params.get('pts') || 0); // testing: start at any belt
+const saveProg = () => { try { localStorage.setItem('gogogo-progress', JSON.stringify(prog)); } catch (e) {} };
+const beltOf = pts => BELTS.reduce((b, x, i) => pts >= x.pts ? i : b, 0);
+function beltSVG(i) {
+  const c = BELTS[i].c, edge = i === 7 ? '#8a7fa8' : '#0007';
+  return `<svg viewBox="0 0 64 40" aria-hidden="true"><rect x="1" y="11" width="62" height="12" rx="3" fill="${c}" stroke="${edge}"/>` +
+    `<path d="M29 22l-7 16h7l4-13zM35 22l7 16h-7l-4-13z" fill="${c}" stroke="${edge}"/><rect x="24" y="7" width="16" height="20" rx="4" fill="${c}" stroke="${edge}"/>` +
+    (i === 7 ? '<rect x="52" y="11" width="6" height="12" fill="#e0263a"/>' : '') + '</svg>';
+}
+function beltLine(pts) {
+  const b = beltOf(pts), nx = BELTS[b + 1];
+  const pct = nx ? Math.round(100 * (pts - BELTS[b].pts) / (nx.pts - BELTS[b].pts)) : 100;
+  return { b, nx, pct, html: `<span class="beltchip">${beltSVG(b)}<span><b>${BELTS[b].name} belt</b> · ${pts} pts</span><span class="bp" title="${nx ? (nx.pts - pts) + ' points to ' + nx.name : 'Top belt'}"><i style="width:${pct}%"></i></span></span>` };
+}
+
+/* body measurements, in your own left/right (camera not mirrored); angles in degrees */
+const CS = { L: { sh: 11, el: 13, wr: 15, other: 12, out: 1, name: 'left', hands: [17, 19, 21] }, R: { sh: 12, el: 14, wr: 16, other: 11, out: -1, name: 'right', hands: [18, 20, 22] } };
+const deg = r => r * 180 / Math.PI;
+function measure(P) {
+  const across = P[11].clone().sub(P[12]), flat = across.clone().setY(0).normalize();
+  const fwd = new THREE.Vector3().crossVectors(flat, UP).normalize(), sw = Math.max(0.15, across.length());
+  const M = { sw, gap: P[15].distanceTo(P[16]) / sw, tilt: deg(Math.atan2(across.y, Math.hypot(across.x, across.z))), twist: deg(Math.atan2(across.z, across.x)) };
+  for (const k of ['L', 'R']) {
+    const s = CS[k], ua = P[s.el].clone().sub(P[s.sh]), fa = P[s.wr].clone().sub(P[s.el]), wa = P[s.wr].clone().sub(P[s.sh]).normalize();
+    M[k] = { elev: deg(ua.angleTo(DOWN)), fore: deg(fa.angleTo(DOWN)), whole: deg(wa.angleTo(DOWN)), bend: deg(ua.angleTo(fa)),
+      out: wa.dot(flat) * s.out, fwd: wa.dot(fwd), own: P[s.wr].distanceTo(P[s.sh]) / sw, cross: P[s.wr].distanceTo(P[s.other]) / sw,
+      face: P[s.wr].distanceTo(P[0]) / sw, above: (P[s.wr].y - P[0].y) / sw };
+  }
+  return M;
+}
+// a check passes fully inside [min, max] and fades to zero `tol` beyond it; lo / hi are what the coach says when you're under / over
+const chk = (f, min, max, tol, lo, hi) => ({ f, min, max, tol, lo, hi });
+const arm = (k, key, min, max, tol, lo, hi) => chk(M => M[k][key], min, max, tol, lo && lo.replace(/\{s\}/g, CS[k].name), hi && hi.replace(/\{s\}/g, CS[k].name));
+const both = (...a) => ['L', 'R'].map(k => arm(k, ...a));
+const flip = k => k === 'L' ? 'R' : 'L';
+const MOVES = [
+  { id: 'reach', belt: 0, name: 'Reach for the sky', say: 'Lift both arms straight up, as high as they go. Stretch tall.',
+    checks: [...both('elev', 150, 180, 40, 'Bigger! Lift your {s} arm higher, right up to the sky'), ...both('bend', 0, 30, 40, null, 'Straighten your {s} elbow and reach')],
+    coach: { L: [[0.15, 1, 0], [0.1, 1, 0]], R: [[0.15, 1, 0], [0.1, 1, 0]] } },
+  { id: 'wings', belt: 0, name: 'Open wings', say: 'Stretch both arms wide to the sides at shoulder height. Open your chest.',
+    checks: [...both('elev', 75, 108, 35, 'Raise your {s} arm up to shoulder height', 'Lower your {s} arm a little, level with your shoulder'),
+      ...both('bend', 0, 30, 40, null, 'Straighten your {s} elbow, reach to the wall'), ...both('out', 0.75, 1, 0.5, 'Open your {s} arm wider, out to the side')],
+    coach: { L: [[1, 0.02, 0], [1, 0.02, 0]], R: [[1, 0.02, 0], [1, 0.02, 0]] } },
+  { id: 'shoulders', belt: 0, name: 'Hands on shoulders', say: 'Put each hand on its own shoulder and lift your elbows out wide.',
+    checks: [...both('own', 0, 0.45, 0.6, null, 'Bring your {s} hand to your {s} shoulder'), ...both('elev', 50, 115, 35, 'Lift your {s} elbow out wider', 'Lower your {s} elbow a little')],
+    coach: { L: [[1, -0.35, 0.25], [-0.217, 0.13, -0.014]], R: [[1, -0.35, 0.25], [-0.217, 0.13, -0.014]] } },
+  { id: 'clap', belt: 0, name: 'Clap up high', say: 'Bring your hands together, high above your head.',
+    checks: [chk(M => M.gap, 0, 0.5, 0.8, null, 'Bring your hands closer together'), ...both('above', 0.1, 9, 0.6, 'Lift your {s} hand higher, above your head')],
+    coach: { L: [[0.15, 1, 0.15], [-0.201, 0.165, 0]], R: [[0.15, 1, 0.15], [-0.201, 0.165, 0]] } },
+  ...['R', 'L'].map(k => ({ id: 'jab' + k, belt: 1, name: `Jab ${CS[k].name}`, say: `Punch your ${CS[k].name} fist straight out in front. Keep the other hand up by your chin.`,
+    checks: [arm(k, 'whole', 65, 115, 35, 'Lift your {s} fist up to shoulder height', 'Lower your {s} fist to shoulder height'),
+      arm(k, 'bend', 0, 35, 40, null, 'Punch all the way out, straighten your {s} arm'), arm(k, 'fwd', 0.7, 1, 0.5, 'Punch your {s} fist straight forward'),
+      arm(flip(k), 'face', 0, 0.75, 0.6, null, `Keep your {s} hand up by your chin`)],
+    coach: { [k]: [[0, 0.02, 1], [0, 0.02, 1]], [flip(k)]: [[0.02, -0.2, 0.2], [-0.11, 0.26, 0]] } })),
+  { id: 'double', belt: 1, name: 'Double punch', say: 'Punch both fists straight out in front of you, strong and big.',
+    checks: [...both('whole', 65, 115, 35, 'Lift your {s} fist up to shoulder height', 'Lower your {s} fist to shoulder height'),
+      ...both('bend', 0, 35, 40, null, 'Punch all the way out, straighten your {s} arm'), ...both('fwd', 0.7, 1, 0.5, 'Push your {s} fist straight out in front')],
+    coach: { L: [[-0.05, 0.02, 1], [-0.05, 0.02, 1]], R: [[-0.05, 0.02, 1], [-0.05, 0.02, 1]] } },
+  ...['R', 'L'].map(k => ({ id: 'disco' + k, belt: 2, name: `Disco point ${CS[k].name}`, say: `Point your ${CS[k].name} arm up high and out to the side. ${CS[flip(k)].name[0].toUpperCase() + CS[flip(k)].name.slice(1)} arm points down low.`,
+    checks: [arm(k, 'elev', 122, 168, 35, 'Bigger! Point your {s} arm up higher', 'Bring your {s} arm out to the side a little'), arm(k, 'bend', 0, 30, 40, null, 'Straighten your {s} arm'),
+      arm(k, 'out', 0.35, 1, 0.5, 'Point your {s} arm out to the side, not in front'), arm(flip(k), 'elev', 12, 60, 30, 'Move your {s} hand a little out from your side', 'Point your {s} arm down low')],
+    coach: { [k]: [[0.6, 0.85, 0.1], [0.6, 0.85, 0.1]], [flip(k)]: [[0.45, -0.85, 0.15], [0.45, -0.85, 0.15]] } })),
+  { id: 'hug', belt: 2, name: 'Give yourself a hug', say: 'Cross your arms and hold the opposite shoulders. Squeeze.',
+    checks: both('cross', 0, 0.6, 0.7, null, 'Reach your {s} hand over to your other shoulder'),
+    coach: { L: [[-0.16, -0.1, 0.21], [-0.22, 0.12, -0.11]], R: [[-0.16, -0.14, 0.24], [-0.22, 0.14, -0.13]] } },
+  { id: 'cactus', belt: 3, name: 'Cactus arms', say: 'Elbows out at shoulder height, hands pointing up to the ceiling. Squeeze your shoulder blades.',
+    checks: [...both('elev', 70, 112, 35, 'Lift your {s} elbow up to shoulder height', 'Lower your {s} elbow to shoulder height'),
+      ...both('fore', 140, 180, 40, 'Point your {s} hand up to the ceiling')],
+    coach: { L: [[1, 0, 0.05], [0, 1, 0]], R: [[1, 0, 0.05], [0, 1, 0]] } },
+  ...['R', 'L'].map(k => ({ id: 'lean' + k, belt: 4, name: `Side stretch ${CS[k].name}`, say: `Reach your ${CS[flip(k)].name} arm up and over your head, and lean to your ${CS[k].name}.`,
+    checks: [chk(M => M.tilt * CS[flip(k)].out, 10, 40, 15, `Lean a little further to your ${CS[k].name}`, 'Not so far, lean gently'),
+      arm(flip(k), 'elev', 130, 180, 40, 'Lift your {s} arm up and over')],
+    coach: { [flip(k)]: [[0.3, 1, 0], [-0.4, 1, 0]], tilt: 18 * CS[flip(k)].out } })),
+  ...['R', 'L'].map(k => ({ id: 'twist' + k, belt: 5, name: `Twist ${CS[k].name}`, say: `Fists up by your chest, and turn your whole chest to the ${CS[k].name}.`,
+    checks: [chk(M => M.twist * CS[flip(k)].out, 18, 70, 15, `Turn your chest further to the ${CS[k].name}`, 'Not so far, turn gently'), ...both('face', 0, 1.1, 0.7, null, 'Keep your {s} fist up near your chest')],
+    coach: { L: [[0.02, -0.2, 0.2], [-0.11, 0.26, 0]], R: [[0.02, -0.2, 0.2], [-0.11, 0.26, 0]], twist: -32 * CS[flip(k)].out } })),
+];
+// the coach's demonstration pose for a move, in your own left/right
+function coachPose(mv) {
+  const P = demoBody(0).P;
+  for (const k of ['L', 'R']) {
+    const s = CS[k], a = mv.coach[k]; if (!a) continue;
+    const d1 = new THREE.Vector3(a[0][0] * s.out, a[0][1], a[0][2]).normalize(), d2 = new THREE.Vector3(a[1][0] * s.out, a[1][1], a[1][2]).normalize();
+    P[s.el].copy(P[s.sh]).addScaledVector(d1, 0.28); P[s.wr].copy(P[s.el]).addScaledVector(d2, 0.26);
+    for (const h of s.hands) P[h].copy(P[s.wr]).addScaledVector(d2, 0.07);
+  }
+  const hm = mid(P[23], P[24]);
+  for (const [ax, a] of [[new THREE.Vector3(0, 0, 1), mv.coach.tilt], [UP, mv.coach.twist]]) if (a) {
+    const q = new THREE.Quaternion().setFromAxisAngle(ax, a * Math.PI / 180);
+    for (const i of UPPER) P[i].sub(hm).applyQuaternion(q).add(hm);
+  }
+  return P;
+}
+const mirrorP = P => P.map((_, i) => P[SWAP[i]].clone().setX(-P[SWAP[i]].x));
+function scoreMove(mv, pkt, K) {
+  const body = packetToBody(pkt, false), V = body.V;
+  if (Math.min(V[11], V[12]) < 0.4) return { s: null, tip: 'I need to see your shoulders. Sit or stand where the camera sees your head and chest' };
+  if ([13, 14, 15, 16].some(i => V[i] < 0.35)) return { s: null, tip: "I can't see both hands. Move back a little so your arms stay in the picture" };
+  const M = measure(body.P); let min = 1, sum = 0, worst = null, wv = 2;
+  for (const c of mv.checks) {
+    const v = c.f(M), d = v < c.min ? c.min - v : v > c.max ? v - c.max : 0, sc = Math.max(0, 1 - d / (c.tol * K));
+    sum += sc; min = Math.min(min, sc); if (sc < wv) { wv = sc; worst = d ? (v < c.min ? c.lo : c.hi) : null; }
+  }
+  return { s: 0.6 * min + 0.4 * sum / mv.checks.length, tip: wv < 0.92 ? worst : null, M };
+}
+const GRADES = [{ min: 0.9, name: 'Perfect', pts: 100 }, { min: 0.75, name: 'Great', pts: 50 }, { min: 0.55, name: 'Good', pts: 20 }, { min: 0, name: 'Nice try', pts: 5 }];
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const LIVE_PRAISE = ['Yes! Hold it there', 'Beautiful, keep holding', "That's it, nice and big!", 'Lovely shape, stay there', 'Strong! Hold it'];
+const NEAR = ['Nearly! ', 'Think big! ', 'So close. ', 'Good, now '];
+const DONE_SAY = { Perfect: ['Perfect! Textbook move', 'Perfect! You nailed it', 'Perfect! That was beautiful'], Great: ['Great job! Really close', 'Great! Nearly perfect'],
+  Good: ['Good work! You are getting there', 'Good! Now make it bigger'], 'Nice try': ['Nice try. Keep at it', 'Good effort. Keep going'], Skipped: ['Skipped. On to the next one'] };
+const NEON_COACH = { arm: 0xffd93d, leg: 0xff8a1f, body: 0xffb35c, hand: 0xffffff, trail: [0xffd93d, 0xff8a1f] };
+const lc = s => s ? s[0].toLowerCase() + s.slice(1) : s;
+
+const lesson = {
+  active: false, voice: true, phase: 'idle', moves: [], results: [], i: 0, pt: 0, filt: new BodyFilter(), av: null,
+  diff() {
+    const b = beltOf(prog.pts), range = S.boost >= 2.5 ? 1.4 : S.boost >= 1.5 ? 1.2 : 1; // gentle movers get a little more room
+    return { K: (1.5 - b * 0.1) * range, hold: +(1 + b * 0.2).toFixed(1), win: 10 - b * 0.4 };
+  },
+  start() {
+    const b = beltOf(prog.pts), pool = MOVES.filter(m => m.belt <= b), fresh = pool.filter(m => m.belt === b && b > 0);
+    const order = [...fresh.sort(() => Math.random() - 0.5), ...pool.filter(m => !fresh.includes(m)).sort(() => Math.random() - 0.5)];
+    this.moves = []; while (this.moves.length < 6) this.moves.push(...order.slice(0, 6 - this.moves.length));
+    if (params.has('moves')) this.moves = params.get('moves').split(',').map(id => MOVES.find(m => m.id === id)).filter(Boolean); // testing
+    Object.assign(this, { active: true, i: 0, results: [], streak: 0, earned: 0, startPts: prog.pts, d: this.diff() });
+    show($('coach')); show($('classEnd'), false); show($('voiceBtn')); show($('skipBtn'));
+    this.go('intro');
+    this.tip(b ? `Welcome back, ${BELTS[b].name} belt` : 'Welcome to class', 'good');
+    this.say(`Welcome to class. Copy the coach, move big, and take your time. If your balance feels unsteady, dance sitting down.`);
+  },
+  go(ph) {
+    this.phase = ph; this.pt = 0; const mv = this.moves[this.i];
+    if (ph === 'watch') { this.tip('Watch the coach', 'fix'); this.say(`${mv.name}. ${mv.say}`, true); }
+    if (ph === 'try') { Object.assign(this, { tt: 0, holdRun: 0, best: 0, samples: [], lastTalk: 0, cur: null }); this.tip('Your turn!', 'good'); this.say('Your turn!'); }
+    this.render(true);
+  },
+  tip(text, kind) { if (text === this.tipText) return; this.tipText = text; $('cTip').textContent = text; $('cTip').className = kind || ''; },
+  say(text, force) {
+    if (!this.voice || !window.speechSynthesis) return;
+    const now = performance.now(); if (!force && (text === this.lastSaid && now - this.saidAt < 6000 || now - this.saidAt < 3000)) return;
+    this.lastSaid = text; this.saidAt = now;
+    const u = new SpeechSynthesisUtterance(text); u.rate = 0.95; u.volume = 1;
+    u.onstart = () => music.volume(S.musicVol * 0.35); u.onend = u.onerror = () => music.volume(S.musicVol); // music dips while the coach talks
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  },
+  coachBody(beat) {
+    const mv = this.moves[this.i], posing = mv && (this.phase === 'watch' || this.phase === 'try');
+    const P = posing ? coachPose(mv) : demoBody(beat + 0.25).P;
+    if (posing) { const lift = 0.012 * Math.sin(Math.PI * beat); for (const i of UPPER) P[i].y += lift; } // a small breath on the beat so the coach looks alive
+    return { P: mirror ? mirrorP(P) : P, V: P.map(() => 1), lateral: 0 };
+  },
+  tick(t, pkt) {
+    const dt = this.lastT == null ? 0 : Math.min(0.1, Math.max(0, t - this.lastT)); this.lastT = t;
+    if (!this.active || this.phase === 'done') return;
+    this.pt += dt;
+    const mv = this.moves[this.i], d = this.d;
+    if (this.phase === 'intro' && this.pt > 4) return this.go('watch');
+    if (this.phase === 'watch' && this.pt > 4) return this.go('try');
+    if (this.phase === 'result' && this.pt > 3.2) { this.i++; return this.i < this.moves.length ? this.go('watch') : this.end(); }
+    if (this.phase !== 'try') return this.render();
+    const r = pkt ? scoreMove(mv, pkt, d.K) : { s: null, tip: "I can't see you. Sit or stand where the camera can see your head, chest and arms" };
+    this.cur = r.s;
+    if (r.s != null) { // the clock only runs while you are in view
+      this.tt += dt;
+      this.holdRun = r.s >= 0.9 ? this.holdRun + dt : 0;
+      this.samples.push([this.tt, r.s]); while (this.samples.length && this.samples[0][0] < this.tt - d.hold) this.samples.shift();
+      if (this.samples.length > 3 && this.tt > d.hold * 0.8) this.best = Math.max(this.best, this.samples.reduce((a, x) => a + x[1], 0) / this.samples.length);
+    }
+    if (this.pt - this.lastTalk > 1.8) {
+      this.lastTalk = this.pt;
+      if (r.s == null) { this.tip(r.tip, 'warn'); this.say(r.tip); }
+      else if (r.s >= 0.9) { const p = pickOne(LIVE_PRAISE); this.tip(p, 'good'); this.say(p); }
+      else { const tp = r.tip || 'Match the coach', p = r.s >= 0.7 && !tp.includes('!') ? pickOne(NEAR) + lc(tp) : tp; this.tip(p, 'fix'); this.say(p); }
+    }
+    if (this.holdRun >= d.hold) return this.finish(Math.max(this.best, 0.9));
+    if (this.tt >= d.win) return this.finish(this.best, r.tip);
+    this.render();
+  },
+  finish(score, lastTip) {
+    const skipped = score == null, g = skipped ? { name: 'Skipped', pts: 0 } : GRADES.find(x => score >= x.min);
+    this.streak = g.name === 'Perfect' ? this.streak + 1 : 0;
+    const bonus = this.streak > 1 ? Math.min(100, 25 * (this.streak - 1)) : 0, pts = g.pts + bonus;
+    prog.pts += pts; this.earned += pts; if (g.name === 'Perfect') prog.perfects++; prog.bestStreak = Math.max(prog.bestStreak, this.streak); saveProg();
+    this.results.push({ mv: this.moves[this.i], g: g.name, pts });
+    const line = pickOne(DONE_SAY[g.name]);
+    this.tip(line + (g.name !== 'Perfect' && !skipped && lastTip ? `. Tip: ${lc(lastTip.replace(/^Bigger! /, ''))}` : ''), g.name === 'Perfect' || g.name === 'Great' ? 'good' : 'fix');
+    this.say(line, true);
+    toast(`${g.name}${pts ? ` +${pts}` : ''}${bonus ? ` (streak ×${this.streak})` : ''}`);
+    this.go('result');
+  },
+  skip() { if (this.phase === 'try') this.finish(null); else if (this.phase === 'watch' || this.phase === 'intro') this.go('try'); },
+  end() {
+    this.phase = 'done'; prog.classes++; saveProg(); show($('coach'), false);
+    const before = beltOf(this.startPts), after = beltOf(prog.pts), bl = beltLine(prog.pts), up = after > before;
+    $('ceTitle').textContent = up ? `You earned your ${BELTS[after].name} belt!` : 'Class complete. Well danced!';
+    $('ceBelt').innerHTML = beltSVG(after); $('ceBelt').classList.toggle('promo', up);
+    $('ceHelp').textContent = up ? (after === 7 ? 'Black belt. You worked your way up from white. That takes real dedication.' : `New moves unlock at ${BELTS[after].name} belt, and the coach gets a little stricter.`)
+      : bl.nx ? `${bl.nx.pts - prog.pts} more points to your ${bl.nx.name} belt.` : 'You are a black belt. Keep your moves sharp.';
+    $('ceList').innerHTML = this.results.map(r => `<li><span>${r.mv.name}</span><b class="g-${r.g.replace(' ', '')}">${r.g}</b><span>+${r.pts}</span></li>`).join('') +
+      `<li class="tot"><span>This class</span><b>${this.results.filter(r => r.g === 'Perfect').length} perfect</b><span>+${this.earned}</span></li>`;
+    $('ceBar').innerHTML = bl.html;
+    show($('classEnd')); $('ceAgain').focus();
+    this.say(up ? `Congratulations! You earned your ${BELTS[after].name} belt!` : `Class complete. You earned ${this.earned} points.`, true);
+  },
+  render(force) {
+    const now = performance.now(); if (!force && now - (this.drawn || 0) < 100) return; this.drawn = now;
+    const mv = this.moves[this.i];
+    $('cBelt').innerHTML = beltLine(prog.pts).html;
+    $('cStep').textContent = mv ? `Move ${Math.min(this.i + 1, this.moves.length)} of ${this.moves.length}` : '';
+    $('cMove').textContent = this.phase === 'intro' ? 'Copy the coach' : mv.name;
+    $('cSay').textContent = this.phase === 'intro' ? 'Move big and take your time. If your balance feels unsteady, dance sitting down.' : mv.say;
+    const trying = this.phase === 'try';
+    $('cScore').style.width = trying && this.cur != null ? Math.round(this.cur * 100) + '%' : '0%';
+    $('cScore').classList.toggle('hit', trying && this.cur >= 0.9);
+    $('cPhase').textContent = this.phase === 'watch' ? 'Watch the coach' : this.phase === 'intro' ? 'Get ready'
+      : this.phase === 'result' ? (this.results.at(-1)?.g || '') : this.holdRun > 0 ? `Hold it… ${Math.max(0, this.d.hold - this.holdRun).toFixed(1)}s`
+      : this.cur == null ? 'Paused' : `Your turn · ${Math.ceil(Math.max(0, this.d.win - this.tt))}s`;
+  },
+  state() { return { phase: this.phase, i: this.i, move: this.moves[this.i]?.id, cur: this.cur, best: this.best, results: this.results.map(r => [r.mv.id, r.g, r.pts]), pts: prog.pts, belt: BELTS[beltOf(prog.pts)].name }; },
+};
+window.__class = { state: () => lesson.state(), skip: () => lesson.skip(), moves: MOVES.map(m => m.id),
+  // self-check: every coach demo pose should pass its own move's checks
+  cross: () => MOVES.map(a => [a.id, MOVES.map(mv => { const P = coachPose(a), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1.5).s.toFixed(2); }).join(' ')]),
+  selfTest: () => MOVES.map(mv => { const P = coachPose(mv), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return [mv.id, +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1).s.toFixed(3)]; }) };
+
+async function goClass() {
+  R || buildClub();
+  if (!lesson.av) {
+    lesson.av = makeNeon(NEON_COACH); R.slots[1].add(lesson.av.group);
+    R.slots[1].remove(R.tags[1]); R.tags[1] = makeTag('Coach', '#ffd93d'); R.slots[1].add(R.tags[1]);
+  }
+  R.setDuo(true, false); // coach on the left, you on the right
+  const ok = await goLocal();
+  if (!ok) return;
+  lesson.start();
+}
+$('voiceBtn').onclick = () => { lesson.voice = !lesson.voice; $('voiceBtn').textContent = 'Coach voice: ' + (lesson.voice ? 'on' : 'off'); $('voiceBtn').setAttribute('aria-pressed', lesson.voice); if (!lesson.voice) speechSynthesis?.cancel(); };
+$('skipBtn').onclick = () => lesson.skip();
+$('ceAgain').onclick = () => lesson.start();
+$('ceDoors').onclick = () => { location.href = location.pathname; };
+{ const bl = beltLine(prog.pts); $('homeBelt').innerHTML = bl.html; }
+
 /* ---------- phone (camera + tracker, sends pose data) ---------- */
 let facing = 'user';
 async function goPhone() {
@@ -1379,11 +1700,11 @@ $('fsBtn').onclick = () => { (document.fullscreenElement ? document.exitFullscre
 $('avatarSel').onchange = e => { if (e.target.value === 'file') $('glbFile').click(); else setAvatar(e.target.value); };
 $('glbFile').onchange = e => { const f = e.target.files[0]; if (f) setAvatar('file', f); };
 $('back').onclick = $('pback').onclick = () => { location.href = location.pathname; };
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'f') $('fsBtn').click(); if (e.key === 'm') $('mirrorBtn').click(); if (e.key === 's') $('seatBtn').click(); if (e.key === 'b') $('cueBtn').click(); });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'f') $('fsBtn').click(); if (e.key === 'm') $('mirrorBtn').click(); if (e.key === 's') $('seatBtn').click(); if (e.key === 'b') $('cueBtn').click(); if (lesson.active && e.key === 'n') lesson.skip(); if (lesson.active && e.key === 'v') $('voiceBtn').click(); });
 document.querySelectorAll('.door').forEach(d => d.onclick = () => {
   const m = d.dataset.go;
   if (m === 'duo') { const code = newCode(); try { sessionStorage.setItem('gogogo-myroom', code); } catch (e) {} history.replaceState(null, '', '?room=' + code + keepTest()); music.unlock(); return runWelcome(() => goDuo(code)); }
-  const go = { local: () => goLocal(), screen: goScreen, phone: goPhone }[m];
+  const go = { local: () => goLocal(), screen: goScreen, phone: goPhone, class: goClass }[m];
   history.replaceState(null, '', '?mode=' + m);
   if (m !== 'phone') music.unlock(); // this tap is what lets the browser play sound
   m === 'phone' ? go() : runWelcome(go);
@@ -1400,7 +1721,7 @@ if (/^[A-Z0-9]{5}$/.test(room)) { // opened an invite link (or came back to your
   if (mine) { $('invite').querySelector('h2').textContent = 'Back to your dance room'; $('invite').querySelector('p').textContent = 'Your friend can use the same link to join you.'; }
   $('inviteGo').onclick = () => { music.unlock(); show($('invite'), false); show($('wInvite'), !S.profileDone); startAfterWelcome(() => { show($('wInvite'), false); goDuo(room); }); };
 }
-else if (mode === 'local') startAfterWelcome(() => goLocal()); else if (mode === 'screen') startAfterWelcome(goScreen); else if (mode === 'phone') goPhone(); else if (mode === 'demo') startStage();
+else if (mode === 'local') startAfterWelcome(() => goLocal()); else if (mode === 'class') startAfterWelcome(goClass); else if (mode === 'screen') startAfterWelcome(goScreen); else if (mode === 'phone') goPhone(); else if (mode === 'demo') startStage();
 </script>
 </body>
 </html>
