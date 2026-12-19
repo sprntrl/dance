@@ -548,7 +548,7 @@ class BodyFilter {
     if (this.good && (shoulderM < 0.12 || shoulderM > 0.75 || torsoM < 0.25 || torsoM > 0.85 || P[0].y < P[23].y)) { P.forEach((p, i) => p.copy(this.good[i])); }
     // points the camera is unsure about (a hand out of frame, an arm behind you) hold their last trusted place
     this.held = this.held || [];
-    for (let i = 0; i < 23; i++) { if (V[i] >= 0.35 || !this.held[i]) this.held[i] = P[i].clone(); else P[i].copy(this.held[i]); }
+    for (let i = 0; i < 23; i++) { if (V[i] >= 0.2 || !this.held[i]) this.held[i] = P[i].clone(); else P[i].copy(this.held[i].lerp(P[i], 0.15)); } // unsure: ease toward the guess instead of jumping
     this.good = P.map(p => p.clone());
     if (seated) { // chair or wheelchair: only the upper body is tracked; hips sit still, legs rest on the seat
       if (Math.min(V[23], V[24]) < 0.5) { P[23].set(0.11, 0, 0); P[24].set(-0.11, 0, 0); }
@@ -924,16 +924,18 @@ async function setPartnerAvatar(look) {
 }
 
 /* ---------- pose tracking ---------- */
-let landmarker = null;
+let landmarker = null, lmModel = 'lite', lmMake = null;
 async function getLandmarker() {
   if (landmarker) return landmarker;
   loading(true, 'Loading the pose tracker (first time takes a few seconds)', 30);
   const { FilesetResolver, PoseLandmarker } = await import('@mediapipe/tasks-vision');
   const fileset = await FilesetResolver.forVisionTasks(MP_WASM);
   loading(true, 'Loading the body-tracking model', 60);
-  const opts = delegate => ({ baseOptions: { modelAssetPath: isMobile ? MODEL_LITE : MODEL_FULL, delegate }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
-  try { landmarker = await PoseLandmarker.createFromOptions(fileset, opts('GPU')); }
-  catch (e) { console.warn('GPU delegate failed, using CPU', e); landmarker = await PoseLandmarker.createFromOptions(fileset, opts('CPU')); }
+  // iPhones are fast enough for the more accurate full model; if tracking drops below ~16 fps we switch to lite (see runTracker)
+  lmModel = /iPhone|iPad|iPod/i.test(navigator.userAgent) || !isMobile ? 'full' : 'lite';
+  const opts = (delegate, model = lmModel) => ({ baseOptions: { modelAssetPath: model === 'full' ? MODEL_FULL : MODEL_LITE, delegate }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+  lmMake = async model => { try { return await PoseLandmarker.createFromOptions(fileset, opts('GPU', model)); } catch (e) { console.warn('GPU delegate failed, using CPU', e); return PoseLandmarker.createFromOptions(fileset, opts('CPU', model)); } };
+  landmarker = await lmMake(lmModel);
   return landmarker;
 }
 let stream = null;
@@ -957,7 +959,7 @@ function drawSkeleton(cv, video, lm) {
   for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) { c.beginPath(); c.arc(lm[i].x * w, lm[i].y * h, c.lineWidth * 1.4, 0, 7); c.fill(); }
 }
 function runTracker(video, overlay, onPacket) {
-  let lastVT = -1, frames = 0, fpsT = performance.now(), stopped = false;
+  let lastVT = -1, frames = 0, fpsT = performance.now(), stopped = false, slowSecs = 0;
   const tick = () => {
     if (stopped) return;
     if (video.readyState >= 2 && video.currentTime !== lastVT) {
@@ -973,7 +975,11 @@ function runTracker(video, overlay, onPacket) {
       });
       frames++;
     }
-    const now = performance.now(); if (now - fpsT > 1000) { runTracker.fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now; }
+    const now = performance.now(); if (now - fpsT > 1000) { runTracker.fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now;
+      // too slow for the full model on this device: quietly swap to the lite one
+      slowSecs = runTracker.fps < 16 && lmModel === 'full' ? slowSecs + 1 : 0;
+      if (slowSecs >= 4 && lmMake) { lmModel = 'lite'; slowSecs = 0; lmMake('lite').then(l => { const old = landmarker; landmarker = l; old?.close?.(); console.log('[tracker] switched to lite model'); }); }
+    }
     requestAnimationFrame(tick);
   };
   tick();
