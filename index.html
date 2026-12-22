@@ -168,6 +168,23 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 .wnav{display:flex;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
 .wnav button:disabled{opacity:.35;cursor:default}
 
+/* make a dancer from a photo */
+#makeHome{margin-top:18px;border-color:var(--mag);font-size:17px}
+#maker{position:fixed;inset:0;z-index:9;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);
+  background:radial-gradient(ellipse at 85% 0%,#3b0d4a 0,transparent 55%),radial-gradient(ellipse at 0% 100%,#06323d 0,transparent 50%),var(--bg)}
+#maker .wbox{width:min(620px,100%)}
+#maker h2{font-size:clamp(28px,4.4vw,46px);line-height:1.1;text-wrap:balance}
+#maker p,#maker li{font-size:18px}#maker p{color:var(--dim);margin:12px 0 18px}#maker ul{margin:0 0 20px;padding-left:1.2em}
+#mkPick{width:100%;min-height:60px;font-size:20px;border-radius:18px}
+#mkPhoto{display:block;max-width:100%;max-height:34vh;margin:16px auto;border-radius:18px}
+#maker label.ok{display:flex;gap:14px;align-items:flex-start;margin:18px 0;font-size:17px}
+#maker label.ok input{flex:0 0 auto;width:28px;height:28px;min-height:0;margin:0;accent-color:var(--mag)}
+#mkPass{width:100%;margin-bottom:16px}
+#mkErr{color:#ffb35c!important;font-weight:600}
+#maker .bigbtn:disabled{opacity:.35;cursor:default}
+#mkBar{height:10px;border-radius:10px;background:#2c2244;overflow:hidden;margin:22px 0 10px}
+#mkBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mag),var(--cyan));transition:width .6s}
+
 /* loading */
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:10;text-align:center;padding:24px}
 #loading .rope{width:220px;height:6px;border-radius:6px;background:#2a1f3d;margin:22px auto 10px;overflow:hidden}
@@ -263,6 +280,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
     </button>
   </div>
   <form id="roomForm"><label for="roomIn">Got a code from a friend?</label><input id="roomIn" maxlength="5" placeholder="CODE" autocomplete="off"><button>Join their dance</button></form>
+  <button id="makeHome" class="hidden">Make a dancer from your photo</button>
   <p class="note" id="fileNote"></p>
 </section>
 
@@ -271,6 +289,29 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
     <h2>Your friend invited you to dance</h2>
     <p>Their dancer and yours will share one dance floor. We'll ask to use your camera. Only your body's movement is shared, never your picture.</p>
     <button class="bigbtn" id="inviteGo">Join the dance</button>
+  </div>
+</section>
+
+<section id="maker" class="hidden" role="dialog" aria-modal="true" aria-labelledby="mkTitle">
+  <div class="wbox">
+    <h2 id="mkTitle"></h2>
+    <p id="mkHelp" role="status"></p>
+    <div id="mkForm">
+      <ul>
+        <li>Your whole body, head to feet</li>
+        <li>Facing the camera, arms a little away from your sides</li>
+        <li>Just you, on a plain background</li>
+      </ul>
+      <button id="mkPick">Choose a photo</button>
+      <input type="file" id="mkFile" accept="image/*" class="hidden">
+      <img id="mkPhoto" class="hidden" alt="The photo you chose">
+      <label class="ok"><input type="checkbox" id="mkOk"><span>This is a photo of me, or of an adult who said yes. It can be sent to GoGoGo's server and to Meshy, the company that turns it into a 3D dancer. GoGoGo doesn't keep the photo, and asks Meshy to delete it when the dancer is ready. The dancer is stored online until I delete it.</span></label>
+      <input id="mkPass" class="hidden" type="text" autocomplete="off" placeholder="Passcode" aria-label="Passcode">
+    </div>
+    <div id="mkBar" class="hidden" role="progressbar" aria-label="Making your dancer" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <p id="mkErr" role="alert"></p>
+    <button id="mkGo" class="bigbtn">Make my dancer</button>
+    <div class="wnav"><button id="mkClose">Close</button><button id="mkDelete">Delete my dancer</button></div>
   </div>
 </section>
 
@@ -365,9 +406,11 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
         <select id="avatarSel" aria-label="Avatar">
           <option value="neon">Avatar: Neon</option>
           <option value="robot">Avatar: Robot (rigged GLB)</option>
+          <option value="mine" hidden>Avatar: My dancer</option>
           <option value="file">Avatar: load my .glb…</option>
         </select>
         <input type="file" id="glbFile" accept=".glb,.gltf" class="hidden">
+        <button id="makeBtn" class="hidden">Make a dancer from a photo</button>
         <button id="ikBtn" aria-pressed="true">IK: on</button>
         <h4>Camera and screen</h4>
         <select id="camSel" aria-label="Camera" class="hidden"></select>
@@ -408,12 +451,22 @@ const MODEL_FULL = 'https://storage.googleapis.com/mediapipe-models/pose_landmar
 const MODEL_LITE = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 const ROBOT_GLB = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/Xbot.glb';
 const PEER_PREFIX = 'gogogo-dance-v1-';
+// Address of your avatar server (see avatar-server/README.md), e.g. 'https://gogogo-avatars.YOUR-NAME.workers.dev'.
+// While this is empty, "Make a dancer from your photo" stays hidden and everything else works as before.
+const AVATAR_SERVER = '';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const S = { seated: false, boost: 1, cues: false, bpm: 110, look: 'neon', profileDone: false, musicVol: 0.6, ik: true };
 try { Object.assign(S, JSON.parse(localStorage.getItem('gogogo-settings') || '{}')); } catch (e) {}
+// the dancer made from your photo: job = your private key to it, av = the id a friend's screen can load
+const isId = v => typeof v === 'string' && /^[0-9a-f]{32}$/.test(v);
+const mine = { job: null, av: null };
+try { const m = JSON.parse(localStorage.getItem('gogogo-dancer') || '{}'); if (isId(m.job)) mine.job = m.job; if (isId(m.av)) mine.av = m.av; } catch (e) {}
+const saveMine = () => { try { localStorage.setItem('gogogo-dancer', JSON.stringify(mine)); } catch (e) {} };
+const dancerUrl = av => `${AVATAR_SERVER}/avatars/${av}.glb`;
+if (S.look === 'mine' && !(AVATAR_SERVER && mine.av)) S.look = 'neon';
 if (params.has('seated')) S.seated = params.get('seated') === '1';
 if (params.has('boost')) S.boost = Math.min(3, Math.max(1, +params.get('boost') || 1));
 if (params.has('cues')) S.cues = params.get('cues') === '1';
@@ -891,34 +944,41 @@ function rigFromGLB(gltf) {
 }
 
 /* ---------- avatars on stage ---------- */
-let avatar = null, neon = null;
-async function setAvatar(kind, file) {
+let avatar = null, neon = null, curLook = null, curAv = null, avatarLoad = 0;
+// kind: neon | robot | file (a .glb picked by the user) | mine (made from a photo; id = whose dancer, yours unless a phone sent one)
+async function setAvatar(kind, file, id = mine.av) {
+  const load = ++avatarLoad; curLook = kind; curAv = kind === 'mine' ? id : null;
   if (avatar && avatar !== neon) R.slots[0].remove(avatar.group);
   if (!neon) { neon = makeNeon(); R.slots[0].add(neon.group); }
   neon.group.visible = kind === 'neon'; avatar = neon; applySettings();
   if (kind === 'neon') return;
-  const url = kind === 'robot' ? ROBOT_GLB : URL.createObjectURL(file);
+  const url = kind === 'robot' ? ROBOT_GLB : kind === 'mine' ? dancerUrl(id) : URL.createObjectURL(file);
   try {
     chip('Loading avatar…');
     const gltf = await new GLTFLoader().loadAsync(url);
+    if (load !== avatarLoad) return; // another dancer was picked while this one loaded
     const rig = rigFromGLB(gltf); R.slots[0].add(rig.group); avatar = rig; neon.group.visible = false; applySettings();
   } catch (e) {
-    console.error(e); neon.group.visible = true; avatar = neon; $('avatarSel').value = 'neon';
+    if (load !== avatarLoad) return;
+    console.error(e); neon.group.visible = true; avatar = neon; curLook = 'neon'; curAv = null; $('avatarSel').value = 'neon';
     chip('Avatar did not load: ' + (e.message || e).toString().slice(0, 160));
   }
 }
 window.__setAvatar = setAvatar;
-// the friend's dancer: Neon in its own colours, or the Robot (a .glb of their own can't be sent, so it shows as the Robot)
-let partnerAv = null, partnerNeon = null, partnerLook = null;
-async function setPartnerAvatar(look) {
-  if (look === partnerLook) return; partnerLook = look;
+// the friend's dancer: Neon in its own colours, the Robot, or the one made from their photo (loaded from our avatar server
+// by id, never from an address they send). A .glb file of their own can't be sent, so it shows as the Robot
+let partnerAv = null, partnerNeon = null, partnerLook;
+async function setPartnerAvatar(look, av) {
+  const url = look === 'mine' && AVATAR_SERVER && isId(av) ? dancerUrl(av) : look === 'robot' || look === 'mine' ? ROBOT_GLB : null;
+  if (url === partnerLook) return; partnerLook = url;
   if (!partnerNeon) { partnerNeon = makeNeon(NEON_FRIEND); R.slots[1].add(partnerNeon.group); }
   if (partnerAv && partnerAv !== partnerNeon) R.slots[1].remove(partnerAv.group);
   partnerAv = partnerNeon; partnerNeon.group.visible = true;
-  if (look !== 'robot') return;
+  if (!url) return;
   try {
-    const rig = rigFromGLB(await new GLTFLoader().loadAsync(ROBOT_GLB));
-    if (partnerLook !== 'robot') return;
+    const gltf = await new GLTFLoader().loadAsync(url);
+    if (partnerLook !== url) return;
+    const rig = rigFromGLB(gltf);
     R.slots[1].add(rig.group); partnerAv = rig; partnerNeon.group.visible = false;
   } catch (e) { console.warn('friend avatar did not load', e); }
 }
@@ -1089,7 +1149,7 @@ function startStage() {
   show($('home'), false); show($('stage'));
   keepAwake(); // stop the phone screen dimming mid-dance
   if (!R) buildClub();
-  if (!avatar) { $('avatarSel').value = S.look === 'robot' ? 'robot' : 'neon'; setAvatar($('avatarSel').value); }
+  if (!avatar) { $('avatarSel').value = S.look; setAvatar(S.look); }
   musicWanted = true; applyMusic();
   const filt = new BodyFilter(), demoFilt = new BodyFilter(), clock = new THREE.Timer();
   let lastChip = 0, beatT = 0, lastCount = -1;
@@ -1192,7 +1252,7 @@ function goScreen() {
   peer.on('error', e => { console.warn(e); if (e.type === 'unavailable-id') { peer.destroy(); goScreen(); } else $('joinNote').textContent = 'Connection problem: ' + e.type + '. Reload to try again.'; });
   peer.on('connection', conn => {
     conn.on('open', () => { sourceLabel = 'from phone'; show($('join'), false); });
-    conn.on('data', d => { if (d && d.w) { latest = d; latestAt = performance.now(); } });
+    conn.on('data', d => { if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { latest = d; latestAt = performance.now(); } });
     conn.on('close', () => { sourceLabel = 'phone disconnected'; show($('join')); });
   });
 }
@@ -1221,14 +1281,14 @@ const duo = {
   chipText() { return this.connected ? (this.partnerLive ? '<b>♥</b> Dancing with your friend' : '<b>♥</b> Friend connected (their camera can\'t see them yet)') : 'Waiting for your friend'; },
   send(m) { if (this.conn && this.conn.open) try { this.conn.send(m); } catch (e) {} },
   sendPose(pkt) { const now = performance.now(); if (!pkt || !this.connected || now - this.lastPose < 33) return; this.lastPose = now; this.send({ t: 'p', w: pkt.w, h: pkt.h, s: pkt.s }); },
-  sendMe() { this.send({ t: 'me', seated: S.seated, boost: S.boost, look: avatar && avatar !== neon ? 'robot' : 'neon' }); },
+  sendMe() { this.send({ t: 'me', seated: S.seated, boost: S.boost, ...(curLook === 'mine' && avatar !== neon ? { look: 'mine', av: curAv } : { look: avatar && avatar !== neon ? 'robot' : 'neon' }) }); },
   sendClock() { if (this.role === 'host') this.send({ t: 'clock', beat: music.beat() ?? stageBeat, bpm: S.bpm }); },
   styleChanged() { if (!this.connected) return; if (this.role === 'host') this.sendClock(); else this.send({ t: 'style', bpm: S.bpm }); },
   onData(m) {
     if (!m || typeof m !== 'object') return;
     this.lastHeard = performance.now();
     if (m.t === 'p' && Array.isArray(m.w) && m.w.length === 132) { this.pkt = m; this.pktAt = this.lastHeard; }
-    else if (m.t === 'me') { this.partnerMe = m; setPartnerAvatar(m.look === 'robot' ? 'robot' : 'neon'); }
+    else if (m.t === 'me') { this.partnerMe = m; setPartnerAvatar(['robot', 'mine'].includes(m.look) ? m.look : 'neon', m.av); }
     else if (m.t === 'ping') this.send({ t: 'pong', a: m.a });
     else if (m.t === 'pong') { this.rtts.push(performance.now() - m.a); if (this.rtts.length > 6) this.rtts.shift(); }
     else if (m.t === 'clock' && this.role === 'guest' && isFinite(m.beat) && [80, 110, 128, 140].includes(m.bpm)) {
@@ -1652,7 +1712,8 @@ async function goPhone() {
     const peer = new Peer({ debug: 1 });
     peer.on('open', () => {
       conn = peer.connect(PEER_PREFIX + code, { serialization: 'json', reliable: false });
-      conn.on('open', () => { $('phoneStatus').textContent = '✓ Live on screen ' + code + '. Upper body is enough. Step back to add your legs.'; show($('codeForm'), false); navigator.wakeLock?.request('screen').catch(() => {}); });
+      conn.on('open', () => { if (S.look === 'mine') [0, 1500, 4000].forEach(ms => setTimeout(() => conn.open && conn.send({ dancer: mine.av }), ms)); // this link can drop messages, so say it a few times
+        $('phoneStatus').textContent = '✓ Live on screen ' + code + '. Upper body is enough. Step back to add your legs.'; show($('codeForm'), false); navigator.wakeLock?.request('screen').catch(() => {}); });
       conn.on('close', () => { $('phoneStatus').textContent = 'Disconnected. Enter the code again.'; show($('codeForm')); });
     });
     peer.on('error', e => { $('phoneStatus').textContent = e.type === 'peer-unavailable' ? 'No screen with code ' + code + '. Check the code on the TV.' : 'Connection problem: ' + e.type; show($('codeForm')); });
@@ -1694,7 +1755,10 @@ const QUESTIONS = [
     { label: 'Robot', sub: 'A rigged 3D character', set: { look: 'robot' } } ] },
 ];
 const BPM_NAME = { 80: 'calm', 110: 'groovy', 128: 'upbeat', 140: 'high energy' };
+const MY_DANCER = { label: 'My dancer', sub: 'Made from your photo', set: { look: 'mine' } };
 function runWelcome(done) {
+  const looks = QUESTIONS[QUESTIONS.length - 1].opts, at = looks.indexOf(MY_DANCER), have = !!(AVATAR_SERVER && mine.av);
+  if (have && at < 0) looks.push(MY_DANCER); else if (!have && at >= 0) looks.splice(at, 1);
   const W = $('welcome'), draft = { ...S }; let qi = 0;
   show(W); show($('home'), false);
   const render = () => {
@@ -1705,7 +1769,7 @@ function runWelcome(done) {
       $('wHelp').textContent = 'Your answers stay in this browser only. Nothing is sent anywhere.';
       const rows = [draft.seated ? 'Dancing seated, upper body tracked' : 'Dancing standing, whole body tracked',
         draft.boost > 1 ? `Move boost ${draft.boost}×, small moves look bigger` : 'Moves shown as they are',
-        draft.cues ? 'Beat lights on' : 'Beat lights off', `Beat speed ${draft.bpm} (${BPM_NAME[draft.bpm] || 'custom'})`, `Dancer: ${draft.look === 'robot' ? 'Robot' : 'Neon'}`];
+        draft.cues ? 'Beat lights on' : 'Beat lights off', `Beat speed ${draft.bpm} (${BPM_NAME[draft.bpm] || 'custom'})`, `Dancer: ${{ robot: 'Robot', mine: 'My dancer' }[draft.look] || 'Neon'}`];
       $('wOpts').innerHTML = `<ul class="sum">${rows.map(r => `<li>${r}</li>`).join('')}</ul><button class="opt go" id="wGo"><b>Let's dance</b><span>Step into the club</span></button>`;
       $('wGo').onclick = finish; $('wGo').focus(); return;
     }
@@ -1719,7 +1783,7 @@ function runWelcome(done) {
   const finish = () => {
     music.unlock(); Object.assign(S, draft, { profileDone: true }); applySettings();
     show(W, false); removeEventListener('keydown', keys);
-    if (avatar && (avatar === neon) !== (S.look === 'neon')) { $('avatarSel').value = S.look; setAvatar(S.look); }
+    if (avatar && curLook !== S.look) { $('avatarSel').value = S.look; setAvatar(S.look); }
     done && done();
   };
   const keys = e => { const n = +e.key; if (qi < QUESTIONS.length && n >= 1 && n <= QUESTIONS[qi].opts.length) pick(n - 1); if (e.key === 'Escape') finish(); };
@@ -1729,6 +1793,93 @@ function runWelcome(done) {
   render();
 }
 $('askBtn').onclick = () => runWelcome();
+
+/* ---------- make a dancer from your photo ----------
+   The photo is shrunk here (which also strips its location data), sent to the avatar server, and comes back a few
+   minutes later as a rigged .glb. It keeps going if the panel is closed, and picks up again after a reload. */
+const maker = {
+  photo: null, busy: false, pct: 0, timer: 0, sure: false, from: null,
+  async api(path, opts) {
+    let res, data; // an unreachable server and a server that says no are different problems
+    try { res = await fetch(AVATAR_SERVER + path, opts); data = await res.json(); } catch (e) { throw new Error('Could not reach the dancer maker. Check your internet connection.'); }
+    if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong. Please try again.'), { code: data.code });
+    return data;
+  },
+  get working() { return !!mine.job && !mine.av; },
+  open() { this.from = document.activeElement; this.sure = false; $('mkErr').textContent = ''; lesson.paused = lesson.active; show($('maker')); this.draw(); $('mkClose').focus(); },
+  close() { show($('maker'), false); lesson.paused = lesson.active && !$('sheet').classList.contains('hidden'); this.from?.focus?.(); },
+  draw() {
+    const w = this.working, has = !!mine.av, label = w ? `Making your dancer… ${this.pct}%` : has ? 'My dancer' : 'Make a dancer from your photo';
+    show($('makeHome')); show($('makeBtn')); $('makeHome').textContent = $('makeBtn').textContent = label;
+    $('avatarSel').querySelector('option[value="mine"]').hidden = !has;
+    $('mkTitle').textContent = w ? 'Making your dancer' : has ? 'Your dancer is ready' : 'Make a dancer that looks like you';
+    $('mkHelp').textContent = w ? 'This takes a few minutes. You can close this and dance while you wait.' : has ? 'Pick "My dancer" when you start dancing. To make a new one, delete this one first.' : 'Pick a photo and we turn it into a 3D dancer that copies your moves. A good photo has:';
+    show($('mkForm'), !w && !has); show($('mkBar'), w); $('mkBar').firstElementChild.style.width = this.pct + '%'; $('mkBar').setAttribute('aria-valuenow', this.pct);
+    show($('mkGo'), !w && !has); $('mkGo').disabled = this.busy || !this.photo || !$('mkOk').checked; $('mkGo').textContent = this.busy ? 'Sending your photo…' : 'Make my dancer';
+    show($('mkDelete'), w || has); $('mkDelete').textContent = this.sure ? 'Tap again to ' + (w ? 'cancel' : 'delete') : w ? 'Cancel' : 'Delete my dancer';
+  },
+  async pick(file) {
+    this.photo = null; $('mkErr').textContent = ''; show($('mkPhoto'), false);
+    const url = URL.createObjectURL(file), img = new Image();
+    try {
+      img.src = url; await img.decode();
+      const k = Math.min(1, 1536 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement('canvas');
+      cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+      const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0, cv.width, cv.height);
+      this.photo = await new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('empty')), 'image/jpeg', 0.9));
+      if ($('mkPhoto').src) URL.revokeObjectURL($('mkPhoto').src);
+      $('mkPhoto').src = URL.createObjectURL(this.photo); show($('mkPhoto')); $('mkPick').textContent = 'Choose a different photo';
+    } catch (e) { $('mkErr').textContent = 'This browser could not open that photo. Try a JPG or PNG.'; }
+    URL.revokeObjectURL(url); this.draw();
+  },
+  async go() {
+    if (this.busy || !this.photo || !$('mkOk').checked) return;
+    this.busy = true; $('mkErr').textContent = ''; this.draw();
+    try {
+      const pass = $('mkPass').value.trim(), { job } = await this.api('/jobs', { method: 'POST', body: this.photo, headers: { 'Content-Type': 'image/jpeg', ...(pass && { 'X-Passcode': encodeURIComponent(pass) }) } });
+      Object.assign(mine, { job, av: null }); saveMine(); this.pct = 0; this.wait(4000);
+    } catch (e) { $('mkErr').textContent = e.message; if (e.code === 'passcode') { show($('mkPass')); $('mkPass').focus(); } }
+    this.busy = false; this.draw(); this.showErr();
+  },
+  wait(ms) { clearTimeout(this.timer); this.timer = setTimeout(() => this.check(), ms); },
+  async check() {
+    const job = mine.job; if (!this.working) return;
+    try {
+      const r = await this.api('/jobs/' + job); if (mine.job !== job) return; // cancelled while we were asking
+      this.pct = r.progress || 0; $('mkErr').textContent = '';
+      if (r.status === 'done' && isId(r.avatar)) {
+        mine.av = r.avatar; saveMine(); this.forgetPhoto(); S.look = 'mine'; applySettings();
+        if (avatar) { $('avatarSel').value = 'mine'; setAvatar('mine'); }
+        toast('Your dancer is ready!');
+      } else if (r.status === 'failed') { this.drop(); $('mkErr').textContent = r.error; toast('Your dancer could not be made. See Settings.'); }
+      else this.wait(5000);
+    } catch (e) {
+      if (mine.job !== job) return;
+      if (e.code === 'missing') { this.drop(); $('mkErr').textContent = 'That dancer is gone. You can make a new one.'; }
+      else { $('mkErr').textContent = e.message + ' Trying again…'; this.wait(15000); }
+    }
+    this.draw(); this.showErr();
+  },
+  showErr() { if ($('mkErr').textContent) $('mkErr').scrollIntoView({ block: 'center' }); }, // on phones it can be below the fold
+  drop() { Object.assign(mine, { job: null, av: null }); saveMine(); this.pct = 0; clearTimeout(this.timer); },
+  forgetPhoto() { this.photo = null; $('mkOk').checked = false; $('mkFile').value = ''; if ($('mkPhoto').src) URL.revokeObjectURL($('mkPhoto').src); $('mkPhoto').removeAttribute('src'); show($('mkPhoto'), false); $('mkPick').textContent = 'Choose a photo'; },
+  async remove() {
+    if (!this.sure) { this.sure = true; return this.draw(); }
+    this.sure = false; $('mkErr').textContent = '';
+    try { await this.api('/jobs/' + mine.job, { method: 'DELETE' }); } catch (e) { if (e.code !== 'missing') { $('mkErr').textContent = e.message + ' Nothing was deleted.'; return this.draw(); } }
+    this.drop(); this.forgetPhoto();
+    if (S.look === 'mine') { S.look = 'neon'; applySettings(); }
+    if (curLook === 'mine') { $('avatarSel').value = 'neon'; setAvatar('neon'); }
+    this.draw();
+  },
+};
+if (AVATAR_SERVER) {
+  $('makeHome').onclick = $('makeBtn').onclick = () => maker.open(); $('mkClose').onclick = () => maker.close();
+  $('mkPick').onclick = () => $('mkFile').click(); $('mkFile').onchange = e => { const f = e.target.files[0]; if (f) maker.pick(f); };
+  $('mkOk').onchange = () => maker.draw(); $('mkGo').onclick = () => maker.go(); $('mkDelete').onclick = () => maker.remove();
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('maker').classList.contains('hidden')) maker.close(); });
+  maker.draw(); if (maker.working) maker.wait(500);
+}
 
 /* ---------- controls ---------- */
 function applySettings() {
@@ -1774,7 +1925,7 @@ $('mirrorBtn').onclick = () => { mirror = !mirror; applyMirror(); };
 $('pipBtn').onclick = () => { const on = $('pip').classList.contains('hidden'); show($('pip'), on); $('pipBtn').textContent = 'Camera view: ' + (on ? 'on' : 'off'); };
 if (!document.documentElement.requestFullscreen) show($('fsBtn'), false); // iPhone Safari has no full screen for pages
 $('fsBtn').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {}); };
-$('avatarSel').onchange = e => { if (e.target.value === 'file') $('glbFile').click(); else setAvatar(e.target.value); };
+$('avatarSel').onchange = e => { if (e.target.value === 'file') $('glbFile').click(); else { S.look = e.target.value; applySettings(); setAvatar(S.look); } };
 $('glbFile').onchange = e => { const f = e.target.files[0]; if (f) setAvatar('file', f); };
 $('back').onclick = $('pback').onclick = () => { location.href = location.pathname; };
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'f') $('fsBtn').click(); if (e.key === 'm') $('mirrorBtn').click(); if (e.key === 's') $('seatBtn').click(); if (e.key === 'b') $('cueBtn').click(); if (lesson.active && e.key === 'n') lesson.skip(); if (lesson.active && e.key === 'v') $('voiceBtn').click(); });

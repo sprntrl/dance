@@ -121,7 +121,7 @@ Two people on different computers dance next to each other. Each screen shows **
 3. Your friend opens the link and taps one big **Join the dance** button. If they don't have the link, they can type the code into **Got a code from a friend?** on the home page.
 4. When they arrive, a "Your friend has joined" message pops up and their avatar appears beside yours. The **Invite** button at the bottom brings the panel back.
 
-**What gets shared:** only 33 body points (about 1 KB, 30 times a second), each person's Seated and Move-boost choice, and which dancer they picked. No video, picture or sound leaves either computer. Each friend's own Seated and Move-boost settings follow their avatar to the other screen.
+**What gets shared:** only 33 body points (about 1 KB, 30 times a second), each person's Seated and Move-boost choice, and which dancer they picked (for a dancer made from a photo, the id your friend's browser uses to load it). No video, picture or sound is shared between the computers. Each friend's own Seated and Move-boost settings follow their avatar to the other screen.
 
 **Music in time:** both computers make the same club music themselves, so no audio is sent. The person who opened the room first keeps the beat. The other computer measures the delay between them and keeps its music lined up to within a few hundredths of a second. If either person changes **Style**, both change. A song loaded with "my own file…" plays only on that computer and can't be kept in time.
 
@@ -147,6 +147,14 @@ How it connects: the two devices find each other through PeerJS's free public ma
 
 Smart TV browsers vary a lot (some lack WebGL or WebRTC). If yours struggles, use a computer plugged into the TV, or cast a Chrome tab or AirPlay the Mac's screen.
 
+## Make a dancer from a photo
+
+People can turn a full-body photo of themselves into a dancer that copies their moves. The button is on the home page and under **Settings → Your dancer**. It takes a few minutes, carries on if the panel is closed, and survives a reload. A friend in the same room sees the made dancer, and so does the big screen when a phone connects.
+
+It stays hidden until you set up the small server in [`avatar-server/`](avatar-server/README.md) and put its address in `AVATAR_SERVER` near the top of the script in `index.html`.
+
+**This is the one feature that sends a picture off the device.** The photo goes to your server and to Meshy only after the person ticks a consent box. Your server never stores it, and asks Meshy to delete it once the dancer is ready. The finished dancer stays in your storage until the person deletes it. Its owner key is kept in that browser only, so clearing the browser's data means you would have to delete it for them.
+
 ## Swapping in your own Blender avatar
 
 1. Give the character a humanoid armature. Any of these bone-naming styles works:
@@ -169,10 +177,12 @@ How retargeting works: each frame it turns the tracked hips and shoulders into h
 - In seated mode the legs are posed, not tracked, so leg movements from the chair won't show yet.
 - One dancer per camera, and two homes per room for now. A group room (4 to 6 people) would need a small server in the middle rather than direct links.
 - The friend's avatar arrives about 0.1 to 0.2 s after their real move (network travel), so it is a touch behind the beat. A later version can delay your own music to match.
-- A friend's custom .glb avatar shows as the Robot on the other screen, because the file isn't sent.
+- A friend's own .glb file shows as the Robot on the other screen, because the file isn't sent. A dancer made from a photo does show.
 - Low light and baggy clothes reduce accuracy. A plain background and a well-lit room help a lot.
 
 ## What was tested
+
+Make a dancer from a photo, tested in headless Chrome with the server running locally and a stand-in for Meshy: consent, upload, reload partway, dancing with the result, a friend loading it, deleting it, a photo that fails, daily limits, and many simultaneous checks paying for only one rig. Not tested: the real Meshy service, a real person's photo, the deployed server, or passing a dancer from a phone to the big screen.
 
 Dance with a friend, tested in headless Chrome with two and three separate browser windows and a self-run copy of the PeerJS matchmaking server:
 - Two windows find each other from the same link and each shows both avatars side by side, with the room holder on the left on both screens.

@@ -1,0 +1,23 @@
+name = "gogogo-avatars"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+# Pages allowed to start a new dancer (comma separated, no trailing slash)
+ALLOWED_ORIGINS = "https://sprntrl.github.io"
+# Every dancer costs Meshy credits, so these caps are your spending limit
+MAX_PER_DAY = "10"
+MAX_PER_PERSON_PER_DAY = "3"
+MESHY_MODEL = "latest"
+
+[[r2_buckets]]
+binding = "STORE"
+bucket_name = "gogogo-avatars"
+
+# Finishes dancers whose owner closed the page, and removes photos and models from Meshy
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Secrets, set with "npx wrangler secret put NAME" (never write them in this file):
+#   MESHY_API_KEY   required
+#   PASSCODE        optional; if set, people must type it to make a dancer
