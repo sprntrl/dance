@@ -77,7 +77,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #pip:not(.big) #pipInfo{display:none}
 #pipHint{position:absolute;top:4px;right:6px;font:600 11px system-ui,sans-serif;color:#fffc;background:#0008;padding:1px 6px;border-radius:8px;pointer-events:none}
 #pip.big #pipHint{display:none}
-#stage.classmode #pip:not(.big){top:calc(max(10px,env(safe-area-inset-top)) + 44px)}
+#stage.classmode #pip:not(.big){top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 70px);height:min(15vh,110px);width:auto}
 #join{position:fixed;top:50%;right:clamp(16px,5vw,64px);transform:translateY(-50%);width:min(340px,90vw);padding:24px;border-radius:24px;background:#fbf7f0fa;border:1px solid var(--line);text-align:center;backdrop-filter:blur(8px)}
 #join .code{font-family:'Barlow Semi Condensed',sans-serif;font-size:44px;letter-spacing:.12em;color:var(--teal);margin:6px 0}
 #join .qr{background:#fff;border-radius:14px;padding:10px;width:200px;height:200px;margin:12px auto}
@@ -122,12 +122,12 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 .beltchip .bp{width:72px;height:6px;border-radius:6px;background:var(--line);overflow:hidden}.beltchip .bp i{display:block;height:100%;background:var(--teal)}
 /* class screen: one slim line of coaching along the bottom, a small status pill on top, nothing else over the dancers */
 #stage.classmode #hud,#stage.classmode #chip,#stage.classmode .guide{display:none!important}
-#cTop{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:5px 14px;border-radius:999px;background:#fbf7f0f2;border:1px solid var(--line);font-size:16px;font-weight:500;white-space:nowrap;max-width:calc(100vw - 20px)}
-#cName{overflow:hidden;text-overflow:ellipsis}
+#cTop{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:5px 14px;border-radius:999px;width:min(980px,calc(100vw - 20px));background:#fbf7f0f2;border:1px solid var(--line);font-size:16px;font-weight:500;white-space:nowrap;max-width:calc(100vw - 20px)}
+#cName{font-size:.8em;color:var(--dim)}
 #cDots{display:flex;gap:5px}#cDots i{width:8px;height:8px;border-radius:50%;background:var(--line)}#cDots i.done{background:var(--orange)}#cDots i.on{background:var(--teal);box-shadow:0 0 8px var(--teal)}
 #cLive{width:9px;height:9px;border-radius:50%;background:var(--warn);flex:0 0 auto}#cLive.on{background:var(--teal);box-shadow:0 0 8px var(--teal)}
 #coach{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(680px,calc(100vw - 20px));height:58px;padding:0 6px 0 18px;border-radius:18px;background:#fbf7f0f5;border:1px solid var(--line);backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;overflow:hidden}
-#cTip{flex:1;margin:0;font-size:24px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cTip{margin:0;font-size:24px;font-weight:600;line-height:1.2;white-space:normal;overflow-wrap:break-word;text-wrap:balance}
 #cTip.say{color:var(--ink)}#cTip.good{color:var(--teal)}#cTip.fix{color:var(--teal)}#cTip.warn{color:var(--warn)}
 #cPhase{min-width:3.2em;text-align:right;font-size:17px;font-weight:600;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
 .cbar{position:absolute;left:0;right:0;top:0;height:4px;background:var(--line)}
@@ -282,21 +282,26 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
 #beats i.on{box-shadow:none}#beats i:first-child.on{background:var(--orange);box-shadow:none}
 #flash{box-shadow:inset 0 0 80px 18px var(--teal)}#flash.one{box-shadow:inset 0 0 90px 24px var(--orange)}
 #cDots i{width:20px;height:8px;border-radius:4px;background:var(--line)}#cDots i.done{background:var(--teal)}#cDots i.on{background:var(--orange);box-shadow:none}
-#cLive.on{box-shadow:none}#cTop{border-radius:16px;padding:9px 18px;font-size:19px;gap:14px}#cName{font-weight:600}
+#cLive.on{box-shadow:none}#cTop{border-radius:16px;padding:10px 20px 12px;font-size:19px;gap:2px}#cName{font-weight:600}
 #coach{height:84px;border-radius:20px;padding:8px 12px 0 24px;width:min(980px,calc(100vw - 20px));gap:12px}
 #cTip{font-size:32px}.cbar{height:9px}
+#coach{justify-content:flex-end}#cPhase{margin-right:auto;text-align:left;font-size:22px}
 #coach button{flex:0 0 auto;width:auto;min-height:54px;height:54px;padding:0 20px;font-size:19px;font-weight:600;display:flex;align-items:center;gap:8px;border-radius:14px;background:var(--card)}
 #coach button svg{width:20px;height:20px}
 #coach #pauseBtn[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
-#stage.classmode #beats{top:calc(max(10px,env(safe-area-inset-top)) + 58px)}
+#stage.classmode #beats{display:none!important}
 .sgrid h4{text-transform:none;letter-spacing:0;font-size:18px;font-weight:600;color:var(--ink)}
 .sgrid button[aria-pressed=true]{background:#d5e5e0;border-color:var(--teal)}
 @media (max-width:600px),(max-height:500px){
-  #coach{height:62px;padding:6px 6px 0 14px;gap:8px}#cTip{font-size:21px}
+  #coach{height:62px;padding:6px 6px 0 14px;gap:8px}#cTip{font-size:24px}
   #coach button{width:46px;min-height:46px;height:46px;padding:0;justify-content:center}#coach button span{display:none}
-  #cTop{padding:6px 14px;font-size:16px;gap:10px}#cDots i{width:12px;height:7px}
+  #cTop{padding:8px 14px 10px;font-size:16px;gap:0}
   #cPhase{font-size:15px;min-width:2.6em}
   .ways button{padding:18px}
+}
+@media (max-height:500px){
+  #cTop{padding:5px 14px 7px;font-size:14px}#cTip{font-size:21px}#coach{height:54px}
+  #stage.classmode #pip:not(.big){bottom:calc(max(12px,env(safe-area-inset-bottom)) + 62px);height:min(26vh,90px)}
 }
 </style>
 <script type="importmap">
@@ -423,10 +428,10 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
     <div class="status" id="duoStatus">Connecting…</div>
   </div>
   <div id="toast" class="off" role="status"></div>
-  <div id="cTop" class="hidden"><span id="cLive" title="Camera"></span><span id="cDots"></span><span id="cName"></span></div>
+  <div id="cTop" class="hidden"><span id="cName"></span><p id="cTip" role="status" aria-live="polite"></p></div>
   <div id="coach" class="hidden">
     <div class="cbar" aria-hidden="true"><i id="cScore"></i></div>
-    <p id="cTip" role="status" aria-live="polite"></p><span id="cPhase"></span>
+    <span id="cPhase"></span>
     <button id="pauseBtn" aria-pressed="false" aria-label="Pause"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg><span>Pause</span></button>
     <button class="setopen" aria-haspopup="dialog" aria-label="Settings"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 6h8M14 6h4M2 14h4M10 14h8"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg><span>Settings</span></button>
   </div>
@@ -834,7 +839,8 @@ function buildStudio() {
   }
   // seated: three-quarter view so bent knees read; standing: straight on
   const setView = seated => {
-    if (R?.duo && R.tight) { if (seated) { camera.position.set(1.0, 1.3, 4.5); controls.target.set(0, 0.85, 0.1); } else { camera.position.set(0, 1.25, 4.9); controls.target.set(0, 0.95, 0); } }
+    if (R?.duo && R.tight === 'wide') { if (seated) { camera.position.set(0.8, 1.15, 3.3); controls.target.set(0, 0.78, 0.1); } else { camera.position.set(0, 1.1, 3.6); controls.target.set(0, 0.92, 0); } }
+    else if (R?.duo && R.tight) { if (seated) { camera.position.set(1.0, 1.3, 4.5); controls.target.set(0, 0.85, 0.1); } else { camera.position.set(0, 1.25, 4.9); controls.target.set(0, 0.95, 0); } }
     else if (R?.duo) { if (seated) { camera.position.set(1.4, 1.35, 5.0); controls.target.set(0, 0.85, 0.1); } else { camera.position.set(0, 1.3, 5.4); controls.target.set(0, 0.95, 0); } }
     else if (seated) { camera.position.set(1.9, 1.25, 3.7); controls.target.set(0, 0.8, 0.1); } else { camera.position.set(0, 1.25, 4.4); controls.target.set(0, 0.95, 0); }
     controls.update();
@@ -1705,7 +1711,6 @@ const lesson = {
     this.hold(false); Object.assign(this, { active: true, i: 0, results: [], streak: 0, earned: 0, startPts: prog.pts, d: this.diff() });
     show($('coach')); show($('cTop')); show($('classEnd'), false); $('stage').classList.add('classmode');
     $('pip').classList.remove('big'); // the small camera view stays in the corner so you can check yourself; tap it to make it big
-    $('cDots').innerHTML = this.moves.map(() => '<i></i>').join('');
     this.go('intro');
     this.tip(b ? `Welcome back, ${BELTS[b].name} belt` : 'Copy the coach. Move big.', 'say');
     requestAnimationFrame(frameStage);
@@ -1721,7 +1726,7 @@ const lesson = {
     if (text === this.tipText) return; this.tipText = text; const el = $('cTip');
     el.textContent = text; el.className = kind || ''; this.fit();
   },
-  fit() { const el = $('cTip'); el.style.fontSize = ''; for (let f = parseFloat(getComputedStyle(el).fontSize); el.scrollWidth > el.clientWidth + 1 && f > 16; f--) el.style.fontSize = (f - 1) + 'px'; },
+  fit() { requestAnimationFrame(frameStage); }, // the text wraps in full now; just re-frame the dancers below it
   say(text, force) {
     if (!this.voice || !window.speechSynthesis) return;
     const now = performance.now(); if (!force && (text === this.lastSaid && now - this.saidAt < 6000 || now - this.saidAt < 3000)) return;
@@ -1794,10 +1799,7 @@ const lesson = {
   render(force) {
     const now = performance.now(); if (!force && now - (this.drawn || 0) < 100) return; this.drawn = now;
     const mv = this.moves[this.i];
-    $('cLive').classList.toggle('on', !!this.live); $('cLive').title = this.live ? 'Camera can see you' : 'Camera cannot see you';
-    $('cDots').querySelectorAll('i').forEach((d, k) => d.className = k < this.i || (k === this.i && this.phase === 'result') ? 'done' : k === this.i && this.phase !== 'intro' ? 'on' : '');
-    $('cDots').setAttribute('aria-label', mv ? `Move ${Math.min(this.i + 1, this.moves.length)} of ${this.moves.length}` : '');
-    $('cName').textContent = this.phase === 'intro' ? `${BELTS[beltOf(prog.pts)].name} belt` : mv.name;
+    $('cName').textContent = this.phase === 'intro' ? `${BELTS[beltOf(prog.pts)].name} belt` : `${mv.name} · ${Math.min(this.i + 1, this.moves.length)} of ${this.moves.length}`;
     const trying = this.phase === 'try', watching = this.phase === 'watch' || this.phase === 'intro', bar = $('cScore');
     bar.style.width = trying && this.cur != null ? Math.round(this.cur * 100) + '%' : watching ? Math.min(100, Math.round(this.pt / 4 * 100)) + '%' : this.phase === 'result' ? '100%' : '0%';
     bar.classList.toggle('time', watching); bar.classList.toggle('hit', (trying && this.cur >= 0.9) || (this.phase === 'result' && this.results.at(-1)?.g === 'Perfect'));
@@ -1821,12 +1823,19 @@ function frameStage() {
     const c = $('coach').getBoundingClientRect(), tb = $('cTop').getBoundingClientRect();
     if (c.left < 2 && c.height > innerHeight * 0.75) I.l = c.right; else I.b = Math.max(0, innerHeight - c.top);
     I.t = Math.max(0, tb.bottom);
+    const pip = $('pip'); // the small camera view sits in the bottom corner: frame the dancers above it so it covers nothing
+    if (!pip.classList.contains('hidden') && !pip.classList.contains('big') && I.b) { // keep whichever leaves more room: the space above it, or the space to its left
+      const pr = pip.getBoundingClientRect(), b2 = Math.max(I.b, innerHeight - pr.top), r2 = innerWidth - pr.left;
+      if ((innerWidth - r2) * (innerHeight - I.t - I.b) > innerWidth * (innerHeight - I.t - b2)) I.r = r2; else I.b = b2;
+    }
   }
   R.insets = I; R.resize();
-  const tight = lesson.active && (innerWidth - I.l - I.r) < (innerHeight - I.t - I.b) * 0.9; // upright phone: bring the camera closer so both dancers are bigger
-  if (tight !== !!R.tight) { R.tight = tight; R.setView(S.seated); }
+  // upright phone, or a very wide strip between the panels (sideways phone): bring the camera closer so both dancers are bigger
+  const fw = innerWidth - I.l - I.r, fh = innerHeight - I.t - I.b, tight = !lesson.active ? false : fw < fh * 0.9 ? true : fw > fh * 2.2 ? 'wide' : false;
+  if (tight !== (R.tight || false)) { R.tight = tight; R.setView(S.seated); }
 }
-new ResizeObserver(() => { frameStage(); lesson.fit(); }).observe($('coach'));
+{ const ro = new ResizeObserver(() => frameStage()); ro.observe($('coach')); ro.observe($('cTop')); ro.observe($('pip')); }
+new MutationObserver(() => requestAnimationFrame(frameStage)).observe($('pip'), { attributes: true, attributeFilter: ['class'] });
 document.fonts?.ready.then(() => lesson.fit());
 addEventListener('resize', () => requestAnimationFrame(frameStage));
 // Settings sheet (all modes). In a class, the lesson pauses while it is open
