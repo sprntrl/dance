@@ -70,6 +70,13 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #pip{position:fixed;top:16px;right:16px;width:min(26vw,280px);aspect-ratio:4/3;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000}
 #pip video,#pip canvas,#phone video,#phone canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .flip{transform:scaleX(-1)}
+#pip{cursor:zoom-in;z-index:2}
+#pip.big{cursor:zoom-out;z-index:6;width:min(94vw,720px,calc(78vh * 4 / 3))!important;height:auto!important}
+#pipInfo{position:absolute;left:0;right:0;bottom:0;padding:4px 8px;font:600 12px/1.3 system-ui,sans-serif;color:#fff;background:#000a;pointer-events:none}
+#pip:not(.big) #pipInfo{display:none}
+#pipHint{position:absolute;top:4px;right:6px;font:600 11px system-ui,sans-serif;color:#fffc;background:#0008;padding:1px 6px;border-radius:8px;pointer-events:none}
+#pip.big #pipHint{display:none}
+#stage.classmode #pip:not(.big){top:calc(max(10px,env(safe-area-inset-top)) + 44px)}
 #join{position:fixed;top:50%;right:clamp(16px,5vw,64px);transform:translateY(-50%);width:min(340px,90vw);padding:24px;border-radius:24px;background:#fbf7f0fa;border:1px solid var(--line);text-align:center;backdrop-filter:blur(8px)}
 #join .code{font-family:'Barlow Semi Condensed',sans-serif;font-size:44px;letter-spacing:.12em;color:var(--teal);margin:6px 0}
 #join .qr{background:#fff;border-radius:14px;padding:10px;width:200px;height:200px;margin:12px auto}
@@ -393,7 +400,7 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
   <div id="chip">Starting…</div>
   <div id="flash" aria-hidden="true"></div>
   <div id="beats" class="hidden" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <div id="pip" class="hidden"><video id="vid" playsinline muted></video><canvas id="ov"></canvas></div>
+  <div id="pip" class="hidden" title="Tap to make the camera view bigger"><video id="vid" playsinline muted></video><canvas id="ov"></canvas><span id="pipHint">tap</span><div id="pipInfo"></div></div>
   <div id="guide" class="guide" role="status"><div class="parts"></div><div class="msg">Looking for you…</div></div>
   <div id="join" class="hidden">
     <p>Scan with your phone or open this page on it and choose <b>Use this phone</b></p>
@@ -566,7 +573,7 @@ function packetToBody(pkt, mirror) {
   const lateral = (cx - 0.5) * 3.2 * (mirror ? -1 : 1);
   // shoulder height in the picture, in shoulder-widths, so the bounce works at any distance
   const shY = pkt.s && pkt.s[2] > 0.02 ? pkt.s[1] : null, shW = pkt.s ? pkt.s[2] : 0;
-  return { P, V, lateral, hipsSeen, shY, shW };
+  return { P, V, lateral, hipsSeen, shY, shW, seq: pkt.seq };
 }
 
 function demoBody(t) { // procedural groove used when nobody is dancing
@@ -629,8 +636,18 @@ function boostPose(P, k) {
   }
 }
 const LIMB = { '11-13': 0.28, '13-15': 0.26, '12-14': 0.28, '14-16': 0.26, '23-25': 0.43, '25-27': 0.43, '24-26': 0.43, '26-28': 0.43 };
+// the knuckle points are only a few cm from the wrist, so tracker noise there swings the hand by tens of degrees: smooth them harder
+const HAND_PTS = new Set([17, 18, 19, 20, 21, 22]);
+// hand direction: mostly the forearm's, turned at most ~45° toward the knuckles, so a noisy knuckle can't flick the wrist
+function handDir(P, e, w, a, b) {
+  const fore = P[w].clone().sub(P[e]).normalize(), k = P[a].clone().add(P[b]).multiplyScalar(0.5).sub(P[w]);
+  if (k.lengthSq() < 1e-6) return fore;
+  k.normalize(); const ang = fore.angleTo(k), turn = Math.min(ang * 0.6, 0.8);
+  if (ang < 1e-3) return fore;
+  return fore.applyAxisAngle(new THREE.Vector3().crossVectors(fore, k).normalize(), turn);
+}
 class BodyFilter {
-  constructor() { this.f = Array.from({ length: 99 }, () => new OneEuro()); this.legBlend = 0; this.ground = null; this.lat = 0; this.len = {}; }
+  constructor() { this.f = Array.from({ length: 99 }, (_, k) => HAND_PTS.has(k / 3 | 0) ? new OneEuro(0.8, 4) : new OneEuro()); this.legBlend = 0; this.ground = null; this.lat = 0; this.len = {}; }
   // typical adult limb lengths in metres, used until the camera has measured yours
   // bones don't stretch: learn each limb's length slowly, then rebuild the arms and legs with those lengths
   steadyLimbs(P, V) {
@@ -652,7 +669,11 @@ class BodyFilter {
     // a bad tracker frame (body squashed or blown up) is dropped: reuse the last good one
     const shoulderM = P[11].distanceTo(P[12]);
     const torsoM = body.hipsSeen ? mid(P[11], P[12]).distanceTo(mid(P[23], P[24])) : 0.5;
-    if (this.good && (shoulderM < 0.12 || shoulderM > 0.75 || torsoM < 0.25 || torsoM > 0.85 || P[0].y < P[23].y)) { P.forEach((p, i) => p.copy(this.good[i])); }
+    // ...but only for a moment: if the camera keeps seeing it (bending right over, very close), it is real, so follow it
+    const fresh = body.seq == null || body.seq !== this.seq; this.seq = body.seq;
+    const bad = shoulderM < 0.12 || shoulderM > 0.75 || torsoM < 0.25 || torsoM > 0.85 || P[0].y < P[23].y;
+    if (fresh) this.badRun = bad ? (this.badRun || 0) + 1 : 0;
+    if (this.good && bad && this.badRun <= 4) { P.forEach((p, i) => p.copy(this.good[i])); }
     // points the camera is unsure about (a hand out of frame, an arm behind you) hold their last trusted place
     this.held = this.held || [];
     for (let i = 0; i < 23; i++) { if (V[i] >= 0.2 || !this.held[i]) this.held[i] = P[i].clone(); else P[i].copy(this.held[i].lerp(P[i], 0.15)); } // unsure: ease toward the guess instead of jumping
@@ -954,7 +975,7 @@ function rigFromGLB(gltf) {
     [[by.lArm, by.lFore, by.lHand, 11, 13, 15, 17, 19, kid.lHand], [by.rArm, by.rFore, by.rHand, 12, 14, 16, 18, 20, kid.rHand]].forEach(([b1, b2, h, s, e, w, x, y, hk], i) => {
       const k = avArm[i] / Math.max(0.2, ema(userLen, 'arm', i, dist(s, e) + dist(e, w))), A = wp(b1);
       const T = A.clone().addScaledVector(P[w].clone().sub(P[s]), k), pole = A.clone().addScaledVector(P[e].clone().sub(P[s]), k).add(new THREE.Vector3(0, -0.04, -0.06));
-      if (twoBone(b1, b2, h, T, pole)) aim(h, hk, P[x].clone().add(P[y]).multiplyScalar(0.5).sub(P[w]));
+      if (twoBone(b1, b2, h, T, pole)) aim(h, hk, handDir(P, e, w, x, y));
     });
     // legs: feet stay on the floor, stick where they land, and take a step when the body moves away
     [[by.lUpLeg, by.lLeg, by.lFoot, 23, 25, 27, 31, kid.lFoot], [by.rUpLeg, by.rLeg, by.rFoot, 24, 26, 28, 32, kid.rFoot]].forEach(([b1, b2, f, hp, kn, an, toe, fk], i) => {
@@ -998,20 +1019,22 @@ function rigFromGLB(gltf) {
     const d = (i, j) => P[j].clone().sub(P[i]);
     aim(by.lArm, kid.lArm, d(11, 13)); aim(by.lFore, kid.lFore, d(13, 15));
     aim(by.rArm, kid.rArm, d(12, 14)); aim(by.rFore, kid.rFore, d(14, 16));
-    aim(by.lHand, kid.lHand, P[17].clone().add(P[19]).multiplyScalar(0.5).sub(P[15]));
-    aim(by.rHand, kid.rHand, P[18].clone().add(P[20]).multiplyScalar(0.5).sub(P[16]));
+    aim(by.lHand, kid.lHand, handDir(P, 13, 15, 17, 19));
+    aim(by.rHand, kid.rHand, handDir(P, 14, 16, 18, 20));
     aim(by.lUpLeg, kid.lUpLeg, d(23, 25)); aim(by.lLeg, kid.lLeg, d(25, 27)); aim(by.lFoot, kid.lFoot, d(27, 31));
     aim(by.rUpLeg, kid.rUpLeg, d(24, 26)); aim(by.rLeg, kid.rLeg, d(26, 28)); aim(by.rFoot, kid.rFoot, d(28, 32));
     if (S.ik) solveIK(P, F.seated);
     // smooth every joint: tiny wobbles are damped, big fast moves pass straight through
+    // hips, spine, head and hands are steadied harder: a hip wobble shakes the whole body, and the hand points are the noisiest
     for (const b of all) {
       const pq = prevQ.get(b); if (!pq) { prevQ.set(b, b.quaternion.clone()); continue; }
-      const ang = pq.angleTo(b.quaternion), a = Math.min(1, 0.55 + ang * 4, ang > 0.35 ? 0.35 / ang : 1); // no joint turns more than 20° a frame, so a bad frame can't flip a limb
+      const [base, k] = steady.has(b) ? [0.3, 1.5] : [0.75, 4];
+      const ang = pq.angleTo(b.quaternion), a = Math.min(1, base + ang * k, ang > 0.5 ? 0.5 / ang : 1); // no joint turns more than ~30° a frame, so a bad frame can't flip a limb
       b.quaternion.copy(pq.slerp(b.quaternion, a)); 
     }
     inner.updateMatrixWorld(true);
   }
-  const prevQ = new Map();
+  const prevQ = new Map(), steady = new Set([by.hips, ...spine, by.neck, by.head, by.lHand, by.rHand].filter(Boolean));
   return { group: root, update, bones: by };
 }
 
@@ -1056,7 +1079,7 @@ async function setPartnerAvatar(look, av) {
 }
 
 /* ---------- pose tracking ---------- */
-let landmarker = null, lmModel = 'lite', lmMake = null;
+let landmarker = null, lmModel = 'lite', lmMake = null, lmDelegate = 'GPU';
 async function getLandmarker() {
   if (landmarker) return landmarker;
   loading(true, 'Loading the pose tracker (first time takes a few seconds)', 30);
@@ -1066,7 +1089,7 @@ async function getLandmarker() {
   // iPhones are fast enough for the more accurate full model; if tracking drops below ~16 fps we switch to lite (see runTracker)
   lmModel = /iPhone|iPad|iPod/i.test(navigator.userAgent) || !isMobile ? 'full' : 'lite';
   const opts = (delegate, model = lmModel) => ({ baseOptions: { modelAssetPath: model === 'full' ? MODEL_FULL : MODEL_LITE, delegate }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
-  lmMake = async model => { try { return await PoseLandmarker.createFromOptions(fileset, opts('GPU', model)); } catch (e) { console.warn('GPU delegate failed, using CPU', e); return PoseLandmarker.createFromOptions(fileset, opts('CPU', model)); } };
+  lmMake = async model => { try { const l = await PoseLandmarker.createFromOptions(fileset, opts('GPU', model)); lmDelegate = 'GPU'; return l; } catch (e) { console.warn('GPU delegate failed, using CPU', e); lmDelegate = 'CPU'; return PoseLandmarker.createFromOptions(fileset, opts('CPU', model)); } };
   landmarker = await lmMake(lmModel);
   return landmarker;
 }
@@ -1082,41 +1105,72 @@ async function startCamera(video, opts) {
   video.srcObject = stream; await video.play();
   return stream;
 }
-const LINES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28], [27, 31], [28, 32]];
+const LINES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [15, 19], [16, 20], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28], [27, 29], [28, 30], [29, 31], [30, 32], [27, 31], [28, 32]];
+const DOTS = [0, 7, 8, 11, 12, 13, 14, 15, 16, 19, 20, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];
+// green = the camera is sure of that point, yellow = guessing, red = can't see it (the avatar holds or guesses there)
+const visCol = v => v >= 0.65 ? '#b6ff3b' : v >= 0.3 ? '#ffd23b' : '#ff4b5c';
 function drawSkeleton(cv, video, lm) {
-  const w = cv.width = video.videoWidth, h = cv.height = video.videoHeight, c = cv.getContext('2d');
-  c.clearRect(0, 0, w, h); if (!lm) return;
-  c.lineWidth = Math.max(3, w / 200); c.strokeStyle = '#8fd0c8'; c.fillStyle = '#e58a47';
-  for (const [a, b] of LINES) { c.beginPath(); c.moveTo(lm[a].x * w, lm[a].y * h); c.lineTo(lm[b].x * w, lm[b].y * h); c.stroke(); }
-  for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) { c.beginPath(); c.arc(lm[i].x * w, lm[i].y * h, c.lineWidth * 1.4, 0, 7); c.fill(); }
+  const w = video.videoWidth, h = video.videoHeight;
+  if (cv.width !== w || cv.height !== h) {
+    cv.width = w; cv.height = h;
+    const box = cv.parentElement; if (box?.id === 'pip' && w && h) box.style.aspectRatio = w + ' / ' + h; // show the whole picture, nothing cropped off the sides
+  }
+  const c = cv.getContext('2d'); c.clearRect(0, 0, w, h); if (!lm) return;
+  const lw = Math.max(3, w / 200); c.lineWidth = lw;
+  for (const [a, b] of LINES) {
+    c.strokeStyle = Math.min(lm[a].visibility ?? 1, lm[b].visibility ?? 1) >= 0.3 ? '#8fd0c8' : '#8fd0c855';
+    c.beginPath(); c.moveTo(lm[a].x * w, lm[a].y * h); c.lineTo(lm[b].x * w, lm[b].y * h); c.stroke();
+  }
+  for (const i of DOTS) { c.fillStyle = visCol(lm[i].visibility ?? 1); c.beginPath(); c.arc(lm[i].x * w, lm[i].y * h, lw * 1.6, 0, 7); c.fill(); }
 }
+let pktSeq = 0;
 function runTracker(video, overlay, onPacket) {
-  let lastVT = -1, frames = 0, fpsT = performance.now(), stopped = false, slowSecs = 0;
+  let lastVT = -1, frames = 0, fpsT = performance.now(), stopped = false, slowSecs = 0, busy = 0;
+  const detect = () => {
+    const t0 = performance.now();
+    landmarker.detectForVideo(video, t0, res => {
+      const wl = res.worldLandmarks?.[0], nl = res.landmarks?.[0];
+      if (overlay && !overlay.parentElement?.classList.contains('hidden')) drawSkeleton(overlay, video, nl);
+      if (!wl || !nl) return onPacket(null);
+      const w = new Array(132);
+      wl.forEach((p, i) => { w[i * 4] = +p.x.toFixed(4); w[i * 4 + 1] = +p.y.toFixed(4); w[i * 4 + 2] = +p.z.toFixed(4); w[i * 4 + 3] = +(nl[i].visibility ?? 1).toFixed(2); });
+      const f4 = v => +v.toFixed(4);
+      onPacket({ seq: ++pktSeq, w, h: [f4((nl[23].x + nl[24].x) / 2), f4((nl[23].y + nl[24].y) / 2)], s: [f4((nl[11].x + nl[12].x) / 2), f4((nl[11].y + nl[12].y) / 2), f4(Math.hypot(nl[11].x - nl[12].x, nl[11].y - nl[12].y))] });
+    });
+    busy += performance.now() - t0; frames++;
+  };
+  const stats = () => {
+    const now = performance.now(); if (now - fpsT < 1000) return;
+    runTracker.fps = Math.round(frames * 1000 / (now - fpsT)); runTracker.ms = frames ? Math.round(busy / frames) : 0; frames = 0; busy = 0; fpsT = now;
+    // too slow for the full model on this device: quietly swap to the lite one (smooth tracking beats a slightly sharper but laggy one)
+    slowSecs = runTracker.fps < 20 && lmModel === 'full' ? slowSecs + 1 : 0;
+    if (slowSecs >= 3 && lmMake) { lmModel = 'lite'; slowSecs = 0; lmMake('lite').then(l => { const old = landmarker; landmarker = l; old?.close?.(); console.log('[tracker] switched to lite model'); }); }
+  };
+  // one detection per new camera frame. requestVideoFrameCallback says exactly when a frame arrives (iPhone updates
+  // currentTime lazily, which made tracking stall); where it is missing or paused (video hidden), fall back to currentTime
+  let fresh = false, lastRVFC = 0;
+  if (video.requestVideoFrameCallback) { const onFrame = () => { if (stopped) return; fresh = true; lastRVFC = performance.now(); video.requestVideoFrameCallback(onFrame); }; video.requestVideoFrameCallback(onFrame); }
   const tick = () => {
     if (stopped) return;
-    if (video.readyState >= 2 && video.currentTime !== lastVT) {
-      lastVT = video.currentTime;
-      landmarker.detectForVideo(video, performance.now(), res => {
-        const wl = res.worldLandmarks?.[0], nl = res.landmarks?.[0];
-        if (overlay && !overlay.classList.contains('hidden')) drawSkeleton(overlay, video, nl);
-        if (!wl || !nl) return onPacket(null);
-        const w = new Array(132);
-        wl.forEach((p, i) => { w[i * 4] = +p.x.toFixed(4); w[i * 4 + 1] = +p.y.toFixed(4); w[i * 4 + 2] = +p.z.toFixed(4); w[i * 4 + 3] = +(nl[i].visibility ?? 1).toFixed(2); });
-        const f4 = v => +v.toFixed(4);
-        onPacket({ w, h: [f4((nl[23].x + nl[24].x) / 2), f4((nl[23].y + nl[24].y) / 2)], s: [f4((nl[11].x + nl[12].x) / 2), f4((nl[11].y + nl[12].y) / 2), f4(Math.hypot(nl[11].x - nl[12].x, nl[11].y - nl[12].y))] });
-      });
-      frames++;
+    if (video.readyState >= 2) {
+      const viaTime = performance.now() - lastRVFC > 300 && video.currentTime !== lastVT;
+      if (fresh || viaTime) { fresh = false; lastVT = video.currentTime; detect(); }
     }
-    const now = performance.now(); if (now - fpsT > 1000) { runTracker.fps = Math.round(frames * 1000 / (now - fpsT)); frames = 0; fpsT = now;
-      // too slow for the full model on this device: quietly swap to the lite one
-      slowSecs = runTracker.fps < 16 && lmModel === 'full' ? slowSecs + 1 : 0;
-      if (slowSecs >= 4 && lmMake) { lmModel = 'lite'; slowSecs = 0; lmMake('lite').then(l => { const old = landmarker; landmarker = l; old?.close?.(); console.log('[tracker] switched to lite model'); }); }
-    }
-    requestAnimationFrame(tick);
+    stats(); requestAnimationFrame(tick);
   };
   tick();
   return () => { stopped = true; };
 }
+// camera view: tap it to make it big, with what the tracker is doing written underneath
+function trackerInfo() {
+  const v = $('vid'), live = latest && performance.now() - latestAt < 700;
+  const vis = live ? latest.w.filter((_, i) => i % 4 === 3) : [];
+  const seen = n => vis.filter(x => x >= 0.65).length;
+  return live ? `${runTracker.fps || 0} fps · ${lmModel} model on ${lmDelegate} · ${runTracker.ms ?? '–'} ms a frame · ${v.videoWidth}×${v.videoHeight} · ${seen()}/33 points sure`
+              : `Nobody found yet · ${runTracker.fps || 0} fps · ${lmModel} model on ${lmDelegate}`;
+}
+$('pip').onclick = () => { $('pip').classList.toggle('big'); };
+setInterval(() => { if ($('pip').classList.contains('big')) $('pipInfo').textContent = trackerInfo(); }, 500);
 
 
 /* ---------- music: original loops made live in the browser (no files, no licences) ---------- */
@@ -1617,7 +1671,7 @@ const lesson = {
     if (params.has('moves')) this.moves = params.get('moves').split(',').map(id => MOVES.find(m => m.id === id)).filter(Boolean); // testing
     this.hold(false); Object.assign(this, { active: true, i: 0, results: [], streak: 0, earned: 0, startPts: prog.pts, d: this.diff() });
     show($('coach')); show($('cTop')); show($('classEnd'), false); $('stage').classList.add('classmode');
-    if (compactScreen.matches && !$('pip').classList.contains('hidden')) $('pipBtn').click(); // small screens: the camera preview gives way to the dancers (Settings can bring it back)
+    $('pip').classList.remove('big'); // the small camera view stays in the corner so you can check yourself; tap it to make it big
     $('cDots').innerHTML = this.moves.map(() => '<i></i>').join('');
     this.go('intro');
     this.tip(b ? `Welcome back, ${BELTS[b].name} belt` : 'Copy the coach. Move big.', 'say');
