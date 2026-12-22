@@ -137,14 +137,15 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #stage:not(.classmode) .inclass{display:none}
 /* settings sheet: every less-used control lives here instead of along the bottom of the screen */
 #sheet{position:fixed;inset:0;z-index:7;background:#2e2a2580;display:flex;align-items:flex-end;justify-content:center}
-.sheetbox{width:min(760px,100%);max-height:88vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;padding:0 max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.sheetbox{width:min(760px,100%);max-height:88%;overflow:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;padding:0 max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 .sheethead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--card);padding:16px 0 8px;z-index:1}
 .sheethead h3{font:600 22px 'Barlow Semi Condensed',sans-serif;margin:0}
 #sheetDone{background:var(--teal);color:#fff;border:0;font-weight:600;min-width:110px;min-height:48px}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
 .sgrid h4{grid-column:1/-1;margin:12px 0 0;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
 .sgrid button,.sgrid select{width:100%;min-height:52px;font-size:17px;border-radius:14px;text-align:left;padding:10px 16px}
-.sgrid .leave{grid-column:1/-1;border-color:var(--line)}
+.sgrid .leave,.sgrid .wide{grid-column:1/-1}.sgrid .leave{border-color:var(--line)}
+.sgrid .main{background:var(--teal);color:#fff;border:0;font-weight:600;text-align:center;margin-top:12px}
 #stage:not(.classmode) #back2{display:none}
 #classEnd{position:fixed;inset:0;z-index:8;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);text-align:center;
   background:var(--grain),var(--bg)}
@@ -230,7 +231,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 }
 /* TVs and big screens seen from across the room: scale the overlays up */
 @media (min-width:1600px) and (min-height:850px){#chip,#beats,#pip,.guide,#hud,#join,#duoPanel,#toast,#coach,#cTop,.sheetbox{zoom:1.4}}
-@media (max-height:500px){.sheetbox{max-height:96vh}}
+@media (max-height:500px){.sheetbox{max-height:96%}}
 /* compact: phones in portrait (narrow) or landscape (short). Everything shrinks to the corners so the dancer stays in the clear */
 @media (max-width:600px),(max-height:500px){
   #hud button,#hud select{min-height:44px;padding:6px 16px;font-size:16px}
@@ -448,13 +449,12 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
         <div class="sheetbox">
       <div class="sheethead"><h3 id="sheetTitle">Settings</h3><button id="sheetDone">Done</button></div>
       <div class="sgrid">
-        <button id="back2" class="leave">← Leave the class</button>
+        <button id="fitBtn" class="wide hidden" aria-pressed="false">Fit my whole body: off</button>
         <h4 class="inclass">Class</h4>
         <button id="skipBtn" class="inclass">Next move</button>
         <button id="voiceBtn" class="inclass" aria-pressed="true">Coach voice: on</button>
         <h4>How you dance</h4>
         <button id="seatBtn" aria-pressed="false">Seated: off</button>
-        <button id="fitBtn" class="hidden" aria-pressed="false">Fit my whole body: off</button>
         <select id="boostSel" aria-label="Move boost">
           <option value="1">Make my moves bigger: off</option><option value="1.5">Make my moves bigger: a little</option><option value="2">Make my moves bigger: more</option><option value="2.5">Make my moves bigger: a lot</option>
         </select>
@@ -483,6 +483,8 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
         <select id="camSel" aria-label="Camera" class="hidden"></select>
         <button id="pipBtn" class="hidden">Camera view: on</button>
         <button id="fsBtn">Full screen</button>
+        <button id="backClass" class="inclass wide main">← Back to class</button>
+        <button id="back2" class="leave inclass">Leave the class and go home</button>
       </div>
         </div>
   </div>
@@ -519,7 +521,9 @@ const PEER_PREFIX = 'gogogo-dance-v1-';
 // While this is empty, "Make a dancer from your photo" stays hidden and everything else works as before.
 const AVATAR_SERVER = '';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent), isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+// iPads, and iPhones set to "Request Desktop Website", say they are a Mac; Macs have no touch screen, so touch gives them away
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const isMobile = isIOS || /Android/i.test(navigator.userAgent);
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const S = { seated: false, boost: 1, cues: false, bpm: 80, look: 'neon', profileDone: false, musicVol: 0.6, ik: true, fit: false };
@@ -1090,7 +1094,7 @@ async function getLandmarker() {
   const fileset = await FilesetResolver.forVisionTasks(MP_WASM);
   loading(true, 'Loading the body-tracking model', 60);
   // iPhones are fast enough for the more accurate full model; if tracking drops below ~16 fps we switch to lite (see runTracker)
-  lmModel = /iPhone|iPad|iPod/i.test(navigator.userAgent) || !isMobile ? 'full' : 'lite';
+  lmModel = isIOS || !isMobile ? 'full' : 'lite';
   const opts = (delegate, model = lmModel) => ({ baseOptions: { modelAssetPath: model === 'full' ? MODEL_FULL : MODEL_LITE, delegate }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
   lmMake = async model => { try { const l = await PoseLandmarker.createFromOptions(fileset, opts('GPU', model)); lmDelegate = 'GPU'; return l; } catch (e) { console.warn('GPU delegate failed, using CPU', e); lmDelegate = 'CPU'; return PoseLandmarker.createFromOptions(fileset, opts('CPU', model)); } };
   landmarker = await lmMake(lmModel);
@@ -1828,10 +1832,11 @@ addEventListener('resize', () => requestAnimationFrame(frameStage));
 // Settings sheet (all modes). In a class, the lesson pauses while it is open
 function openSheet(on) {
   show($('sheet'), on); if (on) speechSynthesis?.cancel();
-  if (on) $('sheetDone').focus(); else document.querySelector('#stage.classmode #coach .setopen, #setBtn')?.focus();
+  $('sheetDone').textContent = $('stage').classList.contains('classmode') ? '← Back to class' : 'Done';
+  if (on) { document.querySelector('.sheetbox').scrollTop = 0; $('sheetDone').focus(); } else document.querySelector('#stage.classmode #coach .setopen, #setBtn')?.focus();
 }
 document.querySelectorAll('.setopen').forEach(b => b.onclick = () => openSheet(true));
-$('sheetDone').onclick = () => openSheet(false);
+$('sheetDone').onclick = $('backClass').onclick = () => openSheet(false);
 $('sheet').onclick = e => { if (e.target === $('sheet')) openSheet(false); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').classList.contains('hidden')) openSheet(false); });
 $('back2').onclick = () => { location.href = location.pathname; };
