@@ -700,7 +700,26 @@ class BodyFilter {
     if (this.good && bad && this.badRun <= 4) { P.forEach((p, i) => p.copy(this.good[i])); }
     // points the camera is unsure about (a hand out of frame, an arm behind you) hold their last trusted place
     this.held = this.held || [];
-    for (let i = 0; i < 23; i++) { if (V[i] >= 0.2 || !this.held[i]) this.held[i] = P[i].clone(); else P[i].copy(this.held[i].lerp(P[i], 0.15)); } // unsure: ease toward the guess instead of jumping
+    // an arm the camera can't see (hands below the picture when you sit close) rests instead of following the tracker's
+    // guess, which wanders and flips the elbow in and out: in your lap when seated, hanging down when standing.
+    // Elbow upper-arm direction is real data, so an elbow that points out still takes the arm out
+    for (const [sh, el, wr, hs, sx] of [[11, 13, 15, [17, 19, 21], 1], [12, 14, 16, [18, 20, 22], -1]]) {
+      const we = THREE.MathUtils.clamp((0.45 - V[el]) / 0.3, 0, 1), ww = Math.max(we, THREE.MathUtils.clamp((0.45 - V[wr]) / 0.3, 0, 1));
+      if (we > 0) P[el].lerp(P[sh].clone().add(new THREE.Vector3(sx * 0.04, -0.27, seated ? 0.05 : 0)), we);
+      if (ww > 0) {
+        // elbow seen and raised but hand not (reaching out of the picture): carry the arm on straight. Otherwise rest it
+        const straight = P[el].clone().add(P[el].clone().sub(P[sh]).setLength(0.26));
+        const tw = P[el].clone().add(seated ? new THREE.Vector3(-sx * 0.04, -0.07, 0.25) : new THREE.Vector3(0, -0.26, 0.02)).lerp(straight, (1 - we) * THREE.MathUtils.clamp((P[el].clone().sub(P[sh]).angleTo(DOWN) - 0.6) / 0.5, 0, 1));
+        const dlt = tw.sub(P[wr]).multiplyScalar(ww);
+        for (const i of [wr, ...hs]) P[i].add(dlt);
+      }
+    }
+    // the less sure the camera is, the slower the point follows: a hand just out of the picture is a noisy guess. This is a
+    // smooth slide, not a cut-off: a hard switch at one sureness level made hands jump each time it was crossed
+    for (let i = 0; i < 23; i++) {
+      if (!this.held[i]) { this.held[i] = P[i].clone(); continue; }
+      P[i].copy(this.held[i].lerp(P[i], THREE.MathUtils.clamp((V[i] - 0.1) / 0.55, 0.04, 1)));
+    }
     this.good = P.map(p => p.clone());
     if (seated) { // chair or wheelchair: only the upper body is tracked; hips sit still, legs rest on the seat
       if (Math.min(V[23], V[24]) < 0.5) { P[23].set(0.11, 0, 0); P[24].set(-0.11, 0, 0); }
@@ -1373,6 +1392,7 @@ async function goLocal(onPacket) {
   loading(true, 'Opening the camera', 10);
   try {
     const video = $('vid');
+    if (params.get('test') === 'replay' && params.get('rec')) { loading(false); return replayDancer(params.get('rec'), onPacket); } // developer test: play back a "Record my tracking" file
     if (['fake', 'mimic'].includes(params.get('test'))) { loading(false); return fakeDancer(onPacket); } // developer test: no camera, a synthetic dancer
     await openFront(video);
     await getLandmarker();
@@ -1385,6 +1405,19 @@ async function goLocal(onPacket) {
     applyMirror();
     return true;
   } catch (e) { console.error(e); fail(camError(e)); return false; }
+}
+// ?test=replay&rec=<url of a recording>: plays a "Record my tracking" file back in a loop, at its own speed, as if it were the camera
+async function replayDancer(url, onPacket) {
+  const rec = await (await fetch(url)).json(), fr = rec.frames, end = fr[fr.length - 1].t + 33;
+  if (rec.settings) { S.seated = !!rec.settings.seated; mirror = rec.mirror !== false; }
+  sourceLabel = '(replay)'; startStage();
+  const t0 = performance.now(); let k = -1, seq = 0;
+  setInterval(() => {
+    const t = (performance.now() - t0) % end; let i = fr.findIndex(f => f.t > t) - 1; if (i < 0) i = fr.length - 1;
+    if (i === k) return; k = i; const f = fr[i]; if (f.none) return;
+    const pkt = { seq: ++seq, w: f.w, h: f.h, s: f.s }; latest = pkt; latestAt = performance.now(); onPacket && onPacket(pkt);
+  }, 8);
+  return true;
 }
 // ?test=fake: drives "you" with the demo groove turned into tracker-style packets, so two tabs can be tested without cameras
 function fakeDancer(onPacket) {
