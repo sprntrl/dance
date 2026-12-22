@@ -70,6 +70,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #pip{position:fixed;top:16px;right:16px;width:min(26vw,280px);aspect-ratio:4/3;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000}
 #pip video,#pip canvas,#phone video,#phone canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .flip{transform:scaleX(-1)}
+#phone.fit video,#phone.fit canvas{object-fit:contain} /* show the whole picture, so you can check your head and feet are in it */
 #pip{cursor:zoom-in;z-index:2}
 #pip.big{cursor:zoom-out;z-index:6;width:min(94vw,720px,calc(78vh * 4 / 3))!important;height:auto!important}
 #pipInfo{position:absolute;left:0;right:0;bottom:0;padding:4px 8px;font:600 12px/1.3 system-ui,sans-serif;color:#fff;background:#000a;pointer-events:none}
@@ -453,6 +454,7 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
         <button id="voiceBtn" class="inclass" aria-pressed="true">Coach voice: on</button>
         <h4>How you dance</h4>
         <button id="seatBtn" aria-pressed="false">Seated: off</button>
+        <button id="fitBtn" class="hidden" aria-pressed="false">Fit my whole body: off</button>
         <select id="boostSel" aria-label="Move boost">
           <option value="1">Make my moves bigger: off</option><option value="1.5">Make my moves bigger: a little</option><option value="2">Make my moves bigger: more</option><option value="2.5">Make my moves bigger: a lot</option>
         </select>
@@ -495,6 +497,7 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
   </div>
   <div id="phoneBottom">
     <button id="pback">← Home</button>
+    <button id="fitPhone" class="hidden" aria-pressed="false">Fit my whole body: off</button>
     <button id="flipCam">Switch camera</button>
   </div>
 </section>
@@ -516,10 +519,10 @@ const PEER_PREFIX = 'gogogo-dance-v1-';
 // While this is empty, "Make a dancer from your photo" stays hidden and everything else works as before.
 const AVATAR_SERVER = '';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent), isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const S = { seated: false, boost: 1, cues: false, bpm: 80, look: 'neon', profileDone: false, musicVol: 0.6, ik: true };
+const S = { seated: false, boost: 1, cues: false, bpm: 80, look: 'neon', profileDone: false, musicVol: 0.6, ik: true, fit: false };
 try { Object.assign(S, JSON.parse(localStorage.getItem('gogogo-settings') || '{}')); } catch (e) {}
 // the dancer made from your photo: job = your private key to it, av = the id a friend's screen can load
 const isId = v => typeof v === 'string' && /^[0-9a-f]{32}$/.test(v);
@@ -1105,6 +1108,27 @@ async function startCamera(video, opts) {
   video.srcObject = stream; await video.play();
   return stream;
 }
+/* "Fit my whole body": the front camera at its widest, for phones. It never uses the back camera.
+   - iPhones up to the 16: 4:3 video can crop the long side of the picture, which is your height when the phone is upright, so ask for 16:9.
+   - iPhone 17 and later: a square, wider front sensor. Ask for the full square, so your height and your arms both fit.
+   - Android: 16:9 is usually cut out of 4:3, so 4:3 stays. */
+const FIT = { tall: { width: { ideal: 640 }, height: { ideal: 360 } }, square: { width: { ideal: 640 }, height: { ideal: 640 } } };
+const capsOf = x => { try { return x?.getCapabilities?.() || {}; } catch (e) { return {}; } };
+const isSquare = c => isIOS && c.width?.max > 0 && c.width.max === c.height?.max;
+async function openFront(video) {
+  if (!isMobile || !S.fit) return startCamera(video, { facingMode: 'user' });
+  const normal = { facingMode: 'user', ...(isIOS ? FIT.tall : {}) };
+  await startCamera(video, normal);
+  let wideId = null;
+  if (isSquare(capsOf(stream.getVideoTracks()[0]))) wideId = stream.getVideoTracks()[0].getSettings().deviceId;
+  else wideId = (await navigator.mediaDevices.enumerateDevices()).find(d => { const c = d.kind === 'videoinput' ? capsOf(d) : {}; return c.facingMode?.includes('user') && isSquare(c); })?.deviceId;
+  openFront.wide = !!wideId;
+  if (wideId) await startCamera(video, { deviceId: { exact: wideId }, ...FIT.square }).catch(e => { console.warn('wide front camera failed', e); openFront.wide = false; return startCamera(video, normal); });
+  return stream;
+}
+// distances: 95° front lens on iPhone 17 and later, about 67° on earlier ones, phone upright at waist height
+const fitTip = () => `Front camera at its widest. Stand about ${openFront.wide ? '4 to 5' : '5 to 6'} feet back${openFront.wide ? '' : ', with the phone upright'}`;
+const showFit = () => ['fitBtn', 'fitPhone'].forEach(id => { const on = S.fit && (id === 'fitBtn' || facing === 'user'); $(id).textContent = 'Fit my whole body: ' + (on ? 'on' : 'off'); $(id).setAttribute('aria-pressed', on); });
 const LINES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [15, 19], [16, 20], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28], [27, 29], [28, 30], [29, 31], [30, 32], [27, 31], [28, 32]];
 const DOTS = [0, 7, 8, 11, 12, 13, 14, 15, 16, 19, 20, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];
 // green = the camera is sure of that point, yellow = guessing, red = can't see it (the avatar holds or guesses there)
@@ -1254,7 +1278,7 @@ function frameGuide(pkt, el, phone) {
   let state, msg;
   if (!pkt || !has('Shoulders')) { state = 'none'; msg = phone ? 'Prop the phone up and step back until your head and shoulders show' : 'Step back so your head and shoulders are in view'; }
   else if (!has('Hands')) { state = 'close'; msg = 'Move back a little so your hands show'; }
-  else if (S.seated || !has('Legs')) { state = 'upper'; msg = S.seated ? 'Seated: upper body tracked' : 'Upper body tracked. Step back to add your legs'; }
+  else if (S.seated || !has('Legs')) { state = 'upper'; msg = S.seated ? 'Seated: upper body tracked' : isMobile && !S.fit ? `To add your legs: ${phone ? '' : 'Settings, '}Fit my whole body` : 'Upper body tracked. Step back to add your legs'; }
   else { state = 'full'; msg = 'Whole body tracked'; }
   const now = performance.now();
   if (state !== guideState) { guideState = state; guideSince = now; }
@@ -1328,10 +1352,10 @@ async function goLocal(onPacket) {
   try {
     const video = $('vid');
     if (['fake', 'mimic'].includes(params.get('test'))) { loading(false); return fakeDancer(onPacket); } // developer test: no camera, a synthetic dancer
-    await startCamera(video, { facingMode: 'user' });
+    await openFront(video);
     await getLandmarker();
     loading(false);
-    show($('pip')); show($('pipBtn')); show($('camSel')); $('stage').classList.add('cam');
+    show($('pip')); show($('pipBtn')); show($('camSel')); show($('fitBtn'), isMobile); showFit(); $('stage').classList.add('cam');
     fillCameras();
     sourceLabel = 'from this camera';
     startStage();
@@ -1360,7 +1384,12 @@ async function fillCameras() {
   $('camSel').innerHTML = '';
   devs.forEach((d, i) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = 'Camera: ' + (d.label || 'camera ' + (i + 1)); o.selected = d.deviceId === cur; $('camSel').append(o); });
 }
-$('camSel').onchange = async e => { try { await startCamera($('vid'), { deviceId: { exact: e.target.value } }); } catch (err) { chip(camError(err)); } };
+$('camSel').onchange = async e => { S.fit = false; applySettings(); showFit(); try { await startCamera($('vid'), { deviceId: { exact: e.target.value } }); } catch (err) { chip(camError(err)); } };
+$('fitBtn').onclick = async () => {
+  S.fit = !S.fit; applySettings(); showFit(); $('fitBtn').disabled = true;
+  try { await openFront($('vid')); fillCameras(); openSheet(false); toast(S.fit ? fitTip() : 'Front camera back to normal'); } catch (err) { chip(camError(err)); }
+  $('fitBtn').disabled = false;
+};
 const camError = e => e?.name === 'NotAllowedError' ? 'Camera permission was blocked. Allow the camera for this page in the browser settings, then reload.' : e?.name === 'NotFoundError' ? 'No camera found on this device.' : (e?.message || String(e));
 
 /* ---------- big screen (receives pose data over WebRTC via PeerJS) ---------- */
@@ -1855,15 +1884,25 @@ async function goPhone() {
   $('codeForm').onsubmit = e => { e.preventDefault(); const c = $('codeIn').value.trim().toUpperCase(); if (c.length === 5) connect(c); };
   if (pre.length === 5) connect(pre);
 }
-const flipPreview = () => ['pvid', 'pov'].forEach(id => $(id).classList.toggle('flip', facing === 'user'));
+const flipPreview = () => { ['pvid', 'pov'].forEach(id => $(id).classList.toggle('flip', facing === 'user')); $('phone').classList.toggle('fit', isMobile && S.fit && facing === 'user'); show($('fitPhone'), isMobile); showFit(); };
 async function openPhoneCam() {
+  if (facing !== 'environment') return openFront($('pvid'));
   await startCamera($('pvid'), { facingMode: facing });
-  if (facing !== 'environment') return;
   // phones list the 0.5x lens separately once the camera is allowed; use it to fit the whole body
-  const wide = (await navigator.mediaDevices.enumerateDevices()).find(d => d.kind === 'videoinput' && /ultra ?wide|0\.5|wide angle/i.test(d.label));
+  const wide = (await navigator.mediaDevices.enumerateDevices()).find(d => d.kind === 'videoinput' && !/front/i.test(d.label) && /ultra ?wide|0\.5|wide angle/i.test(d.label));
   if (wide) await startCamera($('pvid'), { deviceId: { exact: wide.deviceId } }).catch(() => startCamera($('pvid'), { facingMode: facing }));
 }
 $('flipCam').onclick = async () => { facing = facing === 'user' ? 'environment' : 'user'; try { await openPhoneCam(); flipPreview(); } catch (e) { $('phoneStatus').textContent = camError(e); } };
+// show a tip in the status line for a few seconds, then put the connection status back (unless it changed meanwhile)
+function phoneTip(msg) {
+  const el = $('phoneStatus'); if (el.textContent === msg) return;
+  const was = el.textContent; el.textContent = msg; setTimeout(() => { if (el.textContent === msg) el.textContent = was; }, 8000);
+}
+$('fitPhone').onclick = async () => {
+  S.fit = facing === 'user' ? !S.fit : true; facing = 'user'; applySettings(); $('fitPhone').disabled = true;
+  try { await openPhoneCam(); flipPreview(); if (S.fit) phoneTip(fitTip()); } catch (e) { $('phoneStatus').textContent = camError(e); }
+  $('fitPhone').disabled = false;
+};
 
 /* ---------- welcome check-in: a few tap-only questions that set everything up ---------- */
 const QUESTIONS = [
