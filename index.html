@@ -3,44 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#09070f">
+<meta name="theme-color" content="#f4ece0">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>GoGoGo dance mirror</title>
+<title>GoGoGo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600&family=Barlow+Condensed:wght@600&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+// Soft grain, like paper or a cement wall. Drawn once here, then used behind the page and on the studio walls
+(() => {
+  const n = 256, c = document.createElement('canvas'); c.width = c.height = n;
+  const x = c.getContext('2d'), im = x.createImageData(n, n); let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 * 2 - 1;
+  const layer = cells => { // smooth noise that wraps, so the tile has no seams
+    const g = Array.from({ length: cells * cells }, rnd), k = cells / n, e = t => t * t * (3 - 2 * t);
+    return (px, py) => { const u = px * k, v = py * k, i = Math.floor(u), j = Math.floor(v), a = e(u - i), b = e(v - j), at = (p, q) => g[(q % cells) * cells + p % cells];
+      return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b; };
+  };
+  const cloud = layer(4), tooth = layer(96), fibre = layer(48);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const v = rnd() * .05 + tooth(i, j) * .05 + fibre(i, j) * .022 + cloud(i, j) * .012, o = (j * n + i) * 4;
+    im.data.set(v < 0 ? [104, 78, 46, -v * 255] : [255, 255, 255, v * 510], o);
+  }
+  x.putImageData(im, 0, 0); window.__grain = c;
+  document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()})`);
+})();
+</script>
 <style>
 /*
-VOICE   late-night club, playful, confident
-IDEA    the velvet rope and the dance floor: pick your door, then you're in
-PICTURE the avatar on a glowing tiled floor fills the whole screen
-COLOUR  near-black violet ground, hot magenta + electric cyan, lime accent
-TYPE    Barlow Condensed for names, Barlow Semi Condensed for everything else (DIN-like, narrow, easy to read)
+VOICE   calm, warm, plain-spoken; never hurries anyone
+IDEA    a sunlit workout room where sitting and standing are equally normal
+PICTURE the studio fills the whole screen: plaster walls, wood floor, soft daylight
+COLOUR  warm beige with a soft paper grain; teal for actions and "yes", orange for the coach and highlights (dark text on orange)
+TYPE    Barlow Semi Condensed (DIN-like, slightly narrow, easy to read); the headline mixes Barlow's wide and condensed cuts
 */
-:root{--bg:#09070f;--ink:#f3efff;--dim:#a79fc0;--mag:#ff2bd6;--cyan:#22e4ff;--lime:#c6ff3d;--card:#151024}
+:root{--bg:#f4ece0;--ink:#2e2a25;--dim:#5f574d;--orange:#e58a47;--teal:#1f6f6b;--card:#fbf7f0;--line:#d5c6af;--edge:#857661;--warn:#9c4310}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 'Barlow Semi Condensed',system-ui,sans-serif;overflow:hidden}
-h1,h2,.brand{font-family:'Barlow Condensed','Barlow Semi Condensed',sans-serif;letter-spacing:-.01em;margin:0}
+html,body{margin:0;height:100%;background:var(--grain,none),var(--bg);color:var(--ink);font:16px/1.5 'Barlow Semi Condensed',system-ui,sans-serif;overflow:hidden}
+h1,h2,.brand{font-family:'Barlow Semi Condensed',sans-serif;letter-spacing:-.01em;margin:0}
 button,select,input{font:inherit;color:inherit}
-button,.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid #3a2f55;background:#1d1530;cursor:pointer}
-button:hover{border-color:var(--cyan)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
-select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid #3a2f55;background:#120d1f;font-size:16px}
+button,.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button:hover{border-color:var(--teal)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
 .hidden{display:none!important}
 
 /* home */
 #home{position:fixed;inset:0;overflow:auto;padding:clamp(24px,5vw,64px) max(5vw,16px);
-  background:radial-gradient(ellipse at 80% 0%,#3b0d4a 0,transparent 55%),radial-gradient(ellipse at 0% 100%,#06323d 0,transparent 50%),var(--bg)}
-#home h1{font-size:clamp(40px,7vw,76px);line-height:1;text-wrap:balance;max-width:20ch}
-#home h1 span{color:var(--mag)}
-#home p.lede{color:var(--dim);max-width:60ch;margin:16px 0 32px;font-size:17px}
-.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;max-width:1100px}
-.door{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:10px;padding:26px;border-radius:24px;background:var(--card);border:1px solid #2c2244;min-height:220px;position:relative;overflow:hidden}
-.door:hover,.door:focus-visible{border-color:var(--cyan);outline:none;transform:translateY(-2px)}
-.door h2{font-size:22px}
-.door p{margin:0;color:var(--dim)}
-.door .tag{margin-top:auto;font-weight:600;color:var(--lime)}
-.door svg{width:56px;height:56px}
+  background:var(--grain),var(--bg)}
 .note{margin-top:28px;color:var(--dim);max-width:70ch;font-size:15px}
 .note code{color:var(--ink)}
 
@@ -49,146 +59,141 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #stage canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;left:16px;right:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;transition:opacity .4s}
 #hud.idle{opacity:0;pointer-events:none}
-#chip{position:fixed;top:16px;left:16px;padding:8px 14px;border-radius:999px;background:#0d0a17cc;border:1px solid #2c2244;font-size:14px;backdrop-filter:blur(6px)}
-#chip b{color:var(--lime)}
-#flash{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 24px var(--mag),inset 0 0 22px 6px var(--cyan)}
-#beats{position:fixed;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:999px;background:#0d0a17cc;border:1px solid #2c2244}
-#beats i{width:22px;height:22px;border-radius:50%;background:#2c2244}
+#chip{position:fixed;top:16px;left:16px;padding:8px 14px;border-radius:999px;background:#fbf7f0f2;border:1px solid var(--line);font-size:14px;backdrop-filter:blur(6px)}
+#chip b{color:var(--teal)}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 24px var(--orange),inset 0 0 22px 6px var(--teal)}
+#beats{position:fixed;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:999px;background:#fbf7f0f2;border:1px solid var(--line)}
+#beats i{width:22px;height:22px;border-radius:50%;background:var(--line)}
 #beats i:first-child{width:30px;height:30px}
-#beats i.on{background:var(--cyan);box-shadow:0 0 18px var(--cyan)}
-#beats i:first-child.on{background:var(--lime);box-shadow:0 0 22px var(--lime)}
-#pip{position:fixed;top:16px;right:16px;width:min(26vw,280px);aspect-ratio:4/3;border-radius:16px;overflow:hidden;border:1px solid #2c2244;background:#000}
+#beats i.on{background:var(--teal);box-shadow:0 0 18px var(--teal)}
+#beats i:first-child.on{background:var(--teal);box-shadow:0 0 22px var(--teal)}
+#pip{position:fixed;top:16px;right:16px;width:min(26vw,280px);aspect-ratio:4/3;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000}
 #pip video,#pip canvas,#phone video,#phone canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .flip{transform:scaleX(-1)}
-#join{position:fixed;top:50%;right:clamp(16px,5vw,64px);transform:translateY(-50%);width:min(340px,90vw);padding:24px;border-radius:24px;background:#0d0a17e6;border:1px solid #3a2f55;text-align:center;backdrop-filter:blur(8px)}
-#join .code{font-family:'Barlow Condensed',sans-serif;font-size:44px;letter-spacing:.12em;color:var(--cyan);margin:6px 0}
+#join{position:fixed;top:50%;right:clamp(16px,5vw,64px);transform:translateY(-50%);width:min(340px,90vw);padding:24px;border-radius:24px;background:#fbf7f0fa;border:1px solid var(--line);text-align:center;backdrop-filter:blur(8px)}
+#join .code{font-family:'Barlow Semi Condensed',sans-serif;font-size:44px;letter-spacing:.12em;color:var(--teal);margin:6px 0}
 #join .qr{background:#fff;border-radius:14px;padding:10px;width:200px;height:200px;margin:12px auto}
 #join .qr svg{width:100%;height:100%}
 #join p{margin:6px 0;color:var(--dim);font-size:14px}
 
-.guide{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px);max-width:min(640px,calc(100vw - 24px));display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:#0d0a17d9;border:1px solid #3a2f55;transition:opacity .5s;backdrop-filter:blur(6px);cursor:pointer;white-space:nowrap}
+.guide{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px);max-width:min(640px,calc(100vw - 24px));display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:#fbf7f0f5;border:1px solid var(--line);transition:opacity .5s;backdrop-filter:blur(6px);cursor:pointer;white-space:nowrap}
 .guide.faded{opacity:0;pointer-events:none}
 .guide .parts{display:flex;gap:4px;flex:0 0 auto}
-.guide .parts span{width:9px;height:9px;border-radius:50%;background:#4a3f66}
-.guide .parts .ok{background:var(--lime)}
+.guide .parts span{width:9px;height:9px;border-radius:50%;background:#cdbda5}
+.guide .parts .ok{background:var(--teal)}
 .guide .msg{font-size:15px;overflow:hidden;text-overflow:ellipsis}
 #pguide{position:static;transform:none;max-width:none}
 #stage:not(.cam) #guide{display:none}
 
 
 /* dance with a friend */
-#roomForm{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px;max-width:1100px;font-size:17px}
-#roomForm input{width:9em;text-transform:uppercase;letter-spacing:.15em}
 #invite{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;text-align:center;
-  background:radial-gradient(ellipse at 80% 0%,#3b0d4a 0,transparent 55%),radial-gradient(ellipse at 0% 100%,#06323d 0,transparent 50%),var(--bg)}
+  background:var(--grain),var(--bg)}
 #invite h2{font-size:clamp(30px,5vw,52px);line-height:1.1;text-wrap:balance;max-width:18ch;margin:0 auto}
 #invite p{color:var(--dim);font-size:clamp(17px,2vw,21px);max-width:44ch;margin:16px auto 30px}
-.bigbtn{all:unset;cursor:pointer;display:inline-block;padding:22px 44px;border-radius:999px;background:linear-gradient(135deg,#ff2bd6,#7a2bff);font:600 clamp(22px,3vw,28px) 'Barlow Condensed','Barlow Semi Condensed',sans-serif}
-.bigbtn:focus-visible{outline:4px solid var(--lime);outline-offset:4px}
-#duoPanel{position:fixed;top:50%;right:clamp(16px,5vw,64px);transform:translateY(-50%);width:min(380px,92vw);padding:24px;border-radius:24px;background:#0d0a17ee;border:1px solid #3a2f55;backdrop-filter:blur(8px);z-index:3}
-#duoPanel h3{font:600 22px 'Barlow Condensed','Barlow Semi Condensed',sans-serif;margin:0 0 8px}
+.bigbtn{all:unset;cursor:pointer;display:inline-block;padding:22px 44px;border-radius:999px;background:var(--teal);color:#fff;font:600 clamp(22px,3vw,28px) 'Barlow Semi Condensed',sans-serif}
+.bigbtn:focus-visible{outline:4px solid var(--teal);outline-offset:4px}
+#duoPanel{position:fixed;top:50%;right:clamp(16px,5vw,64px);transform:translateY(-50%);width:min(380px,92vw);padding:24px;border-radius:24px;background:#fbf7f0fa;border:1px solid var(--line);backdrop-filter:blur(8px);z-index:3}
+#duoPanel h3{font:600 22px 'Barlow Semi Condensed',sans-serif;margin:0 0 8px}
 #duoPanel p{margin:8px 0;color:var(--dim)}
 #duoPanel .linkrow{display:flex;gap:8px;margin:12px 0}
 #duoPanel .linkrow input{flex:1;font-size:14px}
 #duoPanel .row{display:flex;gap:8px;flex-wrap:wrap}
-#duoPanel .bigcode{font:600 30px 'Barlow Condensed',sans-serif;letter-spacing:.12em;color:var(--cyan)}
-#duoPanel .status{margin-top:14px;padding:10px 14px;border-radius:14px;background:#151024;font-weight:600;color:var(--ink)}
+#duoPanel .bigcode{font:600 30px 'Barlow Semi Condensed',sans-serif;letter-spacing:.12em;color:var(--teal)}
+#duoPanel .status{margin-top:14px;padding:10px 14px;border-radius:14px;background:var(--card);font-weight:600;color:var(--ink)}
 #duoPanel .x{position:absolute;top:10px;right:10px;min-height:36px;padding:4px 12px}
 #stage.inviting #pip{display:none!important}
-#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);padding:14px 24px;border-radius:999px;background:var(--lime);color:#09070f;font-weight:600;font-size:19px;transition:opacity .5s;z-index:4}
+#toast{color:#fff!important;position:fixed;top:70px;left:50%;transform:translateX(-50%);padding:14px 24px;border-radius:999px;background:var(--teal);color:#09070f;font-weight:600;font-size:19px;transition:opacity .5s;z-index:4}
 #toast.off{opacity:0;pointer-events:none}
-#wInvite{margin:0 0 14px;color:var(--lime);font-weight:600;font-size:18px}
+#wInvite{margin:0 0 14px;color:var(--teal);font-weight:600;font-size:18px}
 
 /* dance class */
-.door.class{border-color:#5a4a1f;background:linear-gradient(160deg,#2a2010,var(--card) 60%)}
 .beltchip{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
 .beltchip svg{width:38px;height:24px;flex:0 0 auto}
 .beltchip b{color:var(--ink)}
-.beltchip .bp{width:72px;height:6px;border-radius:6px;background:#2c2244;overflow:hidden}.beltchip .bp i{display:block;height:100%;background:var(--lime)}
+.beltchip .bp{width:72px;height:6px;border-radius:6px;background:var(--line);overflow:hidden}.beltchip .bp i{display:block;height:100%;background:var(--teal)}
 /* class screen: one slim line of coaching along the bottom, a small status pill on top, nothing else over the dancers */
 #stage.classmode #hud,#stage.classmode #chip,#stage.classmode .guide{display:none!important}
-#cTop{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:5px 14px;border-radius:999px;background:#0d0a17b3;border:1px solid #3a2f55;font-size:16px;font-weight:500;white-space:nowrap;max-width:calc(100vw - 20px)}
+#cTop{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:5px 14px;border-radius:999px;background:#fbf7f0f2;border:1px solid var(--line);font-size:16px;font-weight:500;white-space:nowrap;max-width:calc(100vw - 20px)}
 #cName{overflow:hidden;text-overflow:ellipsis}
-#cDots{display:flex;gap:5px}#cDots i{width:8px;height:8px;border-radius:50%;background:#3a2f55}#cDots i.done{background:var(--mag)}#cDots i.on{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
-#cLive{width:9px;height:9px;border-radius:50%;background:#ffb35c;flex:0 0 auto}#cLive.on{background:var(--lime);box-shadow:0 0 8px var(--lime)}
-#coach{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(680px,calc(100vw - 20px));height:58px;padding:0 6px 0 18px;border-radius:18px;background:#0d0a17d9;border:1px solid #3a2f55;backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;overflow:hidden}
-#cTip{flex:1;margin:0;font-size:24px;font-weight:600;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#cTip.say{color:var(--ink)}#cTip.good{color:var(--lime)}#cTip.fix{color:var(--cyan)}#cTip.warn{color:#ffb35c}
+#cDots{display:flex;gap:5px}#cDots i{width:8px;height:8px;border-radius:50%;background:var(--line)}#cDots i.done{background:var(--orange)}#cDots i.on{background:var(--teal);box-shadow:0 0 8px var(--teal)}
+#cLive{width:9px;height:9px;border-radius:50%;background:var(--warn);flex:0 0 auto}#cLive.on{background:var(--teal);box-shadow:0 0 8px var(--teal)}
+#coach{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(680px,calc(100vw - 20px));height:58px;padding:0 6px 0 18px;border-radius:18px;background:#fbf7f0f5;border:1px solid var(--line);backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;overflow:hidden}
+#cTip{flex:1;margin:0;font-size:24px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cTip.say{color:var(--ink)}#cTip.good{color:var(--teal)}#cTip.fix{color:var(--teal)}#cTip.warn{color:var(--warn)}
 #cPhase{min-width:3.2em;text-align:right;font-size:17px;font-weight:600;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
-#coach .setopen{flex:0 0 auto;width:46px;height:46px;min-height:0;padding:0;font-size:22px;border-radius:12px}
-.cbar{position:absolute;left:0;right:0;top:0;height:4px;background:#2c2244}
-.cbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--mag),var(--cyan));transition:width .15s}
-.cbar i.time{background:#6a5f8f}.cbar i.hit{background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.cbar{position:absolute;left:0;right:0;top:0;height:4px;background:var(--line)}
+.cbar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--teal);transition:width .15s}
+.cbar i.time{background:#a08f78}.cbar i.hit{background:var(--teal);box-shadow:0 0 10px var(--teal)}
 #stage.classmode #beats{top:calc(max(10px,env(safe-area-inset-top)) + 44px);left:50%;right:auto;transform:translateX(-50%)}
 #stage:not(.classmode) .inclass{display:none}
 /* settings sheet: every less-used control lives here instead of along the bottom of the screen */
-#sheet{position:fixed;inset:0;z-index:7;background:#05030acc;display:flex;align-items:flex-end;justify-content:center}
-.sheetbox{width:min(760px,100%);max-height:88vh;overflow:auto;background:#120d1f;border:1px solid #3a2f55;border-bottom:0;border-radius:24px 24px 0 0;padding:0 max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
-.sheethead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#120d1f;padding:16px 0 8px;z-index:1}
-.sheethead h3{font:600 22px 'Barlow Condensed','Barlow Semi Condensed',sans-serif;margin:0}
-#sheetDone{background:linear-gradient(135deg,#ff2bd6,#7a2bff);border:0;font-weight:600;min-width:110px;min-height:48px}
+#sheet{position:fixed;inset:0;z-index:7;background:#2e2a2580;display:flex;align-items:flex-end;justify-content:center}
+.sheetbox{width:min(760px,100%);max-height:88vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;padding:0 max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.sheethead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--card);padding:16px 0 8px;z-index:1}
+.sheethead h3{font:600 22px 'Barlow Semi Condensed',sans-serif;margin:0}
+#sheetDone{background:var(--teal);color:#fff;border:0;font-weight:600;min-width:110px;min-height:48px}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
 .sgrid h4{grid-column:1/-1;margin:12px 0 0;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
 .sgrid button,.sgrid select{width:100%;min-height:52px;font-size:17px;border-radius:14px;text-align:left;padding:10px 16px}
-.sgrid .leave{grid-column:1/-1;border-color:#5a3a4a}
+.sgrid .leave{grid-column:1/-1;border-color:var(--line)}
 #stage:not(.classmode) #back2{display:none}
 #classEnd{position:fixed;inset:0;z-index:8;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);text-align:center;
-  background:radial-gradient(ellipse at 85% 0%,#3b0d4a 0,transparent 55%),radial-gradient(ellipse at 0% 100%,#06323d 0,transparent 50%),#09070ff2}
+  background:var(--grain),var(--bg)}
 #classEnd .wbox{width:min(640px,100%)}
 #classEnd h2{font-size:clamp(26px,4vw,42px);line-height:1.1;text-wrap:balance}
 #classEnd p{color:var(--dim);font-size:clamp(17px,2vw,20px);margin:12px 0 20px}
 #ceBelt svg{width:min(220px,50vw);height:auto}
-#ceBelt.promo svg{animation:beltIn 1.2s ease-out both;filter:drop-shadow(0 0 24px #ffd93d88)}
+#ceBelt.promo svg{animation:beltIn 1.2s ease-out both;filter:drop-shadow(0 0 24px #e58a4766)}
 @keyframes beltIn{0%{transform:scale(.3) rotate(-12deg);opacity:0}60%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:none}}
 #ceList{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px;text-align:left}
-#ceList li{display:grid;grid-template-columns:1fr auto 4.5em;gap:12px;padding:10px 16px;border-radius:14px;background:#151024;border:1px solid #2c2244;font-size:17px}
-#ceList li span:last-child{text-align:right;color:var(--lime);font-weight:600}
-#ceList li.tot{background:#1d1530;font-weight:600}
-.g-Perfect{color:var(--lime)}.g-Great{color:var(--cyan)}.g-Good{color:#ffd93d}.g-Nicetry,.g-Skipped{color:var(--dim)}
+#ceList li{display:grid;grid-template-columns:1fr auto 4.5em;gap:12px;padding:10px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px}
+#ceList li span:last-child{text-align:right;color:var(--teal);font-weight:600}
+#ceList li.tot{background:var(--card);font-weight:600}
+.g-Perfect{color:var(--teal)}.g-Great{color:var(--teal)}.g-Good{color:#7d5200}.g-Nicetry,.g-Skipped{color:var(--dim)}
 #ceBar{display:flex;justify-content:center;margin-bottom:8px}
 #classEnd .wnav{justify-content:center;align-items:center}
 
 /* welcome check-in */
 #welcome{position:fixed;inset:0;z-index:8;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);
-  background:radial-gradient(ellipse at 85% 0%,#3b0d4a 0,transparent 55%),radial-gradient(ellipse at 0% 100%,#06323d 0,transparent 50%),#09070ff2}
+  background:var(--grain),var(--bg)}
 .wbox{width:min(880px,100%)}
 #welcome h2{font-size:clamp(28px,4.4vw,46px);line-height:1.1;text-wrap:balance}
 #welcome p{color:var(--dim);font-size:clamp(17px,2vw,21px);margin:12px 0 26px}
-.wprog{display:flex;gap:8px;margin-bottom:22px}.wprog i{height:8px;flex:1;border-radius:8px;background:#2c2244}.wprog i.done{background:var(--mag)}.wprog i.on{background:var(--cyan)}
+.wprog{display:flex;gap:8px;margin-bottom:22px}.wprog i{height:8px;flex:1;border-radius:8px;background:var(--line)}.wprog i.done{background:var(--orange)}.wprog i.on{background:var(--teal)}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
-.opt{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:120px;padding:24px;border-radius:22px;background:var(--card);border:2px solid #3a2f55}
-.opt b{font-family:'Barlow Condensed','Barlow Semi Condensed',sans-serif;font-size:clamp(21px,2.4vw,26px);font-weight:600;display:flex;align-items:center;gap:12px}
+.opt{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:120px;padding:24px;border-radius:22px;background:var(--card);border:2px solid var(--line)}
+.opt b{font-family:'Barlow Semi Condensed',sans-serif;font-size:clamp(21px,2.4vw,26px);font-weight:600;display:flex;align-items:center;gap:12px}
 .opt span{color:var(--dim);font-size:17px}
-.opt kbd{font:600 15px 'Barlow Semi Condensed',sans-serif;min-width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:#2c2244;color:var(--ink)}
-.opt:hover{border-color:var(--cyan)}
-.opt:focus-visible{outline:4px solid var(--lime);outline-offset:3px}
-.opt.go{background:linear-gradient(135deg,#ff2bd6,#7a2bff);border-color:transparent;min-height:100px}.opt.go span{color:#fff}
+.opt kbd{font:600 15px 'Barlow Semi Condensed',sans-serif;min-width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:var(--line);color:var(--ink)}
+.opt:hover{border-color:var(--teal)}
+.opt:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
+.opt.go{background:var(--teal);color:#fff;border-color:transparent;min-height:100px}.opt.go span{color:#fff}
 .sum{grid-column:1/-1;margin:0 0 4px;padding:0;list-style:none;display:grid;gap:10px;font-size:20px}
-.sum li{padding:14px 18px;border-radius:14px;background:#151024;border:1px solid #2c2244}
+.sum li{padding:14px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .wnav{display:flex;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
 .wnav button:disabled{opacity:.35;cursor:default}
 
 /* make a dancer from a photo */
-#makeHome{margin-top:18px;border-color:var(--mag);font-size:17px}
 #maker{position:fixed;inset:0;z-index:9;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);
-  background:radial-gradient(ellipse at 85% 0%,#3b0d4a 0,transparent 55%),radial-gradient(ellipse at 0% 100%,#06323d 0,transparent 50%),var(--bg)}
+  background:var(--grain),var(--bg)}
 #maker .wbox{width:min(620px,100%)}
 #maker h2{font-size:clamp(28px,4.4vw,46px);line-height:1.1;text-wrap:balance}
 #maker p,#maker li{font-size:18px}#maker p{color:var(--dim);margin:12px 0 18px}#maker ul{margin:0 0 20px;padding-left:1.2em}
 #mkPick{width:100%;min-height:60px;font-size:20px;border-radius:18px}
 #mkPhoto{display:block;max-width:100%;max-height:34vh;margin:16px auto;border-radius:18px}
 #maker label.ok{display:flex;gap:14px;align-items:flex-start;margin:18px 0;font-size:17px}
-#maker label.ok input{flex:0 0 auto;width:28px;height:28px;min-height:0;margin:0;accent-color:var(--mag)}
+#maker label.ok input{flex:0 0 auto;width:28px;height:28px;min-height:0;margin:0;accent-color:var(--orange)}
 #mkPass{width:100%;margin-bottom:16px}
-#mkErr{color:#ffb35c!important;font-weight:600}
+#mkErr{color:var(--warn)!important;font-weight:600}
 #maker .bigbtn:disabled{opacity:.35;cursor:default}
-#mkBar{height:10px;border-radius:10px;background:#2c2244;overflow:hidden;margin:22px 0 10px}
-#mkBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mag),var(--cyan));transition:width .6s}
+#mkBar{height:10px;border-radius:10px;background:var(--line);overflow:hidden;margin:22px 0 10px}
+#mkBar i{display:block;height:100%;width:0;background:var(--teal);transition:width .6s}
 
 /* loading */
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:10;text-align:center;padding:24px}
-#loading .rope{width:220px;height:6px;border-radius:6px;background:#2a1f3d;margin:22px auto 10px;overflow:hidden}
-#loading .rope i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mag),var(--cyan));transition:width .3s}
+#loading .rope{width:220px;height:6px;border-radius:6px;background:#e0d2bd;margin:22px auto 10px;overflow:hidden}
+#loading .rope i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
 #loading h2{font-size:clamp(20px,3.5vw,30px)}
 #loading small{color:var(--dim)}
 
@@ -230,9 +235,60 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
   #toast{font-size:15px;padding:10px 18px;max-width:calc(100vw - 32px);text-align:center;top:50px}
   #duoPanel,#join{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 52px);transform:none;left:auto;right:max(12px,env(safe-area-inset-right));width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 120px);overflow:auto;padding:16px}
   #join .qr{width:120px;height:120px}#join .code{font-size:30px}
-  .door{min-height:0;padding:20px}
 }
 
+
+/* ---------- warm studio ---------- */
+h1,h2,h3{font-weight:600}
+input,select{border-color:var(--edge)}
+button{border-color:var(--edge);border-radius:14px;font-weight:500}
+.bigbtn{border-radius:16px;color:#fff}
+.bigbtn:focus-visible,.opt:focus-visible{outline-color:var(--teal)}
+#home .in{max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(24px,3vw,36px)}
+#home header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+#home .logo{font-size:28px;font-weight:600}
+#home button:not(.go){background:var(--card)}
+.hero{display:flex;flex-wrap:wrap;gap:clamp(24px,3.5vw,44px);align-items:center}
+.hero>div{flex:1 1 min(100%,360px);display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.hero>svg{flex:1.3 1 min(100%,440px);border-radius:28px;display:block}
+#home h1{font-size:clamp(46px,6.4vw,80px);line-height:.98;letter-spacing:-.015em;font-family:'Barlow Condensed','Barlow Semi Condensed',sans-serif;font-weight:600}
+#home h1 span{font-family:'Barlow','Barlow Semi Condensed',sans-serif;letter-spacing:-.03em}
+#home .lede{margin:0;font-size:21px;line-height:1.4;color:var(--dim);max-width:36ch}
+#home .go{min-height:64px;padding:14px 34px;border:0;border-radius:16px;background:var(--teal);color:#fff;font-size:23px;font-weight:600}
+#home .go:hover{background:#185a57}
+#home h2{font-size:30px}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.ways button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:22px;border:1px solid transparent;border-radius:20px;text-align:left;font-weight:400;color:var(--dim)}
+.ways button:hover{border-color:var(--teal)}
+.ways b{font-size:22px;font-weight:600;color:var(--ink);line-height:1.2}
+.ways svg{width:40px;height:40px;margin-bottom:4px}
+#roomForm{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:18px 22px;border-radius:20px;background:#e9ddcb}
+#roomForm label{font-weight:600}
+#roomForm input{width:9em;min-height:52px;background:#fff;text-transform:uppercase;letter-spacing:.12em}
+#home #roomForm button{min-height:52px;padding:10px 24px;border:0;background:var(--orange);font-weight:600}
+#home .note:empty{display:none}#home .note{margin:0}
+#phone{color:#fff}#phone button,#phone input,#phone .guide{color:var(--ink)}#phone input{background:#fff}
+.opt{border-color:var(--line)}.opt kbd{background:#e9ddcb}.opt.go{color:#fff}
+#beats i{background:var(--line)}
+#beats i.on{box-shadow:none}#beats i:first-child.on{background:var(--orange);box-shadow:none}
+#flash{box-shadow:inset 0 0 80px 18px var(--teal)}#flash.one{box-shadow:inset 0 0 90px 24px var(--orange)}
+#cDots i{width:20px;height:8px;border-radius:4px;background:var(--line)}#cDots i.done{background:var(--teal)}#cDots i.on{background:var(--orange);box-shadow:none}
+#cLive.on{box-shadow:none}#cTop{border-radius:16px;padding:9px 18px;font-size:19px;gap:14px}#cName{font-weight:600}
+#coach{height:84px;border-radius:20px;padding:8px 12px 0 24px;width:min(980px,calc(100vw - 20px));gap:12px}
+#cTip{font-size:32px}.cbar{height:9px}
+#coach button{flex:0 0 auto;width:auto;min-height:54px;height:54px;padding:0 20px;font-size:19px;font-weight:600;display:flex;align-items:center;gap:8px;border-radius:14px;background:var(--card)}
+#coach button svg{width:20px;height:20px}
+#coach #pauseBtn[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+#stage.classmode #beats{top:calc(max(10px,env(safe-area-inset-top)) + 58px)}
+.sgrid h4{text-transform:none;letter-spacing:0;font-size:18px;font-weight:600;color:var(--ink)}
+.sgrid button[aria-pressed=true]{background:#d5e5e0;border-color:var(--teal)}
+@media (max-width:600px),(max-height:500px){
+  #coach{height:62px;padding:6px 6px 0 14px;gap:8px}#cTip{font-size:21px}
+  #coach button{width:46px;min-height:46px;height:46px;padding:0;justify-content:center}#coach button span{display:none}
+  #cTop{padding:6px 14px;font-size:16px;gap:10px}#cDots i{width:12px;height:7px}
+  #cPhase{font-size:15px;min-width:2.6em}
+  .ways button{padding:18px}
+}
 </style>
 <script type="importmap">
 {"imports":{
@@ -244,50 +300,51 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 </head>
 <body>
 
-<section id="home">
-  <h1>GoGoGo <span>dance mirror</span></h1>
-  <p class="lede">Dance in front of a camera and an avatar copies you on the big screen. Pick how you want to plug in.</p>
-  <div class="doors">
-    <button class="door class" data-go="class">
-      <svg viewBox="0 0 56 56" fill="none" stroke="#ffd93d" stroke-width="3"><circle cx="28" cy="11" r="6"/><path d="M28 17v16M14 12l14 10 14-10M20 50l8-17 8 17"/><path d="M4 36h48" stroke="#ff2bd6"/></svg>
-      <h2>Dance class</h2>
-      <p>A coach shows you a move, watches you copy it, and tells you how to make it better, like a real teacher. Built for people with Parkinson's: big, open moves you can do sitting or standing.</p>
-      <span class="tag" id="homeBelt"></span>
-    </button>
-    <button class="door" data-go="local">
-      <svg viewBox="0 0 56 56" fill="none" stroke="#22e4ff" stroke-width="3"><rect x="6" y="10" width="44" height="28" rx="4"/><path d="M20 46h16M28 38v8"/><circle cx="28" cy="24" r="6" stroke="#ff2bd6"/></svg>
-      <h2>Dance on this screen</h2>
-      <p>Uses this computer's webcam (or an iPhone as a Mac webcam) and shows your avatar right here. Plug the computer into a TV for the big-screen version.</p>
-      <span class="tag">Start here</span>
-    </button>
-    <button class="door" data-go="duo">
-      <svg viewBox="0 0 56 56" fill="none" stroke="#22e4ff" stroke-width="3"><circle cx="19" cy="16" r="6"/><circle cx="37" cy="16" r="6" stroke="#ff2bd6"/><path d="M8 46c1-10 6-16 11-16s10 6 11 16"/><path d="M26 46c1-10 6-16 11-16s10 6 11 16" stroke="#ff2bd6"/></svg>
-      <h2>Dance with a friend</h2>
-      <p>You and a friend in different homes dance side by side in the same club. Send them a link, and their avatar appears next to yours. Only body points are shared, never video.</p>
-      <span class="tag">Two homes</span>
-    </button>
-    <button class="door" data-go="screen">
-      <svg viewBox="0 0 56 56" fill="none" stroke="#22e4ff" stroke-width="3"><rect x="4" y="8" width="48" height="32" rx="3"/><path d="M18 48h20"/><path d="M22 30l6-12 6 12" stroke="#ff2bd6"/></svg>
-      <h2>Be the big screen</h2>
-      <p>Open this on the TV or computer browser. It shows a code and QR. Your avatar dances here when a phone connects.</p>
-      <span class="tag">TV or computer</span>
-    </button>
-    <button class="door" data-go="phone">
-      <svg viewBox="0 0 56 56" fill="none" stroke="#22e4ff" stroke-width="3"><rect x="16" y="4" width="24" height="48" rx="5"/><circle cx="28" cy="14" r="3" stroke="#ff2bd6"/><path d="M24 46h8"/></svg>
-      <h2>Use this phone as the camera</h2>
-      <p>Prop the phone up, enter the code from the big screen, and dance. Only pose data is sent, never video.</p>
-      <span class="tag">Phone</span>
-    </button>
+<section id="home"><div class="in">
+  <header><div class="logo">GoGoGo</div><button id="makeHome" class="hidden">Make a dancer from your photo</button></header>
+  <div class="hero">
+    <div>
+      <h1><span>Move</span> the way you&nbsp;move</h1>
+      <p class="lede">Sit or stand, big or small. A dancer on screen follows you, and a coach keeps you company.</p>
+      <button class="go" data-go="class">Start a class</button>
+      <div id="homeBelt"></div>
+    </div>
+    <svg viewBox="0 0 640 440" role="img" aria-label="A sunny workout studio. A teal figure sits on a chair with arms open wide, next to an orange coach doing the same move standing up.">
+<rect width="640" height="440" fill="#EADCC6"/>
+<rect y="318" width="640" height="122" fill="#D3B48A"/>
+<g stroke="#C2A176" stroke-width="2"><path d="M320 318L320 440M250 318L190 440M180 318L60 440M110 318L-70 440M390 318L450 440M460 318L580 440M530 318L710 440"/></g>
+<rect y="310" width="640" height="9" fill="#F6EEE1"/>
+<rect x="52" y="46" width="196" height="196" rx="6" fill="#FBF7F0"/>
+<rect x="62" y="56" width="84" height="176" fill="#CFE3DD"/><rect x="154" y="56" width="84" height="176" fill="#CFE3DD"/>
+<path d="M62 232V190Q100 160 146 184V232ZM154 232V178Q200 166 238 196V232Z" fill="#93B8A6"/>
+<path d="M170 332L330 332L420 440L200 440Z" fill="#F0D9B3" opacity=".75"/>
+<g stroke="#B98F5E" stroke-width="9" stroke-linecap="round"><path d="M540 70V306M612 70V306"/><path d="M540 96H612M540 132H612M540 168H612M540 204H612M540 240H612M540 276H612" stroke-width="7"/></g>
+<ellipse cx="225" cy="398" rx="120" ry="17" fill="#2F7F79"/>
+<ellipse cx="436" cy="398" rx="96" ry="15" fill="#B9905F" opacity=".55"/>
+<g stroke="#7A5A38" stroke-width="9" stroke-linecap="round" fill="none"><path d="M184 246V392M264 246V392M184 250H264M184 280H264"/><path d="M176 334H272" stroke-width="13"/></g>
+<g stroke="#1F6F6B" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M224 246V312" stroke-width="46"/><path d="M224 236L166 228L112 208M224 236L282 228L332 208" stroke-width="20"/><path d="M214 322L189 339L187 388M234 322L259 339L261 388" stroke-width="26"/></g>
+<circle cx="224" cy="180" r="27" fill="#1F6F6B"/>
+<g stroke="#E58A47" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M436 172V246" stroke-width="46"/><path d="M436 164L384 156L350 136M436 164L488 156L522 136" stroke-width="20"/><path d="M426 254L416 320L412 388M446 254L456 320L460 388" stroke-width="24"/></g>
+<circle cx="436" cy="108" r="27" fill="#E58A47"/>
+<circle cx="580" cy="376" r="36" fill="#E9A877"/><path d="M556 360Q578 346 602 358" stroke="#F6D2B4" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M22 344H66L60 398H28Z" fill="#C9743F"/><g fill="none" stroke="#4E8A72" stroke-width="10" stroke-linecap="round"><path d="M44 342V268M44 330Q20 312 16 282M44 326Q70 306 74 274M44 300Q30 278 32 252"/></g>
+</svg>
   </div>
-  <form id="roomForm"><label for="roomIn">Got a code from a friend?</label><input id="roomIn" maxlength="5" placeholder="CODE" autocomplete="off"><button>Join their dance</button></form>
-  <button id="makeHome" class="hidden">Make a dancer from your photo</button>
+  <h2>Other ways to join in</h2>
+  <div class="ways">
+    <button data-go="local"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="32" height="21" rx="3"/><path d="M14 34h12M20 28v6"/></svg><b>Move on this screen</b>Free movement, no coach. Uses this device's camera.</button>
+    <button data-go="duo"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="12" r="5"/><circle cx="27" cy="12" r="5"/><path d="M4 33c0-8 4-12 9-12s7 3 7 6c0-3 2-6 7-6s9 4 9 12"/></svg><b>Move with a friend</b>Two homes, one studio. They never see your camera.</button>
+    <button data-go="screen"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="34" height="23" rx="3"/><path d="M13 35h14M16 18l4-4 4 4M20 14v9"/></svg><b>Use this as the big screen</b>For a TV or computer. Your phone is the camera.</button>
+    <button data-go="phone"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="11" y="3" width="18" height="34" rx="4"/><circle cx="20" cy="17" r="4.5"/><path d="M18 32h4"/></svg><b>Use this phone as the camera</b>Type the code from the big screen. No video is sent.</button>
+  </div>
+  <form id="roomForm"><label for="roomIn">Got a code from a friend?</label><input id="roomIn" maxlength="5" placeholder="Code" autocomplete="off"><button>Join them</button></form>
   <p class="note" id="fileNote"></p>
-</section>
+</div></section>
 
 <section id="invite" class="hidden">
   <div>
-    <h2>Your friend invited you to dance</h2>
-    <p>Their dancer and yours will share one dance floor. We'll ask to use your camera. Only your body's movement is shared, never your picture.</p>
+    <h2>Your friend invited you to join them</h2>
+    <p>Your dancers will share one studio. We'll ask to use your camera. Only your body's movement is shared, never your picture.</p>
     <button class="bigbtn" id="inviteGo">Join the dance</button>
   </div>
 </section>
@@ -327,7 +384,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 </section>
 
 <div id="loading" class="hidden"><div>
-  <h2>Waiting for the bouncer to let us in…</h2>
+  <h2>Getting your studio ready…</h2>
   <div class="rope"><i id="loadBar"></i></div>
   <small id="loadMsg">Loading</small>
 </div></div>
@@ -361,7 +418,8 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
   <div id="coach" class="hidden">
     <div class="cbar" aria-hidden="true"><i id="cScore"></i></div>
     <p id="cTip" role="status" aria-live="polite"></p><span id="cPhase"></span>
-    <button class="setopen" aria-haspopup="dialog" aria-label="Settings">⚙</button>
+    <button id="pauseBtn" aria-pressed="false" aria-label="Pause"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg><span>Pause</span></button>
+    <button class="setopen" aria-haspopup="dialog" aria-label="Settings"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 6h8M14 6h4M2 14h4M10 14h8"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg><span>Settings</span></button>
   </div>
   <section id="classEnd" class="hidden" aria-live="polite">
     <div class="wbox">
@@ -370,11 +428,11 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
       <p id="ceHelp"></p>
       <ul id="ceList"></ul>
       <div id="ceBar"></div>
-      <div class="wnav"><button id="ceDoors">← Doors</button><button id="ceAgain" class="bigbtn">Another class</button></div>
+      <div class="wnav"><button id="ceDoors">← Home</button><button id="ceAgain" class="bigbtn">Another class</button></div>
     </div>
   </section>
   <div id="hud">
-    <button id="back">← Doors</button>
+    <button id="back">← Home</button>
     <button id="duoBtn" class="hidden">Invite</button>
     <button id="setBtn" class="setopen" aria-haspopup="dialog">⚙ Settings</button>
   </div>
@@ -389,29 +447,29 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
         <h4>How you dance</h4>
         <button id="seatBtn" aria-pressed="false">Seated: off</button>
         <select id="boostSel" aria-label="Move boost">
-          <option value="1">Move boost: off</option><option value="1.5">Move boost: 1.5×</option><option value="2">Move boost: 2×</option><option value="2.5">Move boost: 2.5×</option>
+          <option value="1">Make my moves bigger: off</option><option value="1.5">Make my moves bigger: a little</option><option value="2">Make my moves bigger: more</option><option value="2.5">Make my moves bigger: a lot</option>
         </select>
         <button id="mirrorBtn">Mirror: on</button>
         <button id="askBtn">Check-in questions</button>
         <h4>Music and beat</h4>
         <select id="musicSel" aria-label="Music">
-          <option value="0.6">Music: on</option><option value="0.3">Music: quiet</option><option value="1">Music: loud</option><option value="0">Music: off</option><option value="file">Music: my own file…</option><option value="club">Music: club beat</option>
+          <option value="0.6">Music: on</option><option value="0.3">Music: quiet</option><option value="1">Music: loud</option><option value="0">Music: off</option><option value="file">Music: my own file…</option><option value="club">Music: studio music</option>
         </select>
         <input type="file" id="musicFile" accept="audio/*" class="hidden">
         <select id="bpmSel" aria-label="Music style and tempo">
-          <option value="80">Style: Slow soul · 80</option><option value="110">Style: Groove · 110</option><option value="128">Style: House · 128</option><option value="140">Style: High energy · 140</option>
+          <option value="80">Style: Warm and slow · 80</option><option value="110">Style: Groove · 110</option><option value="128">Style: House · 128</option><option value="140">Style: High energy · 140</option>
         </select>
-        <button id="cueBtn" aria-pressed="false">Beat cues: off</button>
+        <button id="cueBtn" aria-pressed="false">See the beat: off</button>
         <h4>Your dancer</h4>
-        <select id="avatarSel" aria-label="Avatar">
-          <option value="neon">Avatar: Neon</option>
-          <option value="robot">Avatar: Robot (rigged GLB)</option>
-          <option value="mine" hidden>Avatar: My dancer</option>
-          <option value="file">Avatar: load my .glb…</option>
+        <select id="avatarSel" aria-label="Your dancer">
+          <option value="neon">Dancer: Teal figure</option>
+          <option value="robot">Dancer: Robot</option>
+          <option value="mine" hidden>Dancer: My dancer</option>
+          <option value="file">Dancer: load a 3D file (.glb)…</option>
         </select>
         <input type="file" id="glbFile" accept=".glb,.gltf" class="hidden">
         <button id="makeBtn" class="hidden">Make a dancer from a photo</button>
-        <button id="ikBtn" aria-pressed="true">IK: on</button>
+        <button id="ikBtn" aria-pressed="true">Match my hands and feet: on</button>
         <h4>Camera and screen</h4>
         <select id="camSel" aria-label="Camera" class="hidden"></select>
         <button id="pipBtn" class="hidden">Camera view: on</button>
@@ -429,7 +487,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
     <form id="codeForm"><input id="codeIn" maxlength="5" placeholder="CODE" autocomplete="off" aria-label="Screen code"><button>Connect</button></form>
   </div>
   <div id="phoneBottom">
-    <button id="pback">← Doors</button>
+    <button id="pback">← Home</button>
     <button id="flipCam">Switch camera</button>
   </div>
 </section>
@@ -441,10 +499,6 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const MP_WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm';
 const MODEL_FULL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task';
@@ -458,7 +512,7 @@ const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const S = { seated: false, boost: 1, cues: false, bpm: 110, look: 'neon', profileDone: false, musicVol: 0.6, ik: true };
+const S = { seated: false, boost: 1, cues: false, bpm: 80, look: 'neon', profileDone: false, musicVol: 0.6, ik: true };
 try { Object.assign(S, JSON.parse(localStorage.getItem('gogogo-settings') || '{}')); } catch (e) {}
 // the dancer made from your photo: job = your private key to it, av = the id a friend's screen can load
 const isId = v => typeof v === 'string' && /^[0-9a-f]{32}$/.test(v);
@@ -478,7 +532,7 @@ function loading(on, msg, pct) {
   if (msg) $('loadMsg').textContent = msg;
   if (pct != null) $('loadBar').style.width = pct + '%';
 }
-function fail(msg) { loading(true, msg, 100); $('loading').querySelector('h2').textContent = 'The bouncer said no'; }
+function fail(msg) { loading(true, msg, 100); $('loading').querySelector('h2').textContent = 'Something needs your attention'; }
 
 class OneEuro { // smooths jitter while keeping fast moves snappy
   constructor(minCut = 1.9, beta = 4, dCut = 1.2) { Object.assign(this, { minCut, beta, dCut, x: null, dx: 0, t: 0 }); }
@@ -659,68 +713,96 @@ class BodyFilter {
   }
 }
 
-/* ---------- 3D club ---------- */
+/* ---------- 3D studio ---------- */
 let R; // renderer bundle
-function buildClub() {
-  const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: 'high-performance' });
+function buildStudio() {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(isMobile ? 1 : Math.min(devicePixelRatio, 1.5)); // phones: fewer pixels so tracking and drawing keep up
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMapping = THREE.NeutralToneMapping; // keeps the beige, and people's skin, true
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   $('stage').prepend(renderer.domElement);
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x07050d); scene.fog = new THREE.Fog(0x07050d, 6, 16);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xeadcc6);
   const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 50); camera.position.set(0, 1.25, 4.4);
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0, 0.95, 0); controls.enableDamping = true; controls.minDistance = 1.5; controls.maxDistance = 9; controls.maxPolarAngle = 1.55;
-  scene.add(new THREE.HemisphereLight(0x8a7dff, 0x140820, 0.9));
-  const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(2, 4, 3); scene.add(key);
-  const spots = [0xff2bd6, 0x22e4ff].map((c, i) => {
-    const s = new THREE.SpotLight(c, 60, 14, 0.45, 0.6, 1.5); s.position.set(i ? 3 : -3, 5, 1); scene.add(s, s.target); return s;
+  Object.assign(controls, { enableDamping: true, enablePan: false, minDistance: 1.5, maxDistance: 7, maxPolarAngle: 1.55, minAzimuthAngle: -0.9, maxAzimuthAngle: 0.9 }); // stay inside the room
+  controls.target.set(0, 0.95, 0);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xf0e4d2, 2.6));
+  const sun = new THREE.DirectionalLight(0xfff6e8, 1.5); sun.position.set(-3, 5.5, 4); sun.castShadow = true; // soft daylight
+  sun.shadow.mapSize.setScalar(isMobile ? 512 : 1024); sun.shadow.radius = 5; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
+  Object.assign(sun.shadow.camera, { left: -3.5, right: 3.5, top: 3.5, bottom: -2.5, near: 1, far: 13 }); scene.add(sun);
+
+  const matte = (color, o) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, ...o });
+  const put = (geo, mat, x, y, z, parent = scene) => { const me = new THREE.Mesh(geo, mat); me.position.set(x, y, z); me.receiveShadow = true; parent.add(me); return me; };
+  const box = (w, h, d, mat, x, y, z, parent) => put(new THREE.BoxGeometry(w, h, d), mat, x, y, z, parent);
+  const paint = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 8; return tx; };
+  const grainOn = (x, w, h) => { x.fillStyle = x.createPattern(window.__grain, 'repeat'); x.fillRect(0, 0, w, h); };
+
+  // plaster walls with the same grain as the page, only stronger so it still reads from across the room
+  const plaster = paint(512, 512, x => { x.fillStyle = '#efe5d5'; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 2; i++) grainOn(x, 512, 512); });
+  plaster.repeat.set(5, 4);
+  const wall = new THREE.MeshStandardMaterial({ map: plaster, roughness: 1 }), trim = matte(0xf8f1e6), W = 5.2, BACK = -3;
+  put(new THREE.PlaneGeometry(W * 2, 9), wall, 0, 4.5, BACK);
+  for (const d of [-1, 1]) { put(new THREE.PlaneGeometry(11, 9), wall, d * W, 4.5, BACK + 5.5).rotation.y = -d * Math.PI / 2; box(0.03, 0.12, 11, trim, d * (W - 0.015), 0.06, BACK + 5.5); }
+  box(W * 2, 0.12, 0.03, trim, 0, 0.06, BACK + 0.015);
+  // pale wood floor
+  const wood = paint(1024, 1024, x => {
+    for (let c = 0; c < 8; c++) for (let k = 0; k < 2; k++) {
+      const y = (k * 512 + c * 197) % 1024, tone = (c * 5 + k * 3) % 7;
+      for (const yy of [y, y - 1024]) { x.fillStyle = `hsl(34 ${32 + tone}% ${72 + tone * 0.8}%)`; x.fillRect(c * 128, yy, 128, 512); x.fillStyle = '#a9845566'; x.fillRect(c * 128, yy, 128, 2); }
+      x.fillStyle = '#a9845566'; x.fillRect(c * 128, 0, 2, 1024);
+    }
+    for (let i = 0; i < 260; i++) { x.fillStyle = `rgb(140 100 55 / ${0.03 + (i % 5) * 0.012})`; x.fillRect((i * 97.3) % 1024, (i * 211.7) % 1024, 1.5, 90 + (i * 37) % 260); }
+    grainOn(x, 1024, 1024);
   });
-  // tiled floor
-  const N = 18, TS = 0.5, tiles = new THREE.InstancedMesh(new THREE.BoxGeometry(TS * 0.94, 0.04, TS * 0.94), new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 }), N * N);
-  const m = new THREE.Matrix4(), tilePos = [];
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-    const x = (i - N / 2 + 0.5) * TS, z = (j - N / 2 + 0.5) * TS; tilePos.push([x, z]);
-    m.makeTranslation(x, -0.02, z); tiles.setMatrixAt(i * N + j, m); tiles.setColorAt(i * N + j, new THREE.Color());
-  }
-  scene.add(tiles);
-  const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.85, 0.5, 0.15); composer.addPass(bloom);
-  composer.addPass(new OutputPass());
-  // insets = screen space taken by panels (class screen): the camera frames the dancers in the space that is left, and the club still fills the whole screen
+  wood.repeat.set(6, 6);
+  put(new THREE.PlaneGeometry(W * 2, 11), new THREE.MeshStandardMaterial({ map: wood, roughness: 0.75 }), 0, 0, BACK + 5.5).rotation.x = -Math.PI / 2;
+  // window, with daylight falling on the floor
+  const pane = paint(256, 320, x => { const g = x.createLinearGradient(0, 0, 0, 320); g.addColorStop(0, '#cfe3dd'); g.addColorStop(0.7, '#eef3e6'); x.fillStyle = g; x.fillRect(0, 0, 256, 320);
+    [['#b3cfc0', 215, 26], ['#93b8a6', 252, 18]].forEach(([c, y, a], k) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, 320); for (let i = 0; i <= 256; i += 8) x.lineTo(i, y + a * Math.sin(i / 38 + k * 2)); x.lineTo(256, 320); x.fill(); }); });
+  const win = new THREE.Group(); win.position.set(-2.55, 1.75, BACK); scene.add(win);
+  put(new THREE.PlaneGeometry(1.7, 1.9), new THREE.MeshBasicMaterial({ map: pane }), 0, 0, 0.012, win).receiveShadow = false;
+  for (const [w, h, x, y] of [[1.86, 0.08, 0, 0.98], [1.98, 0.09, 0, -0.98], [0.08, 2, -0.89, 0], [0.08, 2, 0.89, 0], [0.05, 1.9, 0, 0]]) box(w, h, 0.09, trim, x, y, 0.045, win);
+  const light = new THREE.MeshBasicMaterial({ color: 0xfff3d8, transparent: true, opacity: 0.3, depthWrite: false });
+  for (const k of [0, 1]) { const x = -2.9 + k * 0.95, sh = new THREE.Shape([[x, 2.1], [x + 0.85, 2.1], [x + 1.75, 0.2], [x + 0.9, 0.2]].map(q => new THREE.Vector2(...q))); put(new THREE.ShapeGeometry(sh), light, 0, 0.004, 0).rotation.x = -Math.PI / 2; }
+  // wall bars, plant and ball
+  const oak = matte(0xb98f5e), bar = new THREE.CylinderGeometry(0.02, 0.02, 0.9, 10);
+  for (const x of [2.2, 3.1]) box(0.06, 2.3, 0.1, oak, x, 1.2, BACK + 0.1).castShadow = true;
+  for (let k = 0; k < 9; k++) put(bar, oak, 2.65, 0.3 + k * 0.24, BACK + 0.12).rotation.z = Math.PI / 2;
+  const leaf = matte(0x4e8a72), pot = put(new THREE.CylinderGeometry(0.2, 0.14, 0.36, 28), matte(0xc9743f), -3.75, 0.18, BACK + 0.55); pot.castShadow = true;
+  for (let k = 0; k < 9; k++) { const a = k * 2.4, tilt = 0.16 + (k % 3) * 0.17, me = put(new THREE.SphereGeometry(1, 14, 10), leaf, -3.75 + Math.sin(a) * tilt * 0.5, 0.75 + (k % 4) * 0.09, BACK + 0.55 + Math.cos(a) * tilt * 0.4); me.scale.set(0.055, 0.42, 0.025); me.rotation.set(Math.cos(a) * tilt, a, -Math.sin(a) * tilt); me.castShadow = true; }
+  put(new THREE.SphereGeometry(0.33, 36, 26), matte(0xe9a877, { roughness: 0.6 }), 1.95, 0.33, BACK + 0.75).castShadow = true;
+  // insets = screen space taken by panels (class screen): the camera frames the dancers in the space that is left, and the studio still fills the whole screen
   const resize = () => {
     const w = innerWidth, h = innerHeight, I = R?.insets || { t: 0, r: 0, b: 0, l: 0 }, fw = Math.max(120, w - I.l - I.r), fh = Math.max(120, h - I.t - I.b);
-    renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = fw / fh;
+    renderer.setSize(w, h, false); camera.aspect = fw / fh;
     camera.fov = fw < fh ? Math.min(68, 2 * Math.atan(Math.tan(19 * Math.PI / 180) * 1.1 / (fw / fh)) * 180 / Math.PI) : 38;
     camera.setViewOffset(fw, fh, -I.l, -I.t, w, h); camera.updateProjectionMatrix();
   };
   addEventListener('resize', resize); resize();
-  const col = new THREE.Color(), cA = new THREE.Color(0xff2bd6), cB = new THREE.Color(0x22e4ff), cLime = new THREE.Color(0xc6ff3d);
-  // seat for seated mode (stool / wheelchair stand-in)
-  const stool = new THREE.Group(), seatMat = new THREE.MeshStandardMaterial({ color: 0x1b1430, roughness: 0.4, metalness: 0.6 });
-  const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.07, 32), seatMat); seat.position.y = 0.385;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.012, 8, 48), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x22e4ff, emissiveIntensity: 1.2 }));
-  ring.rotation.x = Math.PI / 2; ring.position.y = 0.42;
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.36), seatMat); post.position.y = 0.18;
-  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.03, 32), seatMat); foot.position.y = 0.015;
-  stool.add(seat, ring, post, foot); stool.position.z = 0.08; stool.visible = false;
-  // two places on the floor: [0] is this person, [1] the friend in "Dance with a friend"
-  const slots = [new THREE.Group(), new THREE.Group()], stools = [stool, stool.clone()], tags = [makeTag('You', '#22e4ff'), makeTag('Friend', '#c6ff3d')];
-  slots.forEach((sl, i) => { sl.add(stools[i], tags[i]); tags[i].visible = false; scene.add(sl); });
+  // a real chair for seated mode
+  const chair = new THREE.Group(), walnut = matte(0x8a6540);
+  const part = (...a) => { box(...a, chair).castShadow = true; };
+  part(0.5, 0.045, 0.46, walnut, 0, 0.4, 0);
+  for (const x of [-0.22, 0.22]) { part(0.04, 0.39, 0.04, walnut, x, 0.195, 0.2); part(0.04, 0.9, 0.04, walnut, x, 0.45, -0.21); }
+  part(0.44, 0.07, 0.025, walnut, 0, 0.84, -0.21); part(0.44, 0.07, 0.025, walnut, 0, 0.66, -0.21);
+  chair.visible = false;
+  // two places on the floor: [0] is this person, [1] the friend or the coach
+  const slots = [new THREE.Group(), new THREE.Group()], chairs = [chair, chair.clone()], tags = [makeTag('You', '#1f6f6b', '#ffffff'), makeTag('Friend', '#e58a47', '#2e2a25')];
+  const TEAL = new THREE.Color(0x1f6f6b), ORANGE = new THREE.Color(0xe58a47), rings = [];
+  slots.forEach((sl, i) => {
+    put(new THREE.CylinderGeometry(0.62, 0.62, 0.012, 64), matte(i ? 0xf0cba8 : 0xa8cdc5), 0, 0.006, 0.05, sl); // exercise mat
+    const ring = put(new THREE.RingGeometry(0.64, 0.76, 72), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 0.008, 0.05, sl); ring.rotation.x = -Math.PI / 2; rings.push(ring);
+    sl.add(chairs[i], tags[i]); tags[i].visible = false; scene.add(sl);
+  });
   slots[1].visible = false;
   function animate(t, feet, cue) {
-    const beat = cue.pulse; stools[0].visible = cue.seated; stools[1].visible = !!cue.partnerSeated;
-    const flash = cue.on ? beat * (cue.count === 0 ? 0.55 : 0.3) : 0;
-    tilePos.forEach(([x, z], k) => {
-      const d = Math.hypot(x, z), wave = 0.5 + 0.5 * Math.sin(d * 2.2 - t * 4);
-      let glow = 0.04 + 0.12 * wave * beat + flash * (0.6 + 0.4 * wave);
-      for (const f of feet) glow += 0.5 * Math.max(0, 1 - Math.hypot(x - f.x, z - f.z) / 0.45) * Math.max(0, 1 - f.y * 6);
-      col.copy(cA).lerp(cB, 0.5 + 0.5 * Math.sin(d - t * 0.7)); if (cue.on && cue.count === 0) col.lerp(cLime, beat * 0.6); col.multiplyScalar(glow); tiles.setColorAt(k, col);
-    });
-    tiles.instanceColor.needsUpdate = true;
-    spots.forEach((s, i) => { s.target.position.set(Math.sin(t * 0.9 + i * 2) * 1.5, 0, Math.cos(t * 0.7 + i) * 1.2); });
-    controls.update(); composer.render();
+    chairs[0].visible = cue.seated; chairs[1].visible = !!cue.partnerSeated;
+    tags.forEach((tg, i) => { tg.position.y = chairs[i].visible ? 1.66 : 2.08; }); // names sit just above the head
+    for (const ring of rings) { // see the beat: the ring around each mat glows, orange on beat 1. It fades rather than flashes
+      ring.visible = cue.on; ring.material.color.copy(cue.count === 0 ? ORANGE : TEAL); ring.material.opacity = 0.2 + 0.7 * cue.pulse;
+      ring.scale.setScalar(1 + (cue.count === 0 ? 0.12 : 0.05) * cue.pulse);
+    }
+    controls.update(); renderer.render(scene, camera);
   }
   // seated: three-quarter view so bent knees read; standing: straight on
   const setView = seated => {
@@ -738,59 +820,49 @@ function buildClub() {
   R = { renderer, scene, camera, animate, setView, setDuo, slots, tags, resize, insets: null, seatedView: S.seated, duo: false }; setView(S.seated);
 }
 
-function makeTag(text, color) { // floating name above a dancer
+function makeTag(text, back, ink) { // name above a dancer
   const c = document.createElement('canvas'); c.width = 256; c.height = 72; const x = c.getContext('2d');
-  x.font = '600 44px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillStyle = '#0d0a17cc'; x.beginPath(); x.roundRect(4, 4, 248, 64, 32); x.fill(); x.fillStyle = color; x.fillText(text, 128, 38);
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false }));
+  x.font = '600 42px "Barlow Semi Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const w = x.measureText(text).width + 48; x.fillStyle = back; x.beginPath(); x.roundRect(128 - w / 2, 6, w, 60, 16); x.fill(); x.fillStyle = ink; x.fillText(text, 128, 38);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false }));
   sp.scale.set(0.5, 0.14, 1); sp.position.y = 2.08; return sp;
 }
 
-/* ---------- neon avatar (driven straight from joints) ---------- */
-const NEON_SELF = { arm: 0x22e4ff, leg: 0xff2bd6, body: 0x5a2bff, hand: 0xc6ff3d, trail: [0xff2bd6, 0x22e4ff] };
-const NEON_FRIEND = { arm: 0xc6ff3d, leg: 0xff8a1f, body: 0x2bd67a, hand: 0xffffff, trail: [0xff8a1f, 0xc6ff3d] };
-function makeNeon(pal = NEON_SELF) {
+/* ---------- simple figure (driven straight from joints) ---------- */
+const FIGURE_SELF = { limb: 0x2a837d, body: 0x1f6f6b, eye: 0xf4ece0 }, FIGURE_FRIEND = { limb: 0xec9a5c, body: 0xe58a47, eye: 0x2e2a25 };
+function makeFigure(pal = FIGURE_SELF) {
   const g = new THREE.Group(), Y = new THREE.Vector3(0, 1, 0);
-  const mat = (c, e = 1.1) => new THREE.MeshStandardMaterial({ color: 0x15101f, emissive: c, emissiveIntensity: e, roughness: 0.35, metalness: 0.5 });
-  const cyan = mat(pal.arm), mag = mat(pal.leg), body = mat(pal.body, 0.14), lime = mat(pal.hand, 1.4);
-  const cyl = new THREE.CylinderGeometry(0.035, 0.03, 1, 14), ball = new THREE.SphereGeometry(1, 20, 14);
-  const bones = [[11, 13, cyan], [13, 15, cyan], [12, 14, cyan], [14, 16, cyan], [23, 25, mag], [25, 27, mag], [24, 26, mag], [26, 28, mag], [29, 31, mag], [30, 32, mag]]
-    .map(([a, b, m]) => { const me = new THREE.Mesh(cyl, m); g.add(me); return [a, b, me]; });
-  const joints = [11, 12, 13, 14, 23, 24, 25, 26, 27, 28].map(i => { const me = new THREE.Mesh(ball, body); me.scale.setScalar(0.05); g.add(me); return [i, me]; });
-  const hands = [[15, 17, 19], [16, 18, 20]].map(ix => { const me = new THREE.Mesh(ball, lime); me.scale.setScalar(0.048); g.add(me); return [ix, me]; });
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(1, 0.72, 1, 24), body); g.add(torso);
-  const neck = new THREE.Mesh(cyl, body); g.add(neck);
-  const head = new THREE.Group(); g.add(head);
-  const skull = new THREE.Mesh(ball, body); skull.scale.set(0.1, 0.12, 0.11); head.add(skull);
-  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.045, 0.04), lime); visor.position.set(0, 0.015, 0.095); head.add(visor);
-  // hand trails
-  const TR = 26, trailMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
-  const trails = [[15, pal.trail[0]], [16, pal.trail[1]]].map(([i, c]) => {
-    const im = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), trailMat, TR); im.frustumCulled = false;
-    for (let k = 0; k < TR; k++) im.setColorAt(k, new THREE.Color(c).multiplyScalar(1 - k / TR));
-    g.add(im); return { i, im, hist: [] };
-  });
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), mtx = new THREE.Matrix4(), q = new THREE.Quaternion();
-  const seg = (me, p1, p2, r = 1) => { a.subVectors(p2, p1); const L = a.length(); me.position.copy(p1).addScaledVector(a, 0.5); me.quaternion.setFromUnitVectors(Y, a.normalize()); me.scale.set(r, L, r); };
+  const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }), limb = mat(pal.limb), body = mat(pal.body), eye = mat(pal.eye);
+  const add = (geo, m, parent = g) => { const me = new THREE.Mesh(geo, m); me.castShadow = me.receiveShadow = true; parent.add(me); return me; };
+  const cyl = new THREE.CylinderGeometry(1, 1, 1, 20), ball = new THREE.SphereGeometry(1, 24, 18);
+  const ARM = 0.05, LEG = 0.066, FOOT = 0.045;
+  const bones = [[11, 13, ARM], [13, 15, ARM], [12, 14, ARM], [14, 16, ARM], [23, 25, LEG], [25, 27, LEG], [24, 26, LEG], [26, 28, LEG], [29, 31, FOOT], [30, 32, FOOT]].map(([a, b, r]) => [a, b, r, add(cyl, limb)]);
+  // a ball the width of the limb at every joint, so arms and legs read as one soft shape
+  const joints = [[11, ARM], [12, ARM], [13, ARM], [14, ARM], [15, ARM], [16, ARM], [23, LEG], [24, LEG], [25, LEG], [26, LEG], [27, LEG], [28, LEG], [29, FOOT], [30, FOOT], [31, FOOT], [32, FOOT]]
+    .map(([i, r]) => { const me = add(ball, limb); me.scale.setScalar(r); return [i, me]; });
+  const hands = [[15, 17, 19], [16, 18, 20]].map(ix => { const me = add(ball, limb); me.scale.setScalar(0.06); return [ix, me]; });
+  const side = [[0, -0.62], [0.45, -0.61], [0.68, -0.55], [0.76, -0.42], [0.78, -0.1], [0.9, 0.2], [0.98, 0.38], [0.94, 0.5], [0.74, 0.58], [0.4, 0.62], [0, 0.63]];
+  const torso = add(new THREE.LatheGeometry(new THREE.SplineCurve(side.map(q => new THREE.Vector2(...q))).getPoints(40), 36), body);
+  const neck = add(cyl, body), head = new THREE.Group(); g.add(head);
+  add(ball, body, head).scale.set(0.115, 0.135, 0.12);
+  for (const d of [-1, 1]) { const e = add(ball, eye, head); e.scale.set(0.012, 0.018, 0.008); e.position.set(d * 0.042, 0.015, 0.111); } // shows which way you are facing
+  const a = new THREE.Vector3(), mtx = new THREE.Matrix4(), q = new THREE.Quaternion();
+  const seg = (me, p1, p2, r) => { a.subVectors(p2, p1); const L = a.length(); me.position.copy(p1).addScaledVector(a, 0.5); me.quaternion.setFromUnitVectors(Y, a.normalize()); me.scale.set(r, L, r); };
   const basis = (x, up) => { const X = x.clone().normalize(), Z = new THREE.Vector3().crossVectors(X, up).normalize(), Yv = new THREE.Vector3().crossVectors(Z, X); return q.setFromRotationMatrix(mtx.makeBasis(X, Yv, Z)).clone(); };
   function update(P) {
-    for (const [i, j, me] of bones) seg(me, P[i], P[j]);
+    for (const [i, j, rad, me] of bones) seg(me, P[i], P[j], rad);
     for (const [i, me] of joints) me.position.copy(P[i]);
     for (const [ix, me] of hands) me.position.set(0, 0, 0).add(P[ix[0]]).add(P[ix[1]]).add(P[ix[2]]).divideScalar(3);
     const sm = P[11].clone().add(P[12]).multiplyScalar(0.5), hm = P[23].clone().add(P[24]).multiplyScalar(0.5), up = sm.clone().sub(hm);
     torso.position.copy(hm).addScaledVector(up, 0.5);
     torso.quaternion.copy(basis(P[11].clone().sub(P[12]), up));
-    torso.scale.set(P[11].distanceTo(P[12]) * 0.55, up.length(), 0.11);
+    torso.scale.set(P[11].distanceTo(P[12]) * 0.56, up.length(), 0.125);
     const em = P[7].clone().add(P[8]).multiplyScalar(0.5);
     head.position.copy(em).add(new THREE.Vector3(0, 0.03, 0));
     const fwd = P[0].clone().sub(em), xr = P[7].clone().sub(P[8]);
     head.quaternion.copy(basis(xr, new THREE.Vector3().crossVectors(fwd, xr).lengthSq() > 1e-6 ? new THREE.Vector3().crossVectors(fwd, xr) : up));
-    seg(neck, sm, head.position.clone().add(new THREE.Vector3(0, -0.08, 0)), 1.6);
-    for (const tr of trails) {
-      tr.hist.unshift(P[tr.i].clone()); tr.hist.length = Math.min(tr.hist.length, TR);
-      tr.hist.forEach((p, k) => { tr.im.setMatrixAt(k, mtx.compose(p, q.identity(), b.setScalar(0.03 * (1 - k / TR) + 0.004))); });
-      tr.im.count = tr.hist.length; tr.im.instanceMatrix.needsUpdate = true;
-    }
+    seg(neck, sm, head.position.clone().add(new THREE.Vector3(0, -0.08, 0)), 0.05);
   }
   return { group: g, update };
 }
@@ -813,7 +885,7 @@ const norm = s => s.toLowerCase().replace(/^j_bip_l_/, 'left').replace(/^j_bip_r
 
 function rigFromGLB(gltf) {
   const root = new THREE.Group(), inner = gltf.scene; root.add(inner);
-  const all = []; inner.traverse(o => { if (o.isBone) all.push(o); if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; } });
+  const all = []; inner.traverse(o => { if (o.isBone) all.push(o); if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } });
   const by = {};
   for (const [k, names] of Object.entries(BONE_NAMES)) by[k] = all.find(b => names.includes(norm(b.name)));
   // VRM files (VRoid, Tripo's "vrm" export) say which node is which bone, whatever the names are
@@ -945,11 +1017,11 @@ function rigFromGLB(gltf) {
 
 /* ---------- avatars on stage ---------- */
 let avatar = null, neon = null, curLook = null, curAv = null, avatarLoad = 0;
-// kind: neon | robot | file (a .glb picked by the user) | mine (made from a photo; id = whose dancer, yours unless a phone sent one)
+// kind: neon (the simple teal figure; the name stays so rooms still work with older copies of the page) | robot | file (a .glb picked by the user) | mine (made from a photo; id = whose dancer, yours unless a phone sent one)
 async function setAvatar(kind, file, id = mine.av) {
   const load = ++avatarLoad; curLook = kind; curAv = kind === 'mine' ? id : null;
   if (avatar && avatar !== neon) R.slots[0].remove(avatar.group);
-  if (!neon) { neon = makeNeon(); R.slots[0].add(neon.group); }
+  if (!neon) { neon = makeFigure(); R.slots[0].add(neon.group); }
   neon.group.visible = kind === 'neon'; avatar = neon; applySettings();
   if (kind === 'neon') return;
   const url = kind === 'robot' ? ROBOT_GLB : kind === 'mine' ? dancerUrl(id) : URL.createObjectURL(file);
@@ -965,13 +1037,13 @@ async function setAvatar(kind, file, id = mine.av) {
   }
 }
 window.__setAvatar = setAvatar;
-// the friend's dancer: Neon in its own colours, the Robot, or the one made from their photo (loaded from our avatar server
+// the friend's dancer: the simple figure in orange, the Robot, or the one made from their photo (loaded from our avatar server
 // by id, never from an address they send). A .glb file of their own can't be sent, so it shows as the Robot
 let partnerAv = null, partnerNeon = null, partnerLook;
 async function setPartnerAvatar(look, av) {
   const url = look === 'mine' && AVATAR_SERVER && isId(av) ? dancerUrl(av) : look === 'robot' || look === 'mine' ? ROBOT_GLB : null;
   if (url === partnerLook) return; partnerLook = url;
-  if (!partnerNeon) { partnerNeon = makeNeon(NEON_FRIEND); R.slots[1].add(partnerNeon.group); }
+  if (!partnerNeon) { partnerNeon = makeFigure(FIGURE_FRIEND); R.slots[1].add(partnerNeon.group); }
   if (partnerAv && partnerAv !== partnerNeon) R.slots[1].remove(partnerAv.group);
   partnerAv = partnerNeon; partnerNeon.group.visible = true;
   if (!url) return;
@@ -1014,7 +1086,7 @@ const LINES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 
 function drawSkeleton(cv, video, lm) {
   const w = cv.width = video.videoWidth, h = cv.height = video.videoHeight, c = cv.getContext('2d');
   c.clearRect(0, 0, w, h); if (!lm) return;
-  c.lineWidth = Math.max(3, w / 200); c.strokeStyle = '#22e4ff'; c.fillStyle = '#ff2bd6';
+  c.lineWidth = Math.max(3, w / 200); c.strokeStyle = '#8fd0c8'; c.fillStyle = '#e58a47';
   for (const [a, b] of LINES) { c.beginPath(); c.moveTo(lm[a].x * w, lm[a].y * h); c.lineTo(lm[b].x * w, lm[b].y * h); c.stroke(); }
   for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) { c.beginPath(); c.arc(lm[i].x * w, lm[i].y * h, c.lineWidth * 1.4, 0, 7); c.fill(); }
 }
@@ -1047,12 +1119,12 @@ function runTracker(video, overlay, onPacket) {
 }
 
 
-/* ---------- music: original club loops made live in the browser (no files, no licences) ---------- */
+/* ---------- music: original loops made live in the browser (no files, no licences) ---------- */
 const music = (() => {
   let ctx = null, out, comp, noise, timer = null, own = null, ownSrc = null;
   let t0 = 0, b0 = 0, bpm = 110, step = 0, playing = false, vol = 0.6;
   const STYLES = {
-    80:  { name: 'Slow soul', kick: 'x.......x.x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', open: '................', bass: 'x.....x.x.......', stab: '................', pad: true,  swing: 0.08, bassWave: 'triangle' },
+    80:  { name: 'Warm and slow', kick: 'x.......x.x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', open: '................', bass: 'x.....x.x.......', stab: '................', pad: true,  swing: 0.08, bassWave: 'triangle', soft: true },
     110: { name: 'Groove',    kick: 'x.....x...x..x..', snare: '....x.......x...', hat: 'x.xxx.x.x.xxx.x.', open: '..............x.', bass: 'x.....x...x..x..', stab: '..........x.....', pad: false, swing: 0.14, bassWave: 'square' },
     128: { name: 'House',     kick: 'x...x...x...x...', snare: '....x.......x...', hat: 'xxxxxxxxxxxxxxxx', open: '..x...x...x...x.', bass: '..x...x...x...x.', stab: '...x.....x......', pad: true,  swing: 0,    bassWave: 'sawtooth' },
     140: { name: 'High energy', kick: 'x...x...x...x...', snare: '....x.......x...', hat: 'xxxxxxxxxxxxxxxx', open: '..x...x...x...x.', bass: '.xxx.xxx.xxx.xxx', stab: 'x..x..x...x..x..', pad: false, swing: 0, bassWave: 'sawtooth' },
@@ -1069,7 +1141,7 @@ const music = (() => {
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
   const env = (g, t, a, peak, dec) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); };
-  function kick(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12); env(g, t, 0.003, 1, 0.35); o.connect(g).connect(out); o.start(t); o.stop(t + 0.4); }
+  function kick(t, peak = 1) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12); env(g, t, peak < 1 ? 0.012 : 0.003, peak, 0.35); o.connect(g).connect(out); o.start(t); o.stop(t + 0.4); }
   function hiss(t, type, f, q, peak, dec) { const n = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); n.buffer = noise; fl.type = type; fl.frequency.value = f; fl.Q.value = q; env(g, t, 0.002, peak, dec); n.connect(fl).connect(g).connect(out); n.start(t, Math.random() * 0.5); n.stop(t + dec + 0.05); }
   function tone(t, f, wave, peak, dec, cut) { const o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = wave; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.setValueAtTime(cut, t); fl.frequency.exponentialRampToValueAtTime(Math.max(120, cut / 4), t + dec); env(g, t, 0.005, peak, dec); o.connect(fl).connect(g).connect(out); o.start(t); o.stop(t + dec + 0.05); }
   function pad(t, notes, len) { for (const m of notes) for (const det of [-6, 6]) { const o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = det; fl.type = 'lowpass'; fl.frequency.value = 900; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.035, t + len * 0.3); g.gain.linearRampToValueAtTime(0.0001, t + len); o.connect(fl).connect(g).connect(out); o.start(t); o.stop(t + len + 0.05); } }
@@ -1078,9 +1150,9 @@ const music = (() => {
     const st = style(), sixteenth = 60 / bpm / 4;
     while (timeOf(step) < ctx.currentTime + 0.15) {
       const i = step % 16, bar = Math.floor(step / 16) % 4, t = Math.max(ctx.currentTime, timeOf(step) + (i % 2 ? st.swing * sixteenth : 0));
-      if (st.kick[i] === 'x') kick(t);
-      if (st.snare[i] === 'x') { hiss(t, 'bandpass', 1800, 0.8, 0.5, 0.16); if (bpm >= 128) hiss(t + 0.012, 'bandpass', 1200, 1, 0.35, 0.12); }
-      if (st.hat[i] === 'x') hiss(t, 'highpass', 8000, 0.7, i % 4 === 2 ? 0.16 : 0.08, 0.04);
+      if (st.kick[i] === 'x') kick(t, st.soft ? 0.45 : 1);
+      if (st.snare[i] === 'x') { hiss(t, 'bandpass', st.soft ? 1200 : 1800, 0.8, st.soft ? 0.16 : 0.5, 0.16); if (bpm >= 128) hiss(t + 0.012, 'bandpass', 1200, 1, 0.35, 0.12); }
+      if (st.hat[i] === 'x') hiss(t, 'highpass', 8000, 0.7, (i % 4 === 2 ? 0.16 : 0.08) * (st.soft ? 0.4 : 1), 0.04);
       if (st.open[i] === 'x') hiss(t, 'highpass', 7000, 0.7, 0.14, 0.22);
       if (st.bass[i] === 'x') tone(t, hz(BASS[bar] + (bpm === 140 && i % 4 === 3 ? 12 : 0)), st.bassWave, 0.32, sixteenth * 1.8, 900);
       if (st.stab[i] === 'x') for (const m of CHORDS[bar]) tone(t, hz(m + 12), 'square', 0.05, 0.18, 2400);
@@ -1113,7 +1185,7 @@ const music = (() => {
       if (Math.abs(sec) > 0.2) { b0 = target; t0 = ctx.currentTime; step = Math.ceil(b0 * 4); } // big gap: jump
       else if (Math.abs(sec) > 0.01) t0 -= sec * 0.5; // small drift: ease in
     },
-    // beat position for the lights and foot taps; null when the club loop is not playing
+    // beat position for the lights and foot taps; null when the loop is not playing
     beat() { return playing && !own && ctx && ctx.state === 'running' ? beatNow() : null; },
   };
 })();
@@ -1148,7 +1220,7 @@ const chip = html => { $('chip').innerHTML = html; };
 function startStage() {
   show($('home'), false); show($('stage'));
   keepAwake(); // stop the phone screen dimming mid-dance
-  if (!R) buildClub();
+  if (!R) buildStudio();
   if (!avatar) { $('avatarSel').value = S.look; setAvatar(S.look); }
   musicWanted = true; applyMusic();
   const filt = new BodyFilter(), demoFilt = new BodyFilter(), clock = new THREE.Timer();
@@ -1186,7 +1258,7 @@ function startStage() {
       duo.partnerLive = plive;
     }
     R.animate(t, feet, cue);
-    $('flash').style.opacity = S.cues && !calm.matches ? (cue.pulse * (count === 0 ? 0.9 : 0.5)).toFixed(3) : 0;
+    $('flash').style.opacity = S.cues && !calm.matches ? (0.08 + cue.pulse * 0.27).toFixed(3) : 0; $('flash').classList.toggle('one', count === 0);
     if (count !== lastCount) { lastCount = count; dots.forEach((d, i) => d.classList.toggle('on', i === count)); }
     if (t - lastChip > 0.5) { lastChip = t; $('stage').classList.toggle('inviting', !$('duoPanel').classList.contains('hidden')); chip((duo.active ? duo.chipText() + ' · ' : '') + (live ? `<b>●</b> ${frameGuide.state === 'upper' && !S.seated ? 'Upper body' : 'Tracking'} ${sourceLabel}${runTracker.fps ? ' · ' + runTracker.fps + ' fps' : ''}` : `Demo moves · ${duo.active ? 'step into the camera\'s view' : sourceLabel || 'waiting for a dancer'}`) + (musicWanted && S.musicVol > 0 && !music.ready ? ' · <b>Tap anywhere to start the music</b>' : '')); }
   });
@@ -1315,7 +1387,7 @@ const duo = {
   lost(c) {
     if (c && c !== this.conn) return;
     rlog('link closed', this.role, 'quiet for', Math.round(performance.now() - this.lastHeard), 'ms'); const was = this.connected; this.conn = null; this.connected = false; this.pkt = null; this.clock = null;
-    if (was) toast('Your friend left the dance floor. They can come back with the same link.');
+    if (was) toast('Your friend left the studio. They can come back with the same link.');
     if (this.role === 'guest') { this.peer?.destroy(); this.peer = null; setTimeout(() => this.claim(), 1500 + Math.random() * 1000); } // the room holder may be gone: take the room
     else this.panel('Waiting for your friend to come back…', true);
   },
@@ -1393,7 +1465,7 @@ let toastT;
 function toast(msg) { $('toast').textContent = msg; $('toast').classList.remove('off'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.add('off'), 5000); }
 window.__duo = { state: () => ({ role: duo.role, connected: duo.connected, beat: stageBeat, music: music.beat(), bpm: S.bpm, rtt: duo.rtts.length ? Math.min(...duo.rtts) : null }) }; // for automated tests
 async function goDuo(code) {
-  R || buildClub(); R.setDuo(true, true);
+  R || buildStudio(); R.setDuo(true, true);
   const ok = await goLocal(pkt => duo.sendPose(pkt));
   if (!ok) return;
   sourceLabel = '';
@@ -1405,19 +1477,19 @@ async function goDuo(code) {
    steady rhythm, and coaching that keeps asking for bigger movement. Scores use your real tracked movement
    (before Move boost), so the coach keeps nudging you to move big even when the avatar is boosted. */
 const BELTS = [
-  { name: 'White', pts: 0, c: '#f3efff' }, { name: 'Yellow', pts: 400, c: '#ffd93d' }, { name: 'Orange', pts: 1000, c: '#ff8a1f' },
-  { name: 'Green', pts: 2000, c: '#2bd67a' }, { name: 'Blue', pts: 3500, c: '#2b8cff' }, { name: 'Purple', pts: 5500, c: '#a64dff' },
-  { name: 'Brown', pts: 8000, c: '#9a6a3a' }, { name: 'Black', pts: 11000, c: '#16121f' } ];
+  { name: 'White', pts: 0, c: '#ffffff' }, { name: 'Yellow', pts: 400, c: '#f2c84b' }, { name: 'Orange', pts: 1000, c: '#e58a47' },
+  { name: 'Green', pts: 2000, c: '#5c9a6b' }, { name: 'Blue', pts: 3500, c: '#4f86b0' }, { name: 'Purple', pts: 5500, c: '#85679f' },
+  { name: 'Brown', pts: 8000, c: '#8a5f3c' }, { name: 'Black', pts: 11000, c: '#2e2a25' } ];
 const prog = { pts: 0, classes: 0, perfects: 0, bestStreak: 0 };
 try { Object.assign(prog, JSON.parse(localStorage.getItem('gogogo-progress') || '{}')); } catch (e) {}
 if (params.has('pts')) prog.pts = Math.max(0, +params.get('pts') || 0); // testing: start at any belt
 const saveProg = () => { try { localStorage.setItem('gogogo-progress', JSON.stringify(prog)); } catch (e) {} };
 const beltOf = pts => BELTS.reduce((b, x, i) => pts >= x.pts ? i : b, 0);
 function beltSVG(i) {
-  const c = BELTS[i].c, edge = i === 7 ? '#8a7fa8' : '#0007';
+  const c = BELTS[i].c, edge = i === 7 ? '#857661' : '#0006';
   return `<svg viewBox="0 0 64 40" aria-hidden="true"><rect x="1" y="11" width="62" height="12" rx="3" fill="${c}" stroke="${edge}"/>` +
     `<path d="M29 22l-7 16h7l4-13zM35 22l7 16h-7l-4-13z" fill="${c}" stroke="${edge}"/><rect x="24" y="7" width="16" height="20" rx="4" fill="${c}" stroke="${edge}"/>` +
-    (i === 7 ? '<rect x="52" y="11" width="6" height="12" fill="#e0263a"/>' : '') + '</svg>';
+    (i === 7 ? '<rect x="52" y="11" width="6" height="12" fill="#c9743f"/>' : '') + '</svg>';
 }
 function beltLine(pts) {
   const b = beltOf(pts), nx = BELTS[b + 1];
@@ -1522,11 +1594,18 @@ const LIVE_PRAISE = ['Yes! Hold it there', 'Beautiful, keep holding', "That's it
 const NEAR = ['Nearly! ', 'Think big! ', 'So close. ', 'Good, now '];
 const DONE_SAY = { Perfect: ['Perfect! Textbook move', 'Perfect! You nailed it', 'Perfect! That was beautiful'], Great: ['Great job! Really close', 'Great! Nearly perfect'],
   Good: ['Good work! You are getting there', 'Good! Now make it bigger'], 'Nice try': ['Nice try. Keep at it', 'Good effort. Keep going'], Skipped: ['Skipped. On to the next one'] };
-const NEON_COACH = { arm: 0xffd93d, leg: 0xff8a1f, body: 0xffb35c, hand: 0xffffff, trail: [0xffd93d, 0xff8a1f] };
+const FIGURE_COACH = FIGURE_FRIEND;
 const lc = s => s ? s[0].toLowerCase() + s.slice(1) : s;
 
 const lesson = {
-  active: false, voice: true, phase: 'idle', moves: [], results: [], i: 0, pt: 0, filt: new BodyFilter(), av: null,
+  active: false, held: false, voice: true,
+  get paused() { return this.active && (this.held || ['sheet', 'maker'].some(id => !$(id).classList.contains('hidden'))); }, // Pause button, or a panel is open
+  hold(on) {
+    this.held = on; const b = $('pauseBtn'), w = on ? 'Continue' : 'Pause'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', w); b.lastElementChild.textContent = w;
+    b.querySelector('path').setAttribute('d', on ? 'M5 3l12 7-12 7z' : 'M4 3h4v14H4zM12 3h4v14h-4z');
+    if (on) speechSynthesis?.cancel(); this.render(true); this.fit();
+  },
+  phase: 'idle', moves: [], results: [], i: 0, pt: 0, filt: new BodyFilter(), av: null,
   diff() {
     const b = beltOf(prog.pts), range = S.boost >= 2.5 ? 1.4 : S.boost >= 1.5 ? 1.2 : 1; // gentle movers get a little more room
     return { K: (1.5 - b * 0.1) * range, hold: +(1 + b * 0.2).toFixed(1), win: 10 - b * 0.4 };
@@ -1536,7 +1615,7 @@ const lesson = {
     const order = [...fresh.sort(() => Math.random() - 0.5), ...pool.filter(m => !fresh.includes(m)).sort(() => Math.random() - 0.5)];
     this.moves = []; while (this.moves.length < 6) this.moves.push(...order.slice(0, 6 - this.moves.length));
     if (params.has('moves')) this.moves = params.get('moves').split(',').map(id => MOVES.find(m => m.id === id)).filter(Boolean); // testing
-    Object.assign(this, { active: true, i: 0, results: [], streak: 0, earned: 0, startPts: prog.pts, d: this.diff() });
+    this.hold(false); Object.assign(this, { active: true, i: 0, results: [], streak: 0, earned: 0, startPts: prog.pts, d: this.diff() });
     show($('coach')); show($('cTop')); show($('classEnd'), false); $('stage').classList.add('classmode');
     if (compactScreen.matches && !$('pip').classList.contains('hidden')) $('pipBtn').click(); // small screens: the camera preview gives way to the dancers (Settings can bring it back)
     $('cDots').innerHTML = this.moves.map(() => '<i></i>').join('');
@@ -1574,7 +1653,7 @@ const lesson = {
     const dt = this.lastT == null ? 0 : Math.min(0.1, Math.max(0, t - this.lastT)); this.lastT = t;
     if (!this.active || this.phase === 'done') return;
     this.live = !!pkt;
-    if (this.paused) return this.render(); // Settings open: the class waits
+    if (this.paused) return this.render(); // the class waits
     this.pt += dt;
     const mv = this.moves[this.i], d = this.d;
     if (this.phase === 'intro' && this.pt > 4) return this.go('watch');
@@ -1611,11 +1690,11 @@ const lesson = {
     toast(`${g.name}${pts ? ` +${pts}` : ''}${bonus ? ` (streak ×${this.streak})` : ''}`);
     this.go('result');
   },
-  skip() { if (this.phase === 'try') this.finish(null); else if (this.phase === 'watch' || this.phase === 'intro') this.go('try'); },
+  skip() { if (this.held) this.hold(false); if (this.phase === 'try') this.finish(null); else if (this.phase === 'watch' || this.phase === 'intro') this.go('try'); },
   end() {
     this.phase = 'done'; prog.classes++; saveProg(); show($('coach'), false); show($('cTop'), false); frameStage();
     const before = beltOf(this.startPts), after = beltOf(prog.pts), bl = beltLine(prog.pts), up = after > before;
-    $('ceTitle').textContent = up ? `You earned your ${BELTS[after].name} belt!` : 'Class complete. Well danced!';
+    $('ceTitle').textContent = up ? `You earned your ${BELTS[after].name} belt!` : 'Class complete. Well done!';
     $('ceBelt').innerHTML = beltSVG(after); $('ceBelt').classList.toggle('promo', up);
     $('ceHelp').textContent = up ? (after === 7 ? 'Black belt. You worked your way up from white. That takes real dedication.' : `New moves unlock at ${BELTS[after].name} belt, and the coach gets a little stricter.`)
       : bl.nx ? `${bl.nx.pts - prog.pts} more points to your ${bl.nx.name} belt.` : 'You are a black belt. Keep your moves sharp.';
@@ -1665,7 +1744,7 @@ document.fonts?.ready.then(() => lesson.fit());
 addEventListener('resize', () => requestAnimationFrame(frameStage));
 // Settings sheet (all modes). In a class, the lesson pauses while it is open
 function openSheet(on) {
-  show($('sheet'), on); lesson.paused = on && lesson.active;
+  show($('sheet'), on); if (on) speechSynthesis?.cancel();
   if (on) $('sheetDone').focus(); else document.querySelector('#stage.classmode #coach .setopen, #setBtn')?.focus();
 }
 document.querySelectorAll('.setopen').forEach(b => b.onclick = () => openSheet(true));
@@ -1674,10 +1753,10 @@ $('sheet').onclick = e => { if (e.target === $('sheet')) openSheet(false); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').classList.contains('hidden')) openSheet(false); });
 $('back2').onclick = () => { location.href = location.pathname; };
 async function goClass() {
-  R || buildClub();
+  R || buildStudio();
   if (!lesson.av) {
-    lesson.av = makeNeon(NEON_COACH); R.slots[1].add(lesson.av.group);
-    R.slots[1].remove(R.tags[1]); R.tags[1] = makeTag('Coach', '#ffd93d'); R.slots[1].add(R.tags[1]);
+    lesson.av = makeFigure(FIGURE_COACH); R.slots[1].add(lesson.av.group);
+    R.slots[1].remove(R.tags[1]); R.tags[1] = makeTag('Coach', '#e58a47', '#2e2a25'); R.slots[1].add(R.tags[1]);
   }
   R.setDuo(true, false); // coach on the left, you on the right
   const ok = await goLocal();
@@ -1686,6 +1765,7 @@ async function goClass() {
 }
 $('voiceBtn').onclick = () => { lesson.voice = !lesson.voice; $('voiceBtn').textContent = 'Coach voice: ' + (lesson.voice ? 'on' : 'off'); $('voiceBtn').setAttribute('aria-pressed', lesson.voice); if (!lesson.voice) speechSynthesis?.cancel(); };
 $('skipBtn').onclick = () => { openSheet(false); lesson.skip(); };
+$('pauseBtn').onclick = () => lesson.hold(!lesson.held);
 $('ceAgain').onclick = () => lesson.start();
 $('ceDoors').onclick = () => { location.href = location.pathname; };
 { const bl = beltLine(prog.pts); $('homeBelt').innerHTML = bl.html; }
@@ -1741,17 +1821,17 @@ const QUESTIONS = [
     { label: 'Small and gentle', sub: 'Your avatar makes them much bigger', set: { boost: 2.5 } },
     { label: 'Medium', sub: 'A little extra on screen', set: { boost: 1.5 } },
     { label: 'Big and free', sub: 'Your avatar copies you as you are', set: { boost: 1 } } ] },
-  { title: 'How do you like to feel the beat?', help: 'Beat lights flash the floor and screen edges and count 1-2-3-4.', opts: [
+  { title: 'How do you like to feel the beat?', help: 'A soft glow around your mat and the edges of the screen, with a 1-2-3-4 count.', opts: [
     { label: 'Show me with lights', sub: 'Good if you are Deaf or hard of hearing, or in a noisy room', set: { cues: true } },
-    { label: 'Lights and sound', sub: 'Beat lights plus music', set: { cues: true } },
-    { label: 'I just listen', sub: 'Music, no beat lights', set: { cues: false } } ] },
+    { label: 'Lights and sound', sub: 'A soft glow plus music', set: { cues: true } },
+    { label: 'I just listen', sub: 'Music, no glow', set: { cues: false } } ] },
   { title: 'What kind of music makes you want to move?', help: 'This sets the beat speed.', opts: [
     { label: 'Calm and slow', sub: 'Soul, ballads, lounge', set: { bpm: 80 } },
     { label: 'Groovy', sub: 'Hip-hop, R&B, funk, Latin', set: { bpm: 110 } },
     { label: 'Upbeat', sub: 'House, pop, disco', set: { bpm: 128 } },
     { label: 'High energy', sub: 'EDM, drum and bass', set: { bpm: 140 } } ] },
   { title: 'Pick your dancer', help: 'Later you can bring your own character too.', opts: [
-    { label: 'Neon', sub: 'Glowing light figure', set: { look: 'neon' } },
+    { label: 'Teal figure', sub: 'A simple, friendly shape', set: { look: 'neon' } },
     { label: 'Robot', sub: 'A rigged 3D character', set: { look: 'robot' } } ] },
 ];
 const BPM_NAME = { 80: 'calm', 110: 'groovy', 128: 'upbeat', 140: 'high energy' };
@@ -1765,12 +1845,12 @@ function runWelcome(done) {
     $('wProg').innerHTML = QUESTIONS.map((_, i) => `<i class="${i < qi ? 'done' : i === qi ? 'on' : ''}"></i>`).join('') + `<i class="${qi === QUESTIONS.length ? 'on' : ''}"></i>`;
     $('wBack').disabled = qi === 0;
     if (qi === QUESTIONS.length) {
-      $('wTitle').textContent = 'You are on the list. Here is your setup';
+      $('wTitle').textContent = 'You\'re all set';
       $('wHelp').textContent = 'Your answers stay in this browser only. Nothing is sent anywhere.';
       const rows = [draft.seated ? 'Dancing seated, upper body tracked' : 'Dancing standing, whole body tracked',
         draft.boost > 1 ? `Move boost ${draft.boost}×, small moves look bigger` : 'Moves shown as they are',
-        draft.cues ? 'Beat lights on' : 'Beat lights off', `Beat speed ${draft.bpm} (${BPM_NAME[draft.bpm] || 'custom'})`, `Dancer: ${{ robot: 'Robot', mine: 'My dancer' }[draft.look] || 'Neon'}`];
-      $('wOpts').innerHTML = `<ul class="sum">${rows.map(r => `<li>${r}</li>`).join('')}</ul><button class="opt go" id="wGo"><b>Let's dance</b><span>Step into the club</span></button>`;
+        draft.cues ? 'Soft glow on the beat' : 'No glow on the beat', `Beat speed ${draft.bpm} (${BPM_NAME[draft.bpm] || 'custom'})`, `Dancer: ${{ robot: 'Robot', mine: 'My dancer' }[draft.look] || 'Teal figure'}`];
+      $('wOpts').innerHTML = `<ul class="sum">${rows.map(r => `<li>${r}</li>`).join('')}</ul><button class="opt go" id="wGo"><b>Let's go</b><span>Step into the studio</span></button>`;
       $('wGo').onclick = finish; $('wGo').focus(); return;
     }
     const q = QUESTIONS[qi];
@@ -1806,8 +1886,8 @@ const maker = {
     return data;
   },
   get working() { return !!mine.job && !mine.av; },
-  open() { this.from = document.activeElement; this.sure = false; $('mkErr').textContent = ''; lesson.paused = lesson.active; show($('maker')); this.draw(); $('mkClose').focus(); },
-  close() { show($('maker'), false); lesson.paused = lesson.active && !$('sheet').classList.contains('hidden'); this.from?.focus?.(); },
+  open() { this.from = document.activeElement; this.sure = false; $('mkErr').textContent = ''; show($('maker')); this.draw(); $('mkClose').focus(); },
+  close() { show($('maker'), false); this.from?.focus?.(); },
   draw() {
     const w = this.working, has = !!mine.av, label = w ? `Making your dancer… ${this.pct}%` : has ? 'My dancer' : 'Make a dancer from your photo';
     show($('makeHome')); show($('makeBtn')); $('makeHome').textContent = $('makeBtn').textContent = label;
@@ -1884,8 +1964,8 @@ if (AVATAR_SERVER) {
 /* ---------- controls ---------- */
 function applySettings() {
   $('seatBtn').textContent = 'Seated: ' + (S.seated ? 'on' : 'off'); $('seatBtn').setAttribute('aria-pressed', S.seated);
-  $('cueBtn').textContent = 'Beat cues: ' + (S.cues ? 'on' : 'off'); $('cueBtn').setAttribute('aria-pressed', S.cues);
-  $('ikBtn').textContent = 'IK: ' + (S.ik ? 'on' : 'off'); $('ikBtn').setAttribute('aria-pressed', S.ik); show($('ikBtn'), !!avatar && avatar !== neon);
+  $('cueBtn').textContent = 'See the beat: ' + (S.cues ? 'on' : 'off'); $('cueBtn').setAttribute('aria-pressed', S.cues);
+  $('ikBtn').textContent = 'Match my hands and feet: ' + (S.ik ? 'on' : 'off'); $('ikBtn').setAttribute('aria-pressed', S.ik); show($('ikBtn'), !!avatar && avatar !== neon);
   $('boostSel').value = String(S.boost); $('bpmSel').value = String(S.bpm); $('musicSel').value = String(S.musicVol);
   music.tempo(S.bpm);
   show($('beats'), S.cues);
@@ -1928,8 +2008,8 @@ $('fsBtn').onclick = () => { (document.fullscreenElement ? document.exitFullscre
 $('avatarSel').onchange = e => { if (e.target.value === 'file') $('glbFile').click(); else { S.look = e.target.value; applySettings(); setAvatar(S.look); } };
 $('glbFile').onchange = e => { const f = e.target.files[0]; if (f) setAvatar('file', f); };
 $('back').onclick = $('pback').onclick = () => { location.href = location.pathname; };
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'f') $('fsBtn').click(); if (e.key === 'm') $('mirrorBtn').click(); if (e.key === 's') $('seatBtn').click(); if (e.key === 'b') $('cueBtn').click(); if (lesson.active && e.key === 'n') lesson.skip(); if (lesson.active && e.key === 'v') $('voiceBtn').click(); });
-document.querySelectorAll('.door').forEach(d => d.onclick = () => {
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'f') $('fsBtn').click(); if (e.key === 'm') $('mirrorBtn').click(); if (e.key === 's') $('seatBtn').click(); if (e.key === 'b') $('cueBtn').click(); if (lesson.active && e.key === 'p') lesson.hold(!lesson.held); if (lesson.active && e.key === 'n') lesson.skip(); if (lesson.active && e.key === 'v') $('voiceBtn').click(); });
+document.querySelectorAll('[data-go]').forEach(d => d.onclick = () => {
   const m = d.dataset.go;
   if (m === 'duo') { const code = newCode(); try { sessionStorage.setItem('gogogo-myroom', code); } catch (e) {} history.replaceState(null, '', '?room=' + code + keepTest()); music.unlock(); return runWelcome(() => goDuo(code)); }
   const go = { local: () => goLocal(), screen: goScreen, phone: goPhone, class: goClass }[m];
