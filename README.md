@@ -114,7 +114,7 @@ The beat lights follow the built-in music (see Music above).
 
 **Using your iPhone as the camera with zero setup:** the Mac mini can use an iPhone as its webcam (Continuity Camera). Put the iPhone near the Mac on a stand in landscape, with the same Apple ID, Wi-Fi and Bluetooth on. Then pick it from the **Camera** menu at the bottom of the screen. This is the most reliable way to do "phone camera, avatar on TV" today.
 
-Controls: the bottom of the screen only has **← Home** and **⚙ Settings** (plus **Invite** when dancing with a friend). Everything else is in the Settings sheet, grouped as How you dance, Music and beat, Your dancer, and Camera and screen: **Seated**, **Move boost**, **Beat cues** and **Tempo** (see above), **Mirror** (on by default, so it moves like a reflection), **Camera view** (small preview with the tracked skeleton), **Avatar** (Teal figure, a rigged Robot, or your own .glb), **Full screen**. The controls hide after 4 seconds; move the mouse to bring them back.
+Controls: the bottom of the screen only has **← Home** and **⚙ Settings** (plus **Invite** when dancing with a friend). In a class, Settings has **← Back to class** at the top and bottom. On phones and tablets, **Fit my whole body** is the first thing in Settings. Everything else is in the Settings sheet, grouped as How you dance, Music and beat, Your dancer, and Camera and screen: **Seated**, **Move boost**, **Beat cues** and **Tempo** (see above), **Mirror** (on by default, so it moves like a reflection), **Camera view** (small preview with the tracked skeleton), **Avatar** (Teal figure, a rigged Robot, or your own .glb), **Full screen**. The controls hide after 4 seconds; move the mouse to bring them back.
 
 ## Dance with a friend (two homes, one dance floor)
 
