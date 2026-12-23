@@ -12,6 +12,7 @@
 const PHOTO_MAX = 4 * 1024 * 1024, GLB_MAX = 50 * 1024 * 1024;
 const STALE = 2 * 60e3, GIVE_UP = 2 * 3600e3, FORGET = 3 * 24 * 3600e3;
 const NO_BODY = 'We could not find a whole body in that photo. Try one that shows you from head to feet, facing the camera, with your arms a little away from your sides.';
+const BAD_PHOTO = 'That photo could not be used. Please try a different one.';
 const TROUBLE = 'Something went wrong while making your dancer. Please try again.';
 
 const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -64,18 +65,19 @@ async function* listAll(env, prefix) {
   do { const page = await env.STORE.list({ prefix, cursor }); yield* page.objects; cursor = page.truncated ? page.cursor : null; } while (cursor);
 }
 
-/* ---------- Meshy ---------- */
+/* ---------- Meshy (API v2: each kind of task has its own address to start it, and /tasks/:id to read or delete it) ---------- */
 async function meshy(env, method, path, body) {
-  const res = await fetch((env.MESHY_BASE || 'https://api.meshy.ai') + '/openapi/v1' + path, {
+  const res = await fetch((env.MESHY_BASE || 'https://api.meshy.ai') + '/openapi/v2' + path, {
     method, headers: { Authorization: `Bearer ${env.MESHY_API_KEY}`, ...(body && { 'Content-Type': 'application/json' }) },
     body: body && JSON.stringify(body), signal: AbortSignal.timeout(30000),
   });
   if (method === 'DELETE') return res.status;
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(`Meshy ${method} ${path.replace(/[0-9a-f-]{20,}/, ':id')} ${res.status}: ${data.message || ''}`), { meshy: res.status });
+  if (!res.ok) throw Object.assign(new Error(`Meshy ${method} ${path.replace(/[0-9a-f-]{20,}/, ':id')} ${res.status} ${data.code || ''}: ${data.message || ''}`), { meshy: res.status, code: data.code || '' });
   return data;
 }
-const refused = e => [400, 403, 404, 422].includes(e.meshy); // trying again will not help
+const refused = e => [400, 403, 404, 422].includes(e.meshy) && e.code !== 'input_task_not_ready'; // trying again will not help
+const photoProblem = e => /^(moderation_blocked|input_file_invalid|input_download_failed)/.test(e.code || ''); // the photo's fault, not ours
 
 /* ---------- starting a dancer ---------- */
 async function create(req, env) {
@@ -92,13 +94,15 @@ async function create(req, env) {
   try {
     task = (await meshy(env, 'POST', '/image-to-3d', {
       image_url: 'data:image/jpeg;base64,' + base64(photo), ai_model: env.MESHY_MODEL || 'latest',
-      should_texture: true, texture_resolution: '2k', should_remesh: true, target_polycount: 30000,
+      should_texture: true, texture_model: 'meshy-7', texture_resolution: '2k', should_remesh: true, target_polycount: 30000,
       pose_mode: 'a-pose', moderation: true, target_formats: ['glb'],
-    })).result;
+    })).id;
     if (!task) throw new Error('Meshy returned no task id');
   } catch (e) {
     console.error(e); await count(env, who, -1);
-    if (e.meshy === 400) throw new HttpError(422, 'photo', 'That photo could not be used. Please try a different one.');
+    if (photoProblem(e)) throw new HttpError(422, 'photo', BAD_PHOTO);
+    if (e.meshy === 401) throw new HttpError(503, 'setup', 'The dancer maker is not set up correctly: Meshy did not accept its key.');
+    if (e.meshy === 402) throw new HttpError(503, 'credits', 'The dancer maker is out of Meshy credits, or its Meshy plan does not include the API.');
     if (e.meshy === 429) throw new HttpError(503, 'busy', 'Lots of dancers are being made right now. Try again in a minute.');
     throw new HttpError(502, 'maker', 'The dancer maker is not available right now. Please try again later.');
   }
@@ -150,12 +154,13 @@ async function advance(env, id) {
 
   const rigging = job.stage === 'rigging';
   let task;
-  try { task = await meshy(env, 'GET', rigging ? `/rigging/${job.rig}` : `/image-to-3d/${job.model}`); }
+  try { task = await meshy(env, 'GET', `/tasks/${rigging ? job.rig : job.model}`); }
   catch (e) { console.error(e); return refused(e) ? finish({ stage: 'failed', error: TROUBLE }) : job; }
 
   if (task.status === 'FAILED' || task.status === 'CANCELED') {
-    console.error('Meshy task failed', task.task_error?.message);
-    return finish({ stage: 'failed', error: rigging ? NO_BODY : TROUBLE });
+    const why = task.task_error || {}, theirs = why.type === 'invalid_input' || why.code === 'model_not_riggable';
+    console.error('Meshy task failed', why.type, why.code, why.message);
+    return finish({ stage: 'failed', error: rigging && theirs ? NO_BODY : theirs || photoProblem(why) ? BAD_PHOTO : TROUBLE });
   }
   if (task.status !== 'SUCCEEDED') {
     const progress = Math.round(rigging ? 80 + (task.progress || 0) * 0.18 : (task.progress || 0) * 0.8);
@@ -166,14 +171,14 @@ async function advance(env, id) {
   if (!await step({ stage: rigging ? 'saving' : 'starting', since: Date.now(), progress: rigging ? 98 : 80 })) return job;
   try {
     if (!rigging) {
-      const rig = (await meshy(env, 'POST', '/rigging', { input_task_id: job.model, height_meters: 1.75 })).result;
+      const rig = (await meshy(env, 'POST', '/rigging', { input_task_id: job.model, height_meters: 1.75, skeleton_template: 'mixamo' })).id;
       if (!rig) throw new Error('Meshy returned no rig id');
       if (await step({ stage: 'rigging', rig, tries: 0 })) return s.job;
       const now = await load(env, id); // cancelled meanwhile: remember the new task so it is removed too
       await env.STORE.put(jobKey(id), JSON.stringify({ ...now.job, rig, clean: false })); await env.STORE.put(activeKey(id), '');
       return now.job;
     }
-    const res = await fetch(task.result?.rigged_character_glb_url, { signal: AbortSignal.timeout(60000) });
+    const res = await fetch(task.output?.rigged_character_glb_url, { signal: AbortSignal.timeout(60000) });
     if (!res.ok) throw new Error('GLB download ' + res.status);
     if (+(res.headers.get('Content-Length') || 0) > GLB_MAX) return finish({ stage: 'failed', error: TROUBLE });
     const glb = await res.arrayBuffer();
@@ -195,7 +200,7 @@ async function advance(env, id) {
 // remove the photo and models from Meshy. A task that is still running cannot be removed yet, so the cron keeps trying
 async function cleanUp(env, job) {
   let clean = true;
-  for (const path of [job.rig && `/rigging/${job.rig}`, job.model && `/image-to-3d/${job.model}`].filter(Boolean)) {
+  for (const path of [job.rig, job.model].filter(Boolean).map(id => `/tasks/${id}`)) {
     const status = await meshy(env, 'DELETE', path).catch(() => 0);
     if (!(status >= 200 && status < 300) && status !== 404) clean = false;
   }
@@ -224,6 +229,6 @@ function view(job) {
 }
 
 /* ---------- helpers ---------- */
-function base64(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); }
+function base64(bytes) { if (bytes.toBase64) return bytes.toBase64(); let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); }
 async function hash(text) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join(''); }
 async function sameText(a, b) { return (await hash(a)) === (await hash(b)); }
