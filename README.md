@@ -148,7 +148,10 @@ A phone only allows camera access on an `https://` page, so the file needs a web
 4. Scan the QR code with your phone (or open the same address and type the code), allow the camera, prop the phone up and dance.
 5. For **Dance with a friend**, just open that address on both computers. The invite link it makes already points there.
 
-How it connects: the two devices find each other through PeerJS's free public matchmaking server. The pose data then goes directly between them over WebRTC. Both devices need internet; they don't need to be on the same Wi-Fi.
+How it connects: there are two ways, set by `ROOM_SERVER` in `index.html`.
+
+- **Room server (recommended, needs a free Cloudflare account):** the phone and the screen each connect to a small server that passes body points along. They can be on different networks. Setup and cost are in [room-server/README.md](room-server/README.md).
+- **Direct link (used while `ROOM_SERVER` is empty):** the two devices find each other through PeerJS's free public server, then link directly over WebRTC. Work, school and mobile networks often block this. Use the same home Wi-Fi for both. After two tries the phone says what to check.
 
 Smart TV browsers vary a lot (some lack WebGL or WebRTC). If yours struggles, use a computer plugged into the TV, or cast a Chrome tab or AirPlay the Mac's screen.
 
