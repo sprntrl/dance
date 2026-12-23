@@ -15,7 +15,7 @@ Checked in December 2026; see the [current prices](https://docs.meshy.ai/api/pri
 
 1. On a paid [Meshy](https://www.meshy.ai/pricing) plan, [create an API key](https://www.meshy.ai/developers/keys).
 2. In [Cloudflare](https://dash.cloudflare.com), open **Storage & databases > R2 > Overview** and complete the checkout. You don't need to create a bucket.
-3. Go to **Workers & Pages**, **Create application**, **GitHub**, and choose this repository. Name it `gogogo-avatars` (it must match `wrangler.toml`), set **Root directory** to `avatar-server`, and leave the deploy command as it is. **Save and Deploy** also creates the storage bucket.
+3. Go to **Workers & Pages**, **Create application**, **GitHub**, and choose this repository. Name it `gogogo-avatars` (it must match `wrangler.toml`), leave the build command empty, and set **Deploy command** to `npx wrangler deploy --cwd avatar-server`. **Save and Deploy** also creates the storage bucket.
 4. In the new Worker, open **Settings > Variables and Secrets** and add two entries of type **Secret**: `MESHY_API_KEY`, with your key, and `PASSCODE`, with a word of your choice (optional, but recommended).
 5. Put the Worker's address, such as `https://gogogo-avatars.your-name.workers.dev`, in `AVATAR_SERVER` in `index.html`, with no slash at the end, and publish the page.
 6. Make one dancer from your own photo before sharing it.
