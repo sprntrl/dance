@@ -152,6 +152,10 @@ How it connects: the two devices find each other through PeerJS's free public ma
 
 Smart TV browsers vary a lot (some lack WebGL or WebRTC). If yours struggles, use a computer plugged into the TV, or cast a Chrome tab or AirPlay the Mac's screen.
 
+**On a TV (built for a 2022 Samsung, Chromium 85):** the page notices it is on a TV and shows one door, the big screen, and skips the check-in questions. The remote's arrows move between buttons, OK presses and Back goes back. The status chip shows how fast the TV is drawing (`picture 30 fps`); under 24 it softens the picture, then drops shadows. If something breaks, the message appears on the TV itself so you can photograph it. Add `?tv=1` to see this layout on a computer. Browsers without import maps load three.js from `vendor/` (see `vendor/README.md`).
+
+Tested in Chromium 85 on a computer, with a second browser as the phone and a self-run PeerJS server. Not tested: a real Samsung TV, its remote, its drawing speed, or an iPhone linked to it.
+
 ## Make a dancer from a photo
 
 People can turn a full-body photo of themselves into a dancer that copies their moves. The button is on the home page and under **Settings → Your dancer**. It takes a few minutes, carries on if the panel is closed, and survives a reload. A friend in the same room sees the made dancer, and so does the big screen when a phone connects.

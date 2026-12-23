@@ -49,26 +49,26 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 .hidden{display:none!important}
 
 /* home */
-#home{position:fixed;inset:0;overflow:auto;padding:clamp(24px,5vw,64px) max(5vw,16px);
+#home{position:fixed;top:0;right:0;bottom:0;left:0;overflow:auto;padding:clamp(24px,5vw,64px) max(5vw,16px);
   background:var(--grain),var(--bg)}
 .note{margin-top:28px;color:var(--dim);max-width:70ch;font-size:15px}
 .note code{color:var(--ink)}
 
 /* stage */
-#stage{position:fixed;inset:0}
+#stage{position:fixed;top:0;right:0;bottom:0;left:0}
 #stage canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;left:16px;right:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;transition:opacity .4s}
 #hud.idle{opacity:0;pointer-events:none}
 #chip{position:fixed;top:16px;left:16px;padding:8px 14px;border-radius:999px;background:#fbf7f0f2;border:1px solid var(--line);font-size:14px;backdrop-filter:blur(6px)}
 #chip b{color:var(--teal)}
-#flash{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 24px var(--orange),inset 0 0 22px 6px var(--teal)}
+#flash{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 24px var(--orange),inset 0 0 22px 6px var(--teal)}
 #beats{position:fixed;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:999px;background:#fbf7f0f2;border:1px solid var(--line)}
 #beats i{width:22px;height:22px;border-radius:50%;background:var(--line)}
 #beats i:first-child{width:30px;height:30px}
 #beats i.on{background:var(--teal);box-shadow:0 0 18px var(--teal)}
 #beats i:first-child.on{background:var(--teal);box-shadow:0 0 22px var(--teal)}
 #pip{position:fixed;top:16px;right:16px;width:min(26vw,280px);aspect-ratio:4/3;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000}
-#pip video,#pip canvas,#phone video,#phone canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#pip video,#pip canvas,#phone video,#phone canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}
 .flip{transform:scaleX(-1)}
 #phone.fit video,#phone.fit canvas{object-fit:contain} /* show the whole picture, so you can check your head and feet are in it */
 #pip{cursor:zoom-in;z-index:2}
@@ -95,7 +95,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 
 
 /* dance with a friend */
-#invite{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;text-align:center;
+#invite{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9;display:grid;place-items:center;padding:24px;text-align:center;
   background:var(--grain),var(--bg)}
 #invite h2{font-size:clamp(30px,5vw,52px);line-height:1.1;text-wrap:balance;max-width:18ch;margin:0 auto}
 #invite p{color:var(--dim);font-size:clamp(17px,2vw,21px);max-width:44ch;margin:16px auto 30px}
@@ -131,12 +131,12 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #cTip.say{color:var(--ink)}#cTip.good{color:var(--teal)}#cTip.fix{color:var(--teal)}#cTip.warn{color:var(--warn)}
 #cPhase{min-width:3.2em;text-align:right;font-size:17px;font-weight:600;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
 .cbar{position:absolute;left:0;right:0;top:0;height:4px;background:var(--line)}
-.cbar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--teal);transition:width .15s}
+.cbar i{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--teal);transition:width .15s}
 .cbar i.time{background:#a08f78}.cbar i.hit{background:var(--teal);box-shadow:0 0 10px var(--teal)}
 #stage.classmode #beats{top:calc(max(10px,env(safe-area-inset-top)) + 44px);left:50%;right:auto;transform:translateX(-50%)}
 #stage:not(.classmode) .inclass{display:none}
 /* settings sheet: every less-used control lives here instead of along the bottom of the screen */
-#sheet{position:fixed;inset:0;z-index:7;background:#2e2a2580;display:flex;align-items:flex-end;justify-content:center}
+#sheet{position:fixed;top:0;right:0;bottom:0;left:0;z-index:7;background:#2e2a2580;display:flex;align-items:flex-end;justify-content:center}
 .sheetbox{width:min(760px,100%);max-height:88%;overflow:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;padding:0 max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 .sheethead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--card);padding:16px 0 8px;z-index:1}
 .sheethead h3{font:600 22px 'Barlow Semi Condensed',sans-serif;margin:0}
@@ -147,7 +147,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 .sgrid .leave,.sgrid .wide{grid-column:1/-1}.sgrid .leave{border-color:var(--line)}
 .sgrid .main{background:var(--teal);color:#fff;border:0;font-weight:600;text-align:center;margin-top:12px}
 #stage:not(.classmode) #back2{display:none}
-#classEnd{position:fixed;inset:0;z-index:8;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);text-align:center;
+#classEnd{position:fixed;top:0;right:0;bottom:0;left:0;z-index:8;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);text-align:center;
   background:var(--grain),var(--bg)}
 #classEnd .wbox{width:min(640px,100%)}
 #classEnd h2{font-size:clamp(26px,4vw,42px);line-height:1.1;text-wrap:balance}
@@ -164,7 +164,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #classEnd .wnav{justify-content:center;align-items:center}
 
 /* welcome check-in */
-#welcome{position:fixed;inset:0;z-index:8;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);
+#welcome{position:fixed;top:0;right:0;bottom:0;left:0;z-index:8;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);
   background:var(--grain),var(--bg)}
 .wbox{width:min(880px,100%)}
 #welcome h2{font-size:clamp(28px,4.4vw,46px);line-height:1.1;text-wrap:balance}
@@ -184,7 +184,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 .wnav button:disabled{opacity:.35;cursor:default}
 
 /* make a dancer from a photo */
-#maker{position:fixed;inset:0;z-index:9;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);
+#maker{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);
   background:var(--grain),var(--bg)}
 #maker .wbox{width:min(620px,100%)}
 #maker h2{font-size:clamp(28px,4.4vw,46px);line-height:1.1;text-wrap:balance}
@@ -200,14 +200,14 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #mkBar i{display:block;height:100%;width:0;background:var(--teal);transition:width .6s}
 
 /* loading */
-#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:10;text-align:center;padding:24px}
+#loading{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:var(--bg);z-index:10;text-align:center;padding:24px}
 #loading .rope{width:220px;height:6px;border-radius:6px;background:#e0d2bd;margin:22px auto 10px;overflow:hidden}
 #loading .rope i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
 #loading h2{font-size:clamp(20px,3.5vw,30px)}
 #loading small{color:var(--dim)}
 
 /* phone sender */
-#phone{position:fixed;inset:0;background:#000}
+#phone{position:fixed;top:0;right:0;bottom:0;left:0;background:#000}
 #phoneTop{position:fixed;top:0;left:0;right:0;padding:16px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(#000c,transparent)}
 #phoneBottom{position:fixed;left:0;right:0;bottom:0;padding:16px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;background:linear-gradient(transparent,#000c)}
 #phoneStatus{font-weight:600}
@@ -303,7 +303,42 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
   #cTop{padding:5px 14px 7px;font-size:14px}#cTip{font-size:21px}#coach{height:54px}
   #stage.classmode #pip:not(.big){bottom:calc(max(12px,env(safe-area-inset-bottom)) + 62px);height:min(26vh,90px)}
 }
+/* browsers from before :focus-visible drop those rules whole, so give them a plain focus outline (TV remotes need it) */
+@supports not selector(:focus-visible){button:focus,select:focus,input:focus,.bigbtn:focus,.opt:focus{outline:4px solid var(--teal);outline-offset:3px}}
+/* on a TV: big targets, a focus ring you can see from the sofa, and only the door that works without a camera */
+.tv button:focus,.tv select:focus{outline:6px solid var(--orange)!important;outline-offset:4px}
+.tv #home .in{min-height:80vh;justify-content:center}
+.tv #home h2,.tv .ways,.tv #roomForm{display:none}
+.tv #home .go{font-size:32px;min-height:84px;padding:18px 44px}
+.tv #home .lede{font-size:28px}
+.tv #homeBelt{display:none}.tv #home .note{font-size:22px}
+.tv #chip,.tv #hud button{font-size:18px}
+.tv #join .qr{width:240px;height:240px}.tv #join p{font-size:17px}
+#oops{position:fixed;z-index:99;left:5vw;right:5vw;bottom:5vh;padding:24px 32px;border-radius:20px;background:#2e2a25;color:#fff;font-size:26px;line-height:1.35;overflow-wrap:anywhere}
+#oops small{display:block;margin-top:10px;font-size:18px;color:#e9ddcb}
 </style>
+<script>
+// Older browsers, mostly TVs. Small gaps are filled here; three.js for them is loaded at the end of the page
+if (!Array.prototype.at) Object.defineProperty(Array.prototype, 'at', { value(i) { i = Math.trunc(i) || 0; return this[i < 0 ? this.length + i : i]; }, writable: true, configurable: true });
+if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+  this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+};
+window.__isTV = /SMART-TV|SmartTV|Tizen.*TV|Web0S|WebOS.*TV/i.test(navigator.userAgent) || /[?&]tv=1/.test(location.search); // ?tv=1 to try the TV layout on a computer
+if (window.__isTV) {
+  document.documentElement.classList.add('tv');
+  // a TV has no error console, so say what went wrong on the screen, where it can be photographed
+  const oops = msg => {
+    if (document.getElementById('oops') || !document.body) return;
+    const d = document.createElement('div'); d.id = 'oops'; d.textContent = 'Something went wrong on this TV: ' + msg;
+    const s = document.createElement('small'); s.textContent = navigator.userAgent; d.appendChild(s); document.body.appendChild(d);
+    if (window.__ready) setTimeout(() => d.remove(), 20000); // running already, so it may be minor: don't cover the dancer for good
+  };
+  window.__oops = oops;
+  addEventListener('error', e => { if (e.message && !/module specifier/.test(e.message)) oops(e.message); /* that one is expected: see the end of the page */ });
+  addEventListener('unhandledrejection', e => oops(String((e.reason && e.reason.message) || e.reason)));
+  addEventListener('load', () => setTimeout(() => { if (!window.__ready) oops('the page did not finish loading.'); }, 30000));
+}
+</script>
 <script type="importmap">
 {"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
@@ -320,7 +355,7 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
     <div>
       <h1><span>Move</span> the way you&nbsp;move</h1>
       <p class="lede">Sit or stand, big or small. A dancer on screen follows you, and a coach keeps you company.</p>
-      <button class="go" data-go="class">Start a class</button>
+      <button class="go" id="mainGo" data-go="class">Start a class</button>
       <div id="homeBelt"></div>
     </div>
     <svg viewBox="0 0 640 440" role="img" aria-label="A sunny workout studio. A teal figure sits on a chair with arms open wide, next to an orange coach doing the same move standing up.">
@@ -513,7 +548,7 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 
-<script type="module">
+<script type="module" id="app">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -529,6 +564,7 @@ const AVATAR_SERVER = '';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 // iPads, and iPhones set to "Request Desktop Website", say they are a Mac; Macs have no touch screen, so touch gives them away
 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const isTV = window.__isTV;
 const isMobile = isIOS || /Android/i.test(navigator.userAgent);
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -781,7 +817,7 @@ class BodyFilter {
 let R; // renderer bundle
 function buildStudio() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(isMobile ? 1 : Math.min(devicePixelRatio, 1.5)); // phones: fewer pixels so tracking and drawing keep up
+  renderer.setPixelRatio(isTV ? Math.min(devicePixelRatio, 1280 / innerWidth) : isMobile ? 1 : Math.min(devicePixelRatio, 1.5)); // phones: fewer pixels so tracking and drawing keep up
   renderer.toneMapping = THREE.NeutralToneMapping; // keeps the beige, and people's skin, true
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   $('stage').prepend(renderer.domElement);
@@ -792,7 +828,7 @@ function buildStudio() {
   controls.target.set(0, 0.95, 0);
   scene.add(new THREE.HemisphereLight(0xffffff, 0xf0e4d2, 2.6));
   const sun = new THREE.DirectionalLight(0xfff6e8, 1.5); sun.position.set(-3, 5.5, 4); sun.castShadow = true; // soft daylight
-  sun.shadow.mapSize.setScalar(isMobile ? 512 : 1024); sun.shadow.radius = 5; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
+  sun.shadow.mapSize.setScalar(isMobile || isTV ? 512 : 1024); sun.shadow.radius = 5; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -3.5, right: 3.5, top: 3.5, bottom: -2.5, near: 1, far: 13 }); scene.add(sun);
 
   const matte = (color, o) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, ...o });
@@ -1334,6 +1370,19 @@ function frameGuide(pkt, el, phone) {
 }
 
 /* ---------- stage loop (shared by "local" and "screen") ---------- */
+// TV chips are slow at 3D. Every 3 seconds, if drawing is under 24 frames a second, make the picture a little softer, then drop shadows
+const drawRate = {
+  n: 0, t0: 0, fps: 0, level: 0,
+  tick() {
+    const now = performance.now(); if (!this.t0 || now - this.last > 1000) { this.t0 = now; this.n = 0; } this.last = now; this.n++;
+    if (now - this.t0 < 3000) return;
+    this.fps = Math.round(this.n * 1000 / (now - this.t0)); this.t0 = now; this.n = 0;
+    if (this.fps >= 24 || this.level >= 3) return;
+    this.level++;
+    if (this.level < 3) { R.renderer.setPixelRatio(R.renderer.getPixelRatio() * 0.75); R.resize(); }
+    else R.scene.traverse(o => { if (o.isDirectionalLight) o.castShadow = false; });
+  },
+};
 let mirror = true, latest = null, latestAt = 0, sourceLabel = '', stageBeat = 0;
 const chip = html => { $('chip').innerHTML = html; };
 function startStage() {
@@ -1346,7 +1395,7 @@ function startStage() {
   let lastChip = 0, beatT = 0, lastCount = -1;
   const dots = [...document.querySelectorAll('#beats i')], calm = matchMedia('(prefers-reduced-motion: reduce)');
   R.renderer.setAnimationLoop(() => {
-    clock.update(); const t = clock.getElapsed();
+    clock.update(); const t = clock.getElapsed(); if (isTV) drawRate.tick();
     const mb = music.beat(); // lock lights and foot taps to the music when it plays
     const sb = duo.active ? duo.sharedBeat() : null; // a friend's room: follow the room's beat when our music is off
     const dt = clock.getDelta();
@@ -1379,7 +1428,7 @@ function startStage() {
     R.animate(t, feet, cue);
     $('flash').style.opacity = S.cues && !calm.matches ? (0.08 + cue.pulse * 0.27).toFixed(3) : 0; $('flash').classList.toggle('one', count === 0);
     if (count !== lastCount) { lastCount = count; dots.forEach((d, i) => d.classList.toggle('on', i === count)); }
-    if (t - lastChip > 0.5) { lastChip = t; $('stage').classList.toggle('inviting', !$('duoPanel').classList.contains('hidden')); chip((duo.active ? duo.chipText() + ' · ' : '') + (live ? `<b>●</b> ${frameGuide.state === 'upper' && !S.seated ? 'Upper body' : 'Tracking'} ${sourceLabel}${runTracker.fps ? ' · ' + runTracker.fps + ' fps' : ''}` : `Demo moves · ${duo.active ? 'step into the camera\'s view' : sourceLabel || 'waiting for a dancer'}`) + (musicWanted && S.musicVol > 0 && !music.ready ? ' · <b>Tap anywhere to start the music</b>' : '')); }
+    if (t - lastChip > 0.5) { lastChip = t; $('stage').classList.toggle('inviting', !$('duoPanel').classList.contains('hidden')); chip((duo.active ? duo.chipText() + ' · ' : '') + (live ? `<b>●</b> ${frameGuide.state === 'upper' && !S.seated ? 'Upper body' : 'Tracking'} ${sourceLabel}${runTracker.fps ? ' · ' + runTracker.fps + ' fps' : ''}${isTV ? ' · picture ' + drawRate.fps + ' fps' : ''}` : `Demo moves · ${duo.active ? 'step into the camera\'s view' : sourceLabel || 'waiting for a dancer'}`) + (musicWanted && S.musicVol > 0 && !music.ready ? ' · <b>' + (isTV ? 'Press OK' : 'Tap anywhere') + ' to start the music</b>' : '')); }
   });
   armHudAutoHide();
 }
@@ -1741,7 +1790,7 @@ const lesson = {
   hold(on) {
     this.held = on; const b = $('pauseBtn'), w = on ? 'Continue' : 'Pause'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', w); b.lastElementChild.textContent = w;
     b.querySelector('path').setAttribute('d', on ? 'M5 3l12 7-12 7z' : 'M4 3h4v14H4zM12 3h4v14h-4z');
-    if (on) speechSynthesis?.cancel(); this.render(true); this.fit();
+    if (on) window.speechSynthesis?.cancel(); this.render(true); this.fit();
   },
   phase: 'idle', moves: [], results: [], i: 0, pt: 0, filt: new BodyFilter(), av: null,
   diff() {
@@ -1885,7 +1934,7 @@ document.fonts?.ready.then(() => lesson.fit());
 addEventListener('resize', () => requestAnimationFrame(frameStage));
 // Settings sheet (all modes). In a class, the lesson pauses while it is open
 function openSheet(on) {
-  show($('sheet'), on); if (on) speechSynthesis?.cancel();
+  show($('sheet'), on); if (on) window.speechSynthesis?.cancel();
   $('sheetDone').textContent = $('stage').classList.contains('classmode') ? '← Back to class' : 'Done';
   if (on) { document.querySelector('.sheetbox').scrollTop = 0; $('sheetDone').focus(); } else document.querySelector('#stage.classmode #coach .setopen, #setBtn')?.focus();
 }
@@ -1905,7 +1954,7 @@ async function goClass() {
   if (!ok) return;
   lesson.start();
 }
-$('voiceBtn').onclick = () => { lesson.voice = !lesson.voice; $('voiceBtn').textContent = 'Coach voice: ' + (lesson.voice ? 'on' : 'off'); $('voiceBtn').setAttribute('aria-pressed', lesson.voice); if (!lesson.voice) speechSynthesis?.cancel(); };
+$('voiceBtn').onclick = () => { lesson.voice = !lesson.voice; $('voiceBtn').textContent = 'Coach voice: ' + (lesson.voice ? 'on' : 'off'); $('voiceBtn').setAttribute('aria-pressed', lesson.voice); if (!lesson.voice) window.speechSynthesis?.cancel(); };
 $('skipBtn').onclick = () => { openSheet(false); lesson.skip(); };
 $('pauseBtn').onclick = () => lesson.hold(!lesson.held);
 $('ceAgain').onclick = () => lesson.start();
@@ -2113,6 +2162,32 @@ if (AVATAR_SERVER) {
   maker.draw(); if (maker.working) maker.wait(500);
 }
 
+/* ---------- TV remote: arrows move between buttons, OK presses, Back goes back ---------- */
+const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], 37: [-1, 0], 39: [1, 0], 38: [0, -1], 40: [0, 1] };
+function remoteKeys(e) {
+  if (e.key === 'XF86Back' || e.keyCode === 10009 || e.keyCode === 461) { // Samsung, LG
+    if (!$('sheet').classList.contains('hidden')) { e.preventDefault(); openSheet(false); }
+    else if (!$('stage').classList.contains('hidden')) { e.preventDefault(); location.href = location.pathname; }
+    return;
+  }
+  const d = ARROWS[e.key] || ARROWS[e.keyCode], on = document.activeElement; if (!d) return;
+  if (on && on.tagName === 'SELECT' && d[0]) { // left and right change a menu's choice
+    e.preventDefault(); const o = [...on.options], n = o.findIndex((x, i) => (i - on.selectedIndex) * d[0] > 0 && !x.hidden && x.value !== 'file'), k = d[0] > 0 ? n : o.map((x, i) => i < on.selectedIndex && !x.hidden && x.value !== 'file').lastIndexOf(true);
+    if (k >= 0) { on.selectedIndex = k; on.dispatchEvent(new Event('change')); } return;
+  }
+  const root = ['sheet', 'welcome', 'stage', 'home'].map($).find(x => !x.classList.contains('hidden')); if (!root) return;
+  const all = [...root.querySelectorAll('button,select')].filter(b => !b.disabled && b.getClientRects().length);
+  e.preventDefault(); if (!all.length) return;
+  if (!all.includes(on)) return all[0].focus();
+  const mid = r => [(r.left + r.right) / 2, (r.top + r.bottom) / 2], [x, y] = mid(on.getBoundingClientRect());
+  let best = null, score = Infinity;
+  for (const b of all) {
+    if (b === on) continue; const [bx, by] = mid(b.getBoundingClientRect()), along = (bx - x) * d[0] + (by - y) * d[1], off = Math.abs((bx - x) * d[1]) + Math.abs((by - y) * d[0]);
+    if (along > 4 && along + off * 2 < score) { score = along + off * 2; best = b; }
+  }
+  if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); }
+}
+
 /* ---------- controls ---------- */
 function applySettings() {
   $('seatBtn').textContent = 'Seated: ' + (S.seated ? 'on' : 'off'); $('seatBtn').setAttribute('aria-pressed', S.seated);
@@ -2190,8 +2265,16 @@ document.querySelectorAll('[data-go]').forEach(d => d.onclick = () => {
   const go = { local: () => goLocal(), screen: goScreen, phone: goPhone, class: goClass }[m];
   history.replaceState(null, '', '?mode=' + m);
   if (m !== 'phone') music.unlock(); // this tap is what lets the browser play sound
-  m === 'phone' ? go() : runWelcome(go);
+  m === 'phone' || (isTV && m === 'screen') ? go() : runWelcome(go); // on a TV, straight to the QR code: five questions with a remote is a chore
 });
+if (isTV) {
+  // no camera here, so the one door is the big screen; the phone does the watching
+  const g = $('mainGo'); g.dataset.go = 'screen'; g.textContent = 'Use this as the big screen'; if (!params.has('mode') && !params.has('room')) g.focus();
+  document.querySelector('#home .lede').textContent = 'Your phone is the camera and this TV is the mirror. Open the big screen, then scan the code with your phone.';
+  $('fileNote').textContent = 'The class with the coach isn\'t on the TV yet. This is free dancing.';
+  $('join').querySelector('p').innerHTML = 'Scan with your phone\'s camera, then stand the phone by the TV, facing you';
+  addEventListener('keydown', remoteKeys);
+}
 if (location.protocol === 'file:') $('fileNote').innerHTML = 'You opened this as a file, which is perfect for <b>Dance on this screen</b> in Chrome. The phone-to-TV link and <b>Dance with a friend</b> need the page hosted on an https address (see the setup notes).';
 const mode = params.get('mode');
 const startAfterWelcome = fn => S.profileDone ? fn() : runWelcome(fn);
@@ -2204,7 +2287,21 @@ if (/^[A-Z0-9]{5}$/.test(room)) { // opened an invite link (or came back to your
   if (mine) { $('invite').querySelector('h2').textContent = 'Back to your dance room'; $('invite').querySelector('p').textContent = 'Your friend can use the same link to join you.'; }
   $('inviteGo').onclick = () => { music.unlock(); show($('invite'), false); show($('wInvite'), !S.profileDone); startAfterWelcome(() => { show($('wInvite'), false); goDuo(room); }); };
 }
-else if (mode === 'local') startAfterWelcome(() => goLocal()); else if (mode === 'class') startAfterWelcome(goClass); else if (mode === 'screen') startAfterWelcome(goScreen); else if (mode === 'phone') goPhone(); else if (mode === 'demo') startStage();
+else if (mode === 'local') startAfterWelcome(() => goLocal()); else if (mode === 'class') startAfterWelcome(goClass); else if (mode === 'screen') isTV ? goScreen() : startAfterWelcome(goScreen); else if (mode === 'phone') goPhone(); else if (mode === 'demo') startStage();
+window.__ready = true;
+</script>
+<script>
+// Import maps arrived in Chromium 89 and Safari 16.4. Without them the script above can't find three.js and never starts, so run
+// the same script again with full addresses, and a copy of three.js that older browsers can read (see vendor/README.md)
+(() => {
+  if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap')) return;
+  const OLD_THREE = new URL('vendor/three-0.186.1-old-browsers.js', location.href).href;
+  const map = JSON.parse(document.querySelector('script[type=importmap]').textContent).imports;
+  const src = document.getElementById('app').textContent
+    .replace(/from 'three(\/addons\/[^']*)?'/g, () => `from '${OLD_THREE}'`)
+    .replace("import('@mediapipe/tasks-vision')", () => `import('${map['@mediapipe/tasks-vision']}')`);
+  const s = document.createElement('script'); s.type = 'module'; s.textContent = src; document.body.appendChild(s);
+})();
 </script>
 </body>
 </html>
