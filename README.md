@@ -9,7 +9,7 @@ The page has five ways in:
 | **Start a class** | Mac / PC / TV | A coach shows a move, watches you copy it, corrects and praises you, and awards points and martial-arts belts. Built for people with Parkinson's. |
 | **Move on this screen** | Mac / PC | Camera and avatar on the same machine. Plug the computer into the TV for the big-screen version. |
 | **Move with a friend** | Two computers (or phones) in different homes | Each person's avatar dances side by side on one shared floor, to the same music. Join by link or a 5-letter code. |
-| **Use this as the big screen** | TV browser or computer | Shows a 5-letter code and a QR code. Plays demo moves until a phone connects, then your avatar dances live. |
+| **Use this as the big screen** | TV browser or computer | Shows a 5-letter code and a QR code. The avatar stands and waits quietly until a phone connects, then dances live. |
 | **Use this phone as the camera** | Phone | Runs the tracking on the phone and sends only body-point data to the big screen (about 1 KB per frame, never video). |
 
 ## Dance class: a coach, critiques, points and belts (built for Parkinson's)
@@ -84,7 +84,7 @@ The dance floor now plays original music that the page makes itself with the bro
 
 - Browsers won't play sound until you tap or press a key. Music starts from the door or "Let's go" tap. If the page was opened straight into a mode, the status chip says **Tap anywhere to start the music**.
 - **Music** menu: on, quiet, loud, off, or **my own file…** to play any audio file from your computer (it loops). With your own file, set **Style** to the nearest tempo so the beat lights roughly match. Choose **studio music** to go back.
-- With the built-in music, the beat lights, the seated foot taps and the demo dancer all follow the music's own clock, so they stay in time even when you change style.
+- With the built-in music, the beat lights and the seated foot taps all follow the music's own clock, so they stay in time even when you change style.
 - Music plays on the big screen, not on the phone that sends the pose.
 
 ## Built for people who don't get to move much
