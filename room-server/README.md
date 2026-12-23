@@ -14,7 +14,7 @@ Cloudflare's free plan should cover testing: about 18 hours of dancing a day, ad
 
 1. Create a free account at cloudflare.com.
 2. Go to **Workers & Pages**, **Create application**, **GitHub**, and choose this repository.
-3. Name it `gogogo-rooms` (it must match `wrangler.toml`), and set **Root directory** to `room-server`. Leave the deploy command as it is.
+3. Name it `gogogo-rooms` (it must match `wrangler.toml`), and set the **Deploy command** to `npx wrangler deploy --cwd room-server`. Leave the build command empty.
 4. Select **Save and Deploy**. You get an address such as `https://gogogo-rooms.your-name.workers.dev`.
 5. Put that address in `ROOM_SERVER` in `index.html`, with no slash at the end, and publish the page.
 
