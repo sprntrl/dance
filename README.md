@@ -194,7 +194,7 @@ How retargeting works: each frame it turns the tracked hips and shoulders into h
 
 ## What was tested
 
-Make a dancer from a photo, tested in headless Chrome with the server running locally and a stand-in for Meshy: consent, upload, reload partway, dancing with the result, a friend loading it, deleting it, a photo that fails, daily limits, and many simultaneous checks paying for only one rig. Not tested: the real Meshy service, a real person's photo, the deployed server, or passing a dancer from a phone to the big screen.
+Make a dancer from a photo, tested in headless Chrome with the server running locally and a stand-in for Meshy: consent, upload, reload partway, dancing with the result, a friend loading it, deleting it, a photo that fails, daily limits, and many simultaneous checks paying for only one rig. The server was moved to version 2 of Meshy's API in December 2026 and its server tests were run again against a stand-in written from Meshy's documentation, with the page itself unchanged. Not tested: the real Meshy service, a real person's photo, the deployed server, or passing a dancer from a phone to the big screen.
 
 Dance with a friend, tested in headless Chrome with two and three separate browser windows and a self-run copy of the PeerJS matchmaking server:
 - Two windows find each other from the same link and each shows both avatars side by side, with the room holder on the left on both screens.
