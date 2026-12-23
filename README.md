@@ -70,7 +70,7 @@ Most laptop webcams only see from the waist up at a normal distance, so the page
 Earlier versions turned each tracked limb to point the same way as yours (forward kinematics). Now the motion is cleaned up in several ways before it reaches the avatar:
 
 - **Steady limbs:** arms and legs keep a constant length instead of stretching and shrinking with tracker noise. Lengths start at typical adult values and adjust to yours whenever the camera sees you clearly.
-- **Smoother motion:** every joint is smoothed. Small wobbles are damped, but quick moves come through at full speed, so it doesn't feel laggy.
+- **Smoother motion:** every joint is smoothed. Small wobbles are damped, but quick moves come through at full speed, so it doesn't feel laggy. The avatar is drawn a moment (about a tenth of a second) behind the camera so it can glide between camera frames instead of stepping from one to the next.
 - **Natural joint ranges:** the head can turn about 57° from the chest and the spine can twist about 45°. Tracking glitches can no longer snap the neck or spin the torso.
 - **Weight shift and groove:** when your legs aren't in view, the hips shift under your shoulders as you lean and sway gently side to side on the beat, with a small bounce. The feet stay where they are.
 - **Inverse kinematics (rigged avatars):**
@@ -114,7 +114,7 @@ The beat lights follow the built-in music (see Music above).
 
 **Using your iPhone as the camera with zero setup:** the Mac mini can use an iPhone as its webcam (Continuity Camera). Put the iPhone near the Mac on a stand in landscape, with the same Apple ID, Wi-Fi and Bluetooth on. Then pick it from the **Camera** menu at the bottom of the screen. This is the most reliable way to do "phone camera, avatar on TV" today.
 
-Controls: the bottom of the screen only has **← Home** and **⚙ Settings** (plus **Invite** when dancing with a friend). In a class, Settings has **← Back to class** at the top and bottom. On phones and tablets, **Fit my whole body** is the first thing in Settings. Everything else is in the Settings sheet, grouped as How you dance, Music and beat, Your dancer, and Camera and screen: **Seated**, **Move boost**, **Beat cues** and **Tempo** (see above), **Mirror** (on by default, so it moves like a reflection), **Camera view** (small preview with the tracked skeleton), **Avatar** (Teal figure, a rigged Robot, or your own .glb), **Full screen**. The controls hide after 4 seconds; move the mouse to bring them back.
+Controls: the bottom of the screen only has **← Home** and **⚙ Settings** (plus **Invite** when dancing with a friend). **← Home** always stays on screen; the others fade after a few seconds and come back when you move the mouse or tap. In a class, **Home** sits next to Pause, and Settings has **← Back to class** at the top and bottom. On phones and tablets, **Fit my whole body** is the first thing in Settings. Everything else is in the Settings sheet, grouped as How you dance, Music and beat, Your dancer, and Camera and screen: **Seated**, **Move boost**, **Beat cues** and **Tempo** (see above), **Mirror** (on by default, so it moves like a reflection), **Camera view** (small preview with the tracked skeleton), **Avatar** (Teal figure, a rigged Robot, or your own .glb), **Full screen**. The controls hide after 4 seconds; move the mouse to bring them back.
 
 ## Dance with a friend (two homes, one dance floor)
 

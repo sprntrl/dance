@@ -57,8 +57,9 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 /* stage */
 #stage{position:fixed;top:0;right:0;bottom:0;left:0}
 #stage canvas{display:block;width:100%;height:100%}
-#hud{position:fixed;left:16px;right:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;transition:opacity .4s}
-#hud.idle{opacity:0;pointer-events:none}
+#hud{position:fixed;left:16px;right:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;pointer-events:none}
+#hud>*{pointer-events:auto;transition:opacity .4s}
+#hud.idle>:not(#back){opacity:0;pointer-events:none} /* the way out never hides */
 #chip{position:fixed;top:16px;left:16px;padding:8px 14px;border-radius:999px;background:#fbf7f0f2;border:1px solid var(--line);font-size:14px;backdrop-filter:blur(6px)}
 #chip b{color:var(--teal)}
 #flash{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 24px var(--orange),inset 0 0 22px 6px var(--teal)}
@@ -471,6 +472,7 @@ if (window.__isTV) {
   <div id="coach" class="hidden">
     <div class="cbar" aria-hidden="true"><i id="cScore"></i></div>
     <span id="cPhase"></span>
+    <button id="exitBtn" aria-label="Leave the class and go home"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5M5 8.5V17h10V8.5"/></svg><span>Home</span></button>
     <button id="pauseBtn" aria-pressed="false" aria-label="Pause"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg><span>Pause</span></button>
     <button class="setopen" aria-haspopup="dialog" aria-label="Settings"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 6h8M14 6h4M2 14h4M10 14h8"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg><span>Settings</span></button>
   </div>
@@ -729,14 +731,45 @@ class Glide {
     return this.shown = this.from ? blendPose(this.from, F, smooth01(k)) : F;
   }
 }
+// The camera sees you 15 to 30 times a second, unevenly once the points have crossed a network, but the screen draws 60 times.
+// Drawing each packet as it lands makes the avatar step and stop. So each packet is smoothed once, on the camera's own clock, and
+// the avatar glides between packets a moment behind: just long enough that the next one has nearly always arrived
+class Playback {
+  constructor() { this.filt = new BodyFilter(); this.buf = []; this.gap = 0.04; this.wobble = 0.01; }
+  add(pkt, body, t, o) {
+    // the camera's clock and ours differ by some fixed amount: the quickest packet lately shows it, and lateness is measured from that
+    let at = t;
+    if (typeof pkt.at === 'number') {
+      const d = t - pkt.at / 1000;
+      if (this.off == null || Math.abs(d - this.off) > 2) this.off = d; else this.off = Math.min(d, this.off + 0.0005);
+      at = pkt.at / 1000 + this.off;
+    }
+    const last = this.buf[this.buf.length - 1];
+    if (last && at <= last.at) return; // out of order
+    if (last && at - last.at < 0.5) {
+      this.gap += (at - last.at - this.gap) * 0.05;
+      const late = t - at + Math.abs(at - last.at - this.gap); this.wobble += (late - this.wobble) * (late > this.wobble ? 0.15 : 0.02);
+    } else this.buf.length = 0;
+    this.buf.push({ at, F: this.filt.run(body, at, o) }); if (this.buf.length > 12) this.buf.shift();
+  }
+  run(pkt, body, t, o) {
+    if (pkt !== this.pkt) { this.pkt = pkt; this.add(pkt, body(), t, o); }
+    const dt = this.t == null ? 0 : Math.max(0, t - this.t); this.t = t;
+    const want = Math.min(0.14, Math.max(0.03, this.gap + this.wobble)); this.delay = this.delay == null || dt > 0.5 ? want : this.delay + (want - this.delay) * Math.min(1, dt * 2);
+    const b = this.buf, at = t - this.delay; while (b.length > 2 && b[1].at <= at) b.shift();
+    const A = b[0], B = b[1], F = !B || at <= A.at ? A.F : at >= B.at ? B.F : blendPose(A.F, B.F, (at - A.at) / (B.at - A.at));
+    // round off the corners where one stretch meets the next
+    return this.out = !this.out || dt > 0.5 || this.out.seated !== F.seated ? F : blendPose(this.out, F, 1 - Math.exp(-dt / 0.03));
+  }
+}
 // One avatar that waits quietly and follows a person when there is one. The person must be in view for a moment first, so the
 // tracker's first rough guesses and a brief false sighting don't show
 class Follower {
-  constructor(shift = 0) { Object.assign(this, { filt: new BodyFilter(), restFilt: new BodyFilter(), glide: new Glide(), shift, seen: null }); }
-  run(live, body, t, o) {
+  constructor(shift = 0) { Object.assign(this, { play: new Playback(), restFilt: new BodyFilter(), glide: new Glide(), shift, seen: null }); }
+  run(live, pkt, body, t, o) {
     const rest = this.restFilt.run(restBody(t + this.shift, o.seated), t, { seated: o.seated });
     if (!live) this.seen = null; else if (this.seen == null) this.seen = t;
-    const F = live ? this.filt.run(body(), t, o) : null, on = live && t - this.seen > 0.3;
+    const F = live ? this.play.run(pkt, body, t, o) : null, on = live && t - this.seen > 0.3;
     return this.glide.run(on ? 'live' : 'rest', on ? F : rest, t, on ? 0.8 : 1.6);
   }
 }
@@ -810,6 +843,8 @@ class BodyFilter {
   }
   run(body, t, o = {}) {
     const { P, V } = body, seated = !!o.seated;
+    // the easings below were tuned at 60 steps a second; this keeps them as quick at any other rate
+    const step = this.lastT == null ? 1 : Math.min(6, Math.max(0, (t - this.lastT) * 60)), ease = k => 1 - Math.pow(1 - k, step); this.lastT = t;
     // a bad tracker frame (body squashed or blown up) is dropped: reuse the last good one
     const shoulderM = P[11].distanceTo(P[12]);
     const torsoM = body.hipsSeen ? mid(P[11], P[12]).distanceTo(mid(P[23], P[24])) : 0.5;
@@ -838,7 +873,7 @@ class BodyFilter {
     // smooth slide, not a cut-off: a hard switch at one sureness level made hands jump each time it was crossed
     for (let i = 0; i < 23; i++) {
       if (!this.held[i]) { this.held[i] = P[i].clone(); continue; }
-      P[i].copy(this.held[i].lerp(P[i], THREE.MathUtils.clamp((V[i] - 0.1) / 0.55, 0.04, 1)));
+      P[i].copy(this.held[i].lerp(P[i], ease(THREE.MathUtils.clamp((V[i] - 0.1) / 0.55, 0.04, 1))));
     }
     this.good = P.map(p => p.clone());
     if (seated) { // chair or wheelchair: only the upper body is tracked; hips sit still, legs rest on the seat
@@ -846,7 +881,7 @@ class BodyFilter {
       this.legBlend = 1;
     } else {
       const legsSeen = Math.min(V[25], V[26], V[27], V[28]) > 0.5;
-      this.legBlend += ((legsSeen ? 0 : 1) - this.legBlend) * 0.15;
+      this.legBlend += ((legsSeen ? 0 : 1) - this.legBlend) * ease(0.15);
       if (body.hipsSeen === false) { // hips out of frame: put them under the shoulders, facing the same way
         const sm = mid(P[11], P[12]), across = P[11].clone().sub(P[12]).setY(0);
         if (across.lengthSq() > 1e-6) across.setLength(0.11); else across.set(0.11, 0, 0);
@@ -867,7 +902,7 @@ class BodyFilter {
       const want = Math.min(0.38, Math.max(0, (body.bob - this.bobBase - 0.03) * 0.42)) * this.legBlend; // shoulder-widths to metres, small dead zone
       this.dip = (this.dip || 0) + THREE.MathUtils.clamp(want - (this.dip || 0), -1.5 * dt, 1.5 * dt); // a real squat takes a moment: no sudden drops
       dip = this.dip;
-    } else if (!seated && this.dip) { this.dip *= 0.9; dip = this.dip; }
+    } else if (!seated && this.dip) { this.dip *= 1 - ease(0.1); dip = this.dip; }
     if (!seated && o.beat != null) dip += 0.018 * (o.pulse || 0) * this.legBlend; // small bounce on the beat
     if (this.legBlend > 0.01) for (const [h, k, a, he, to, side] of [[23, 25, 27, 29, 31, 0], [24, 26, 28, 30, 32, 1]]) {
       const H = P[h], tap = seated && o.tap ? 0.035 * o.pulse * (o.count % 2 === side ? 1 : 0) : 0;
@@ -890,8 +925,8 @@ class BodyFilter {
       for (const i of UPPER) P[i].x += sx * 0.7;
     }
     const g = seated ? SEAT : -Math.min(...[27, 28, 29, 30, 31, 32].map(i => P[i].y));
-    this.ground = this.ground === null ? g : this.ground + (g - this.ground) * 0.25;
-    this.lat += ((seated ? 0 : body.lateral * (o.latScale ?? 1)) - this.lat) * 0.1;
+    this.ground = this.ground === null ? g : this.ground + (g - this.ground) * ease(0.25);
+    this.lat += ((seated ? 0 : body.lateral * (o.latScale ?? 1)) - this.lat) * ease(0.1);
     const off = new THREE.Vector3(this.lat, this.ground, 0);
     return { P: P.map(p => p.clone().add(off)), local: P, V, lat: this.lat, hipH: this.ground, seated };
   }
@@ -1322,7 +1357,7 @@ function runTracker(video, overlay, onPacket) {
       const w = new Array(132);
       wl.forEach((p, i) => { w[i * 4] = +p.x.toFixed(4); w[i * 4 + 1] = +p.y.toFixed(4); w[i * 4 + 2] = +p.z.toFixed(4); w[i * 4 + 3] = +(nl[i].visibility ?? 1).toFixed(2); });
       const f4 = v => +v.toFixed(4);
-      onPacket({ seq: ++pktSeq, w, h: [f4((nl[23].x + nl[24].x) / 2), f4((nl[23].y + nl[24].y) / 2)], s: [f4((nl[11].x + nl[12].x) / 2), f4((nl[11].y + nl[12].y) / 2), f4(Math.hypot(nl[11].x - nl[12].x, nl[11].y - nl[12].y))] });
+      onPacket({ seq: ++pktSeq, at: Math.round(t0), w, h: [f4((nl[23].x + nl[24].x) / 2), f4((nl[23].y + nl[24].y) / 2)], s: [f4((nl[11].x + nl[12].x) / 2), f4((nl[11].y + nl[12].y) / 2), f4(Math.hypot(nl[11].x - nl[12].x, nl[11].y - nl[12].y))] });
     });
     busy += performance.now() - t0; frames++;
   };
@@ -1490,7 +1525,7 @@ function startStage() {
     const live = latest && performance.now() - latestAt < 700;
     const latScale = duo.active ? 0.35 : 1; // two dancers share the floor, so each drifts less side to side
     const o = { seated: S.seated, boost: S.boost, tap: true, pulse: cue.pulse, count, beat: beatT, latScale };
-    const F = you.run(live, () => packetToBody(latest, mirror), t, o);
+    const F = you.run(live, latest, () => packetToBody(latest, mirror), t, o);
     avatar.update(avatar === neon ? F.P : F);
     const worldFeet = (P, sl) => [29, 30, 31, 32].map(i => P[i].clone().setX(P[i].x + R.slots[sl].position.x));
     const feet = worldFeet(F.P, 0);
@@ -1506,7 +1541,7 @@ function startStage() {
       const pm = duo.partnerMe || {}, plive = duo.pkt && performance.now() - duo.pktAt < 1500;
       cue.partnerSeated = !!pm.seated;
       const po = { seated: !!pm.seated, boost: 1, tap: true, pulse: cue.pulse, count, beat: beatT, latScale };
-      const Fp = duo.follow.run(plive, () => packetToBody(duo.pkt, mirror), t, po);
+      const Fp = duo.follow.run(plive, duo.pkt, () => packetToBody(duo.pkt, mirror), t, po);
       if (partnerAv) partnerAv.update(partnerAv === partnerNeon ? Fp.P : Fp);
       R.tags[1].position.x = Fp.lat; feet.push(...worldFeet(Fp.P, 1));
       duo.partnerLive = plive;
@@ -1671,7 +1706,7 @@ const duo = {
   },
   chipText() { return this.connected ? (this.partnerLive ? '<b>♥</b> Dancing with your friend' : '<b>♥</b> Friend connected (their camera can\'t see them yet)') : 'Waiting for your friend'; },
   send(m) { if (this.conn && this.conn.open) try { this.conn.send(m); } catch (e) {} },
-  sendPose(pkt) { const now = performance.now(); if (!pkt || !this.connected || now - this.lastPose < 33) return; this.lastPose = now; this.send({ t: 'p', w: pkt.w, h: pkt.h, s: pkt.s }); },
+  sendPose(pkt) { const now = performance.now(); if (!pkt || !this.connected || now - this.lastPose < 20) return; this.lastPose = now; this.send({ t: 'p', at: pkt.at, w: pkt.w, h: pkt.h, s: pkt.s }); },
   sendMe() { this.send({ t: 'me', seated: S.seated, boost: S.boost, ...(curLook === 'mine' && avatar !== neon ? { look: 'mine', av: curAv } : { look: avatar && avatar !== neon ? 'robot' : 'neon' }) }); },
   sendClock() { if (this.role === 'host') this.send({ t: 'clock', beat: music.beat() ?? stageBeat, bpm: S.bpm }); },
   styleChanged() { if (!this.connected) return; if (this.role === 'host') this.sendClock(); else this.send({ t: 'style', bpm: S.bpm }); },
@@ -2074,7 +2109,7 @@ document.querySelectorAll('.setopen').forEach(b => b.onclick = () => openSheet(t
 $('sheetDone').onclick = $('backClass').onclick = () => openSheet(false);
 $('sheet').onclick = e => { if (e.target === $('sheet')) openSheet(false); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').classList.contains('hidden')) openSheet(false); });
-$('back2').onclick = () => { location.href = location.pathname; };
+$('back2').onclick = $('exitBtn').onclick = () => { location.href = location.pathname; };
 async function goClass() {
   R || buildStudio();
   if (!lesson.av) {
@@ -2149,7 +2184,7 @@ async function goPhone(tapped) {
   tracking = true; if (/^✓/.test($('phoneStatus').textContent)) live();
   runTracker($('pvid'), $('pov'), pkt => {
     const now = performance.now(); frameGuide(pkt, $('pguide'), true);
-    if (conn?.open && pkt && now - lastSend > 30) { lastSend = now; conn.send(pkt); }
+    if (conn?.open && pkt && now - lastSend > 20) { lastSend = now; conn.send(pkt); }
   });
 }
 const flipPreview = () => { ['pvid', 'pov'].forEach(id => $(id).classList.toggle('flip', facing === 'user')); $('phone').classList.toggle('fit', isMobile && S.fit && facing === 'user'); show($('fitPhone'), isMobile); showFit(); };
