@@ -204,13 +204,16 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #loading .rope{width:220px;height:6px;border-radius:6px;background:#e0d2bd;margin:22px auto 10px;overflow:hidden}
 #loading .rope i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
 #loading h2{font-size:clamp(20px,3.5vw,30px)}
-#loading small{color:var(--dim)}
+#loading small{color:var(--dim);font-size:16px}
+#loadSlow{margin-top:20px}#loadSlow p{margin:0 auto 12px;max-width:34ch}
 
 /* phone sender */
 #phone{position:fixed;top:0;right:0;bottom:0;left:0;background:#000}
 #phoneTop{position:fixed;top:0;left:0;right:0;padding:16px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(#000c,transparent)}
 #phoneBottom{position:fixed;left:0;right:0;bottom:0;padding:16px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;background:linear-gradient(transparent,#000c)}
-#phoneStatus{font-weight:600}
+#phoneStatus{font-weight:600;font-size:20px;line-height:1.35}
+#phoneStart{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2;display:grid;place-items:center;padding:24px;text-align:center;background:var(--grain),var(--bg);color:var(--ink)}
+#phoneStart h2{font-size:34px;line-height:1.1;margin-bottom:12px}#phoneStart p{color:var(--dim);font-size:19px;max-width:32ch;margin:0 auto 24px}#phone #phoneStart .bigbtn{color:#fff}
 #codeForm{display:flex;gap:8px}
 #codeForm input{flex:1;text-transform:uppercase;letter-spacing:.15em}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -436,6 +439,7 @@ if (window.__isTV) {
   <h2>Getting your studio ready…</h2>
   <div class="rope"><i id="loadBar"></i></div>
   <small id="loadMsg">Loading</small>
+  <div id="loadSlow" class="hidden"><p>This is taking longer than usual. Slow internet can do that.</p><button id="loadRetry">Start again</button></div>
 </div></div>
 
 <section id="stage" class="hidden">
@@ -538,6 +542,11 @@ if (window.__isTV) {
     <div id="pguide" class="guide" role="status"><div class="parts"></div><div class="msg">Looking for you…</div></div>
     <form id="codeForm"><input id="codeIn" maxlength="5" placeholder="CODE" autocomplete="off" aria-label="Screen code"><button>Connect</button></form>
   </div>
+  <div id="phoneStart" class="hidden"><div>
+    <h2>Use this phone as the camera</h2>
+    <p>Tap Start, then tap Allow when your phone asks for the camera. Your picture stays on this phone.</p>
+    <button class="bigbtn" id="phoneGo">Start camera</button>
+  </div></div>
   <div id="phoneBottom">
     <button id="pback">← Home</button>
     <button id="fitPhone" class="hidden" aria-pressed="false">Fit my whole body: off</button>
@@ -561,6 +570,10 @@ const PEER_PREFIX = 'gogogo-dance-v1-';
 // Address of your avatar server (see avatar-server/README.md), e.g. 'https://gogogo-avatars.YOUR-NAME.workers.dev'.
 // While this is empty, "Make a dancer from your photo" stays hidden and everything else works as before.
 const AVATAR_SERVER = '';
+// Address of your room server (see room-server/README.md), e.g. 'https://gogogo-rooms.YOUR-NAME.workers.dev'.
+// With it, the phone and the big screen each connect to that server, so they can be on different networks.
+// While this is empty they link directly to each other through PeerJS, which some networks block.
+const ROOM_SERVER = '';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 // iPads, and iPhones set to "Request Desktop Website", say they are a Mac; Macs have no touch screen, so touch gives them away
 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -585,13 +598,17 @@ S.boost = params.has('boost') ? Math.min(3, Math.max(1, +params.get('boost') || 
 if (params.has('cues')) S.cues = params.get('cues') === '1';
 
 /* ---------- small helpers ---------- */
+const wait = ms => new Promise(ok => setTimeout(ok, ms));
 const show = (el, on = true) => el.classList.toggle('hidden', !on);
 function loading(on, msg, pct) {
   show($('loading'), on);
+  // a step that takes over 20 seconds offers a way out instead of sitting there
+  clearTimeout(loading.slow); show($('loadSlow'), false); if (on) loading.slow = setTimeout(() => show($('loadSlow')), 20000);
   if (msg) $('loadMsg').textContent = msg;
   if (pct != null) $('loadBar').style.width = pct + '%';
 }
-function fail(msg) { loading(true, msg, 100); $('loading').querySelector('h2').textContent = 'Something needs your attention'; }
+$('loadRetry').onclick = () => location.reload();
+function fail(msg) { loading(true, msg, 100); clearTimeout(loading.slow); show($('loadSlow')); $('loadSlow').querySelector('p').textContent = ''; $('loading').querySelector('h2').textContent = 'Something needs your attention'; }
 
 class OneEuro { // smooths jitter while keeping fast moves snappy
   constructor(minCut = 1.9, beta = 4, dCut = 1.2) { Object.assign(this, { minCut, beta, dCut, x: null, dx: 0, t: 0 }); }
@@ -1160,12 +1177,12 @@ async function setPartnerAvatar(look, av) {
 
 /* ---------- pose tracking ---------- */
 let landmarker = null, lmModel = 'lite', lmMake = null, lmDelegate = 'GPU';
-async function getLandmarker() {
+async function getLandmarker(quiet) { // quiet: load in the background, without the loading screen
   if (landmarker) return landmarker;
-  loading(true, 'Loading the pose tracker (first time takes a few seconds)', 30);
+  if (!quiet) loading(true, 'Loading the pose tracker (first time takes a few seconds)', 30);
   const { FilesetResolver, PoseLandmarker } = await import('@mediapipe/tasks-vision');
   const fileset = await FilesetResolver.forVisionTasks(MP_WASM);
-  loading(true, 'Loading the body-tracking model', 60);
+  if (!quiet) loading(true, 'Loading the body-tracking model', 60);
   // iPhones are fast enough for the more accurate full model; if tracking drops below ~16 fps we switch to lite (see runTracker)
   lmModel = isIOS || !isMobile ? 'full' : 'lite';
   const opts = (delegate, model = lmModel) => ({ baseOptions: { modelAssetPath: model === 'full' ? MODEL_FULL : MODEL_LITE, delegate }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
@@ -1182,7 +1199,9 @@ async function startCamera(video, opts) {
   const track = stream.getVideoTracks()[0], caps = track.getCapabilities?.() || {};
   if (caps.zoom && caps.zoom.min < (track.getSettings().zoom ?? caps.zoom.max)) await track.applyConstraints({ advanced: [{ zoom: caps.zoom.min }] }).catch(() => {});
   if (caps.resizeMode) await track.applyConstraints({ resizeMode: 'none' }).catch(() => {});
-  video.srcObject = stream; await video.play();
+  video.srcObject = stream;
+  // iPhones in Low Power Mode can refuse or never answer play(); the picture usually still arrives, so don't wait on it for long
+  await Promise.race([video.play().catch(e => console.warn('video play', e)), wait(3000)]);
   return stream;
 }
 /* "Fit my whole body": the front camera at its widest, for phones. It never uses the back camera.
@@ -1496,23 +1515,69 @@ $('fitBtn').onclick = async () => {
 };
 const camError = e => e?.name === 'NotAllowedError' ? 'Camera permission was blocked. Allow the camera for this page in the browser settings, then reload.' : e?.name === 'NotFoundError' ? 'No camera found on this device.' : (e?.message || String(e));
 
-/* ---------- big screen (receives pose data over WebRTC via PeerJS) ---------- */
+/* ---------- room server link: both sides connect out to it, and it passes body points along ---------- */
+// calls back: room({ screen, phone }) when someone comes or goes, data(message), lost() when the server can't be reached (it keeps trying), closed(code) when it won't
+function joinRoom(code, as, on) {
+  const key = as === 'screen' ? Array.from({ length: 4 }, newCode).join('') : '';
+  let ws = null, stopped = false, delay = 1000, heard = 0, failTimer = null;
+  const open = () => {
+    if (stopped) return;
+    const mine = ws = new WebSocket(ROOM_SERVER.replace(/^http/, 'ws') + '/rooms/' + code + '?as=' + as + (key && '&key=' + key));
+    let over = false; heard = performance.now();
+    const again = () => { if (over || stopped) return; over = true; clearTimeout(failTimer); try { mine.close(); } catch (e) {} on.lost?.(); setTimeout(open, delay); delay = Math.min(delay * 2, 10000); };
+    mine.retry = again; failTimer = setTimeout(again, 10000); // no answer in 10 seconds: try again
+    mine.onopen = () => { clearTimeout(failTimer); delay = 1000; heard = performance.now(); };
+    mine.onmessage = e => { if (over) return; heard = performance.now(); if (e.data === 'pong') return; let d; try { d = JSON.parse(e.data); } catch (err) { return; } if (d?.room) on.room?.(d.room); else on.data?.(d); };
+    mine.onclose = e => { if (e.code >= 4400 && !over) { over = stopped = true; clearTimeout(failTimer); clearInterval(beat); on.closed?.(e.code); } else again(); };
+  };
+  // a phone that changes network can leave a dead link that never closes: ask for a sign of life
+  const beat = setInterval(() => { if (ws?.readyState !== 1) return; if (performance.now() - heard > 25000) ws.retry(); else ws.send('ping'); }, 10000);
+  open();
+  return {
+    get open() { return ws?.readyState === 1; },
+    send(d) { if (ws?.readyState === 1 && ws.bufferedAmount < 6000) ws.send(JSON.stringify(d)); }, // on a slow link skip a pose rather than fall behind
+    stop() { stopped = true; clearInterval(beat); clearTimeout(failTimer); try { ws?.close(); } catch (e) {} },
+  };
+}
+
+/* ---------- big screen (receives pose data through the room server, or over WebRTC via PeerJS) ---------- */
 function goScreen() {
   sourceLabel = 'waiting for a phone';
   startStage(); show($('join'));
-  const code = Array.from({ length: 5 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
+  openScreenRoom();
+}
+function openScreenRoom() {
+  const code = newCode(), note = $('joinNote'), WAITING = 'Showing demo moves until a dancer connects.';
   $('code').textContent = code;
-  const joinUrl = location.origin + location.pathname + '?mode=phone&code=' + code;
+  const joinUrl = location.origin + location.pathname + '?mode=phone&code=' + code + keepTest();
   if (location.protocol === 'https:' && window.qrcode) {
     const qr = qrcode(0, 'M'); qr.addData(joinUrl); qr.make(); $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-  } else { show($('qr'), false); $('joinNote').textContent = 'On the phone, open the hosted copy of this page, tap Use this phone, and type this code.'; }
-  if (!window.Peer) { $('joinNote').textContent = 'The connection library did not load. Check the internet connection and reload.'; return; }
-  const peer = new Peer(PEER_PREFIX + code, { debug: 1 });
-  peer.on('error', e => { console.warn(e); if (e.type === 'unavailable-id') { peer.destroy(); goScreen(); } else $('joinNote').textContent = 'Connection problem: ' + e.type + '. Reload to try again.'; });
+  } else { show($('qr'), false); note.textContent = 'On the phone, open the hosted copy of this page, tap Use this phone, and type this code.'; }
+  const receive = d => { if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { sourceLabel = 'from phone'; latest = d; latestAt = performance.now(); } };
+  const arrived = () => { sourceLabel = 'phone connected, step into its view'; show($('join'), false); };
+  if (ROOM_SERVER) {
+    let had = false;
+    joinRoom(code, 'screen', {
+      room: r => { note.textContent = WAITING; if (r.phone && !had) arrived(); else if (!r.phone && had) { sourceLabel = 'phone disconnected'; show($('join')); } had = r.phone; },
+      data: receive, lost: () => { note.textContent = 'Reconnecting to the internet…'; },
+      closed: c => { if (c === 4409) openScreenRoom(); else note.textContent = 'The connection closed. Reload to try again.'; }, // 4409: someone has this code, pick another
+    });
+    return;
+  }
+  if (!window.Peer) { note.textContent = 'The connection library did not load. Check the internet connection and reload.'; return; }
+  const peer = new Peer(PEER_PREFIX + code, peerOpts()); let phone = null;
+  peer.on('open', () => { if (note.textContent.startsWith('Reconnecting')) note.textContent = WAITING; });
+  // the matchmaking link drops when a computer sleeps or the Wi-Fi blips; without it a phone can't find this screen, so get it back
+  peer.on('disconnected', () => { if (peer.destroyed) return; note.textContent = 'Reconnecting to the internet…'; setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 2000); });
+  peer.on('error', e => {
+    console.warn(e);
+    if (e.type === 'unavailable-id') { if (!phone?.open) { peer.destroy(); openScreenRoom(); } } // someone has this code: pick another
+    else if (peer.destroyed) note.textContent = 'Connection problem: ' + e.type + '. Reload to try again.';
+  });
   peer.on('connection', conn => {
-    conn.on('open', () => { sourceLabel = 'from phone'; show($('join'), false); });
-    conn.on('data', d => { if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { latest = d; latestAt = performance.now(); } });
-    conn.on('close', () => { sourceLabel = 'phone disconnected'; show($('join')); });
+    conn.on('open', () => { phone = conn; arrived(); });
+    conn.on('data', receive);
+    conn.on('close', () => { if (phone !== conn) return; sourceLabel = 'phone disconnected'; show($('join')); }); // an older link closing must not hide a newer one
   });
 }
 
@@ -1963,34 +2028,62 @@ $('ceDoors').onclick = () => { location.href = location.pathname; };
 
 /* ---------- phone (camera + tracker, sends pose data) ---------- */
 let facing = 'user';
-async function goPhone() {
+async function goPhone(tapped) {
   show($('home'), false); show($('phone'));
+  // a scanned code opens this page without a tap, and iPhones can hold the camera back until there is one
+  if (!tapped) { show($('phoneStart')); $('phoneGo').onclick = () => { show($('phoneStart'), false); goPhone(true); }; return; }
   const pre = (params.get('code') || '').toUpperCase(); $('codeIn').value = pre;
   try {
-    loading(true, 'Opening the camera', 10);
+    loading(true, 'Opening the camera. If your phone asks, tap Allow.', 10);
     await openPhoneCam();
-    await getLandmarker(); loading(false);
   } catch (e) { console.error(e); return fail(camError(e)); }
-  flipPreview();
-  let conn = null, lastSend = 0;
+  flipPreview(); loading(false);
+  const status = t => { $('phoneStatus').textContent = t; };
+  let conn = null, lastSend = 0, tracking = false, tries = 0, attempt = 0;
+  const live = () => status(tracking ? '✓ Live on the big screen. Upper body is enough. Step back to add your legs.' : '✓ Connected. Getting body tracking ready. The first time can take a minute…');
+  const viaRoom = code => {
+    conn?.stop?.(); show($('codeForm'), false); status(`Connecting to screen ${code}…`); let seen = false;
+    const link = conn = joinRoom(code, 'phone', {
+      room: r => {
+        if (link !== conn) return; show($('codeForm'), !r.screen);
+        if (!r.screen) { seen = false; return status(`No big screen is open with code ${code}. Check the code on the big screen.`); }
+        if (!seen) { seen = true; live(); keepAwake(); if (S.look === 'mine') link.send({ dancer: mine.av }); }
+      },
+      lost: () => { if (link !== conn) return; seen = false; status('Can\'t reach GoGoGo. Check this phone\'s internet. Trying again…'); },
+      closed: c => { if (link !== conn) return; conn = null; show($('codeForm')); status(c === 4410 ? 'Another phone took over as the camera. Tap Connect to use this one.' : 'The connection closed. Tap Connect to try again.'); },
+    });
+  };
+  const connect = code => {
+    if (ROOM_SERVER) return viaRoom(code);
+    if (!window.Peer) return status('The connection library did not load. Check the internet and reload.');
+    const me = ++attempt; tries++; show($('codeForm'), false);
+    status(tries > 1 ? `Still connecting to screen ${code} (try ${tries})…` : `Connecting to screen ${code}…`);
+    const peer = new Peer(peerOpts()); let done = false, timer = null;
+    const again = why => { // this try didn't work: one quiet retry, then say what to check
+      if (done || me !== attempt) return; done = true; clearTimeout(timer); peer.destroy();
+      if (tries < 2) return setTimeout(() => { if (me === attempt) connect(code); }, 1000);
+      tries = 0; show($('codeForm')); $('codeIn').value = code; status(why);
+    };
+    timer = setTimeout(() => again(`Could not reach screen ${code}. Work and public networks often block this link. Check the code, put this phone and the screen on the same home Wi-Fi, then tap Connect.`), 12000);
+    peer.on('open', () => {
+      if (done || conn?.open) return;
+      const c = peer.connect(PEER_PREFIX + code, { serialization: 'json', reliable: false });
+      c.on('open', () => {
+        if (done) return; clearTimeout(timer); conn = c; tries = 0; live(); keepAwake();
+        if (S.look === 'mine') [0, 1500, 4000].forEach(ms => setTimeout(() => c.open && c.send({ dancer: mine.av }), ms)); // this link can drop messages, so say it a few times
+      });
+      c.on('close', () => { if (conn !== c) return; conn = null; again('Disconnected from the big screen. Check it is still open, then tap Connect.'); });
+    });
+    peer.on('error', e => { console.warn('[phone]', e.type, e); if (!conn?.open) again(e.type === 'peer-unavailable' ? 'No screen with code ' + code + '. Check the code on the big screen.' : 'Connection problem: ' + e.type + '. Check the internet, then tap Connect.'); });
+  };
+  $('codeForm').onsubmit = e => { e.preventDefault(); const c = $('codeIn').value.trim().toUpperCase(); if (c.length === 5) { tries = 0; connect(c); } };
+  if (pre.length === 5) connect(pre); // link up while the tracker loads (after the camera: Safari shares its Wi-Fi address only once the camera is allowed)
+  try { await getLandmarker(true); } catch (e) { console.error(e); return fail('Body tracking did not load. Check the internet connection, then start again.'); }
+  tracking = true; if (/^✓/.test($('phoneStatus').textContent)) live();
   runTracker($('pvid'), $('pov'), pkt => {
     const now = performance.now(); frameGuide(pkt, $('pguide'), true);
     if (conn?.open && pkt && now - lastSend > 30) { lastSend = now; conn.send(pkt); }
   });
-  const connect = code => {
-    if (!window.Peer) { $('phoneStatus').textContent = 'The connection library did not load. Check the internet and reload.'; return; }
-    $('phoneStatus').textContent = 'Connecting to screen ' + code + '…';
-    const peer = new Peer({ debug: 1 });
-    peer.on('open', () => {
-      conn = peer.connect(PEER_PREFIX + code, { serialization: 'json', reliable: false });
-      conn.on('open', () => { if (S.look === 'mine') [0, 1500, 4000].forEach(ms => setTimeout(() => conn.open && conn.send({ dancer: mine.av }), ms)); // this link can drop messages, so say it a few times
-        $('phoneStatus').textContent = '✓ Live on screen ' + code + '. Upper body is enough. Step back to add your legs.'; show($('codeForm'), false); navigator.wakeLock?.request('screen').catch(() => {}); });
-      conn.on('close', () => { $('phoneStatus').textContent = 'Disconnected. Enter the code again.'; show($('codeForm')); });
-    });
-    peer.on('error', e => { $('phoneStatus').textContent = e.type === 'peer-unavailable' ? 'No screen with code ' + code + '. Check the code on the TV.' : 'Connection problem: ' + e.type; show($('codeForm')); });
-  };
-  $('codeForm').onsubmit = e => { e.preventDefault(); const c = $('codeIn').value.trim().toUpperCase(); if (c.length === 5) connect(c); };
-  if (pre.length === 5) connect(pre);
 }
 const flipPreview = () => { ['pvid', 'pov'].forEach(id => $(id).classList.toggle('flip', facing === 'user')); $('phone').classList.toggle('fit', isMobile && S.fit && facing === 'user'); show($('fitPhone'), isMobile); showFit(); };
 async function openPhoneCam() {
@@ -2265,7 +2358,7 @@ document.querySelectorAll('[data-go]').forEach(d => d.onclick = () => {
   const go = { local: () => goLocal(), screen: goScreen, phone: goPhone, class: goClass }[m];
   history.replaceState(null, '', '?mode=' + m);
   if (m !== 'phone') music.unlock(); // this tap is what lets the browser play sound
-  m === 'phone' || (isTV && m === 'screen') ? go() : runWelcome(go); // on a TV, straight to the QR code: five questions with a remote is a chore
+  m === 'phone' || (isTV && m === 'screen') ? go(true) : runWelcome(go); // on a TV, straight to the QR code: five questions with a remote is a chore
 });
 if (isTV) {
   // no camera here, so the one door is the big screen; the phone does the watching
