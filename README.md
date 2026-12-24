@@ -2,14 +2,15 @@
 
 One web page (`index.html`). You dance in front of a camera, it tracks 33 body points with Google's MediaPipe pose model, and a 3D avatar copies your moves in a calm, sunlit workout room. No app install and no accounts. It's free to run.
 
-The page has five ways in:
+The page has six ways in:
 
 | Mode | Runs on | What it does |
 |---|---|---|
 | **Start a class** | Mac / PC / TV | A coach shows a move, watches you copy it, corrects and praises you, and awards points and martial-arts belts. Built for people with Parkinson's. |
+| **Class with friends** | Up to 6 homes | The same coach and class for everyone at once. Join by link or a 6-character code. Tips, grades and points stay on each person's own screen; now and then the coach cheers one person by name for all to see. |
 | **Move on this screen** | Mac / PC | Camera and avatar on the same machine. Plug the computer into the TV for the big-screen version. |
 | **Move with a friend** | Two computers (or phones) in different homes | Each person's avatar dances side by side on one shared floor, to the same music. Join by link or a 5-letter code. |
-| **Use this as the big screen** | TV browser or computer | Shows a 5-letter code and a QR code. The avatar stands and waits quietly until a phone connects, then dances live. |
+| **Use this as the big screen** | TV browser or computer | Shows a 5-letter code and a QR code. On the phone you pick a class on your own, a class with friends, or free dancing. |
 | **Use this phone as the camera** | Phone | Runs the tracking on the phone and sends only body-point data to the big screen (about 1 KB per frame, never video). |
 
 ## Dance class: a coach, critiques, points and belts (built for Parkinson's)
@@ -54,6 +55,33 @@ This is a fitness and fun product, not a medical one. A real launch should say s
 **Limits:** the coach judges shapes you hold, not rhythm or flow yet. Depth is estimated, so the punch and twist moves (which depend on forward/back) are judged more loosely. Points live in one browser. Accounts would be needed to carry belts between devices or show progress to a class leader or therapist.
 
 **Testing hooks:** `?mode=class&test=mimic` makes the test dancer copy the coach, so every move should score Perfect. `&test=fake` uses a random dancer and shows the critiques. `&moves=reach,jabR` picks the moves. `&pts=380` starts with that many points. `window.__class.selfTest()` checks that each coach pose passes its own move, and `window.__class.cross()` shows how each pose scores against every other move (nothing scores Perfect on the wrong move; the closest is 0.87).
+
+## Class with friends (up to 6 homes, one coach)
+
+![Six people in one class, with a cheer everyone sees](preview-class-friends.png)
+
+**How to start:**
+- **On a big screen:** open **Use this as the big screen**, scan the code with your phone, choose **Class with friends** and type a name. The class code appears on the big screen. **Invite friends** on the phone sends the link, and **Start the class** on either one begins.
+- **On one device:** choose **Class with friends** on the home page.
+- **Friends** open the link, or type the 6-character code under **Class with friends**, or under **Join a friend's class** on their phone if they use a big screen. They can also join partway.
+
+**Who sees what:**
+
+| Only on your own screen | On everyone's screen |
+|---|---|
+| The coach's tips, praise and voice | The move the class is doing |
+| Your grade for each move, your points and belt | Each person's dancer and chosen name |
+| | Now and then, a kind word about one person, by name ("Raj held that beautifully!") |
+
+A shared cheer comes after every second move, or after every move with 4 or more people. Whoever has been named least comes next, and it is always kind: a great move gets a cheer for the move, anyone else gets one for being there. The cheers are in `SHOUTS` in `index.html`.
+
+**Keeping together:** everyone does the same move at the same time. The class moves on when everybody has finished, or after 17 seconds. **Pause** becomes **Rest**: the class carries on and you rejoin when you're ready. The moves are ones that everyone's belt has unlocked, and each person is still scored at their own belt's level. Music speed follows whoever has been there longest. If that person leaves, the next one takes over and the class continues.
+
+**How it works:** every screen connects to the [room server](room-server/README.md) and scores its own dancer. Besides body points (12 times a second), it shares the name, whether you are seated or resting, your belt level, and whether you have finished the move and earned a star. The belt level is used only to pick the moves and isn't shown to anyone.
+
+**Limits:** friends appear as simple figures in different colours, not the Robot or a photo dancer. Points and belts are saved in the browser that shows the class, so on a TV they belong to the TV.
+
+**Testing:** `?class=CODE&test=mimic` (or `test=fake`) joins with a test dancer. `window.__class.group()` shows the class state. Tested in headless Chrome against a local copy of the server: three people through a whole class, a phone page driving a TV-layout screen, the leader dropping out, joining late, resting, a full class, and six people on Chromium 85. Not tested: real homes, real phones or a real TV.
 
 ## Dancing close to a laptop (no need to fit your legs in)
 
@@ -155,7 +183,7 @@ How it connects: there are two ways, set by `ROOM_SERVER` in `index.html`.
 
 Smart TV browsers vary a lot (some lack WebGL or WebRTC). If yours struggles, use a computer plugged into the TV, or cast a Chrome tab or AirPlay the Mac's screen.
 
-**On a TV (built for a 2022 Samsung, Chromium 85):** the page notices it is on a TV and shows one door, the big screen, and skips the check-in questions. The remote's arrows move between buttons, OK presses and Back goes back. The status chip shows how fast the TV is drawing (`picture 30 fps`); under 24 it softens the picture, then drops shadows. If something breaks, the message appears on the TV itself so you can photograph it. Add `?tv=1` to see this layout on a computer. Browsers without import maps load three.js from `vendor/` (see `vendor/README.md`).
+**On a TV (built for a 2022 Samsung, Chromium 85):** the page notices it is on a TV and shows one door, the big screen, and skips the check-in questions. Classes work there too, chosen on the phone. The remote's arrows move between buttons, OK presses and Back goes back. The status chip shows how fast the TV is drawing (`picture 30 fps`); under 24 it softens the picture, then drops shadows. If something breaks, the message appears on the TV itself so you can photograph it. Add `?tv=1` to see this layout on a computer. Browsers without import maps load three.js from `vendor/` (see `vendor/README.md`).
 
 Tested in Chromium 85 on a computer, with a second browser as the phone and a self-run PeerJS server. Not tested: a real Samsung TV, its remote, its drawing speed, or an iPhone linked to it.
 
@@ -187,7 +215,7 @@ How retargeting works: each frame it turns the tracked hips and shoulders into h
 - Fingers, facial expressions and jumps aren't tracked yet. Squats and side-to-side moves are.
 - Move boost scales arms and torso lean only. Head and leg movements aren't boosted yet.
 - In seated mode the legs are posed, not tracked, so leg movements from the chair won't show yet.
-- One dancer per camera, and two homes per room for now. A group room (4 to 6 people) would need a small server in the middle rather than direct links.
+- One dancer per camera. **Move with a friend** holds two homes; **Class with friends** holds six.
 - The friend's avatar arrives about 0.1 to 0.2 s after their real move (network travel), so it is a touch behind the beat. A later version can delay your own music to match.
 - A friend's own .glb file shows as the Robot on the other screen, because the file isn't sent. A dancer made from a photo does show.
 - Low light and baggy clothes reduce accuracy. A plain background and a well-lit room help a lot.
