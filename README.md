@@ -15,7 +15,7 @@ The page has six ways in:
 
 ## Dance class: a coach, critiques, points and belts (built for Parkinson's)
 
-The new first door, **Dance class**, is the start of a product for people with Parkinson's. An orange **Coach** figure stands beside your avatar. For each move it:
+The new first door, **Dance class**, is the start of a product for people with Parkinson's. A **Coach** (a realistic person) stands beside your dancer. For each move it:
 
 1. **Shows you:** the coach takes the pose and the card (and the coach's voice) explains it, e.g. "Open wings: stretch both arms wide to the sides at shoulder height. Open your chest."
 2. **Watches you:** you get about 10 seconds. A bar shows how close you are. The clock pauses while the camera can't see you.
@@ -79,7 +79,7 @@ A shared cheer comes after every second move, or after every move with 4 or more
 
 **How it works:** every screen connects to the [room server](room-server/README.md) and scores its own dancer. Besides body points (12 times a second), it shares the name, whether you are seated or resting, your belt level, and whether you have finished the move and earned a star. The belt level is used only to pick the moves and isn't shown to anyone.
 
-**Limits:** friends appear as simple figures in different colours, not the Robot or a photo dancer. Points and belts are saved in the browser that shows the class, so on a TV they belong to the TV.
+**Limits:** friends appear as the person they picked, or as a simple figure in their own colour if they use the Robot, a photo dancer or their own file. Points and belts are saved in the browser that shows the class, so on a TV they belong to the TV.
 
 **Testing:** `?class=CODE&test=mimic` (or `test=fake`) joins with a test dancer. `window.__class.group()` shows the class state. Tested in headless Chrome against a local copy of the server: three people through a whole class, a phone page driving a TV-layout screen, the leader dropping out, joining late, resting, a full class, and six people on Chromium 85. Not tested: real homes, real phones or a real TV.
 
@@ -117,13 +117,13 @@ The dance floor now plays original music that the page makes itself with the bro
 
 ## Built for people who don't get to move much
 
-Before the dancing starts, the big screen asks five questions. Each one has large buttons, no typing, and works with a mouse, touch, or the number keys 1 to 4:
+Before the dancing starts, the big screen asks five questions. Each one has large buttons, no typing, and works with a mouse, touch, or the number keys:
 
 1. **How would you like to dance?** Sitting down / Standing up / A bit of both → turns on **Seated mode**
 2. **How big are your movements today?** Small and gentle / Medium / Big and free → sets **Move boost** (2.5×, 1.5× or off)
 3. **How do you like to feel the beat?** Show me with lights / Lights and sound / I just listen → turns on **Beat cues**
 4. **What music makes you want to move?** Calm / Groovy / Upbeat / High energy → sets the beat speed (80, 110, 128 or 140 BPM)
-5. **Pick your dancer:** Teal figure or Robot
+5. **Pick your dancer:** Frank, Ruth, George, Maya, James, Anna, or the simple teal figure. They are realistic people from Microsoft's free Rocketbox library (MIT licence). See [`people/`](people/README.md). The Robot is still in Settings
 
 A summary screen confirms the setup ("You're all set") before you go in. Answers are saved only in that browser, and nothing is sent anywhere. That's a useful point when you talk to clinics and care settings. You can run the questions again any time with **Check-in questions**, or change each setting from the bottom bar.
 

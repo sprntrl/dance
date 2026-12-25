@@ -203,6 +203,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 .wprog{display:flex;gap:8px;margin-bottom:22px}.wprog i{height:8px;flex:1;border-radius:8px;background:var(--line)}.wprog i.done{background:var(--orange)}.wprog i.on{background:var(--teal)}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
 .opt{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:120px;padding:24px;border-radius:22px;background:var(--card);border:2px solid var(--line)}
+.opt.who{padding:16px}.opt.who img{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--line)}
 .opt b{font-family:'Barlow Semi Condensed',sans-serif;font-size:clamp(21px,2.4vw,26px);font-weight:600;display:flex;align-items:center;gap:12px}
 .opt span{color:var(--dim);font-size:17px}
 .opt kbd{font:600 15px 'Barlow Semi Condensed',sans-serif;min-width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:var(--line);color:var(--ink)}
@@ -575,6 +576,12 @@ if (window.__isTV) {
         <button id="cueBtn" aria-pressed="false">See the beat: off</button>
         <h4>Your dancer</h4>
         <select id="avatarSel" aria-label="Your dancer">
+          <option value="frank">Dancer: Frank</option>
+          <option value="ruth">Dancer: Ruth</option>
+          <option value="george">Dancer: George</option>
+          <option value="maya">Dancer: Maya</option>
+          <option value="james">Dancer: James</option>
+          <option value="anna">Dancer: Anna</option>
           <option value="neon">Dancer: Teal figure</option>
           <option value="robot">Dancer: Robot</option>
           <option value="mine" hidden>Dancer: My dancer</option>
@@ -646,6 +653,13 @@ const AVATAR_SERVER = '';
 // With it, the phone and the big screen each connect to that server, so they can be on different networks.
 // While this is empty they link directly to each other through PeerJS, which some networks block.
 const ROOM_SERVER = 'https://gogogo-rooms.paisleymedia-9b4.workers.dev';
+// the realistic people you can dance as (see people/README.md). A friend's page is told only the id
+const PEOPLE = [
+  { id: 'frank', name: 'Frank', sub: 'Grey hair, tweed jacket' }, { id: 'ruth', name: 'Ruth', sub: 'Glasses, red jacket' },
+  { id: 'george', name: 'George', sub: 'Grey shirt, tan trousers' }, { id: 'maya', name: 'Maya', sub: 'Dark hair, white tunic' },
+  { id: 'james', name: 'James', sub: 'Denim jacket' }, { id: 'anna', name: 'Anna', sub: 'Green top, jeans' },
+];
+const isPerson = v => PEOPLE.some(p => p.id === v), DEFAULT_LOOK = PEOPLE[0].id;
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 // iPads, and iPhones set to "Request Desktop Website", say they are a Mac; Macs have no touch screen, so touch gives them away
 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -653,15 +667,17 @@ const isTV = window.__isTV;
 const isMobile = isIOS || /Android/i.test(navigator.userAgent);
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const S = { seated: false, boost: 1, cues: false, bpm: 80, look: 'neon', profileDone: false, musicVol: 0.6, ik: true, fit: false };
+const S = { seated: false, boost: 1, cues: false, bpm: 80, look: DEFAULT_LOOK, profileDone: false, musicVol: 0.6, ik: true, fit: false, people: false };
 try { Object.assign(S, JSON.parse(localStorage.getItem('gogogo-settings') || '{}')); } catch (e) {}
 // the dancer made from your photo: job = your private key to it, av = the id a friend's screen can load
 const isId = v => typeof v === 'string' && /^[0-9a-f]{32}$/.test(v);
 const mine = { job: null, av: null };
 try { const m = JSON.parse(localStorage.getItem('gogogo-dancer') || '{}'); if (isId(m.job)) mine.job = m.job; if (isId(m.av)) mine.av = m.av; } catch (e) {}
+// before there were people, everyone started as the teal figure: move them to a person once. They can still pick the figure
+if (!S.people) { if (S.look === 'neon') S.look = DEFAULT_LOOK; S.people = true; }
 const saveMine = () => { try { localStorage.setItem('gogogo-dancer', JSON.stringify(mine)); } catch (e) {} };
 const dancerUrl = av => `${AVATAR_SERVER}/avatars/${av}.glb`;
-if (S.look === 'mine' && !(AVATAR_SERVER && mine.av)) S.look = 'neon';
+if (S.look === 'mine' && !(AVATAR_SERVER && mine.av)) S.look = DEFAULT_LOOK;
 if (params.has('seated')) S.seated = params.get('seated') === '1';
 // Move boost (making small moves bigger on screen) is switched off for now: accuracy first. An old saved boost becomes the
 // class's "move size", which only makes scoring kinder. ?boost=2.5 still turns it on for testing
@@ -723,7 +739,7 @@ function demoBody(t) { // procedural groove: the test dancer, and the base stanc
   const set = (i, x, y, z) => P[i].set(x, y, z);
   set(23, 0.11, 0, 0); set(24, -0.11, 0, 0);
   set(11, 0.19 + sway, 0.5, 0); set(12, -0.19 + sway, 0.5, 0);
-  set(0, sway, 0.7, 0.1); set(7, 0.075 + sway, 0.67, 0); set(8, -0.075 + sway, 0.67, 0);
+  set(0, sway, 0.668, 0.1); set(7, 0.075 + sway, 0.67, 0); set(8, -0.075 + sway, 0.67, 0);
   for (const i of [1, 2, 3]) set(i, 0.03 + sway, 0.71, 0.08); for (const i of [4, 5, 6]) set(i, -0.03 + sway, 0.71, 0.08);
   set(9, 0.02 + sway, 0.65, 0.09); set(10, -0.02 + sway, 0.65, 0.09);
   const arm = (sh, el, wr, side, ph) => {
@@ -762,7 +778,7 @@ function restBody(t, seated) {
   const shY = 0.5 + up; set(11, 0.19 + shX, shY - tilt * 0.6, breath * 0.004); set(12, -0.19 + shX, shY + tilt * 0.6, breath * 0.004);
   const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(nod, yaw, 0, 'YXZ')), neck = new THREE.Vector3(shX, shY + 0.1, 0);
   const face = (i, x, y, z) => P[i].set(x, y, z).applyQuaternion(turn).add(neck);
-  face(0, 0, 0.1, 0.1); face(7, 0.075, 0.07, 0); face(8, -0.075, 0.07, 0); face(9, 0.02, 0.05, 0.09); face(10, -0.02, 0.05, 0.09);
+  face(0, 0, 0.068, 0.1); face(7, 0.075, 0.07, 0); face(8, -0.075, 0.07, 0); face(9, 0.02, 0.05, 0.09); face(10, -0.02, 0.05, 0.09);
   for (const i of [1, 2, 3]) face(i, 0.03, 0.11, 0.08); for (const i of [4, 5, 6]) face(i, -0.03, 0.11, 0.08);
   [[11, 13, 15, 1], [12, 14, 16, -1]].forEach(([sh, el, wr, sx], k) => { // arms hang loose with a soft elbow, or rest in the lap
     const ease = settle(t + 3 + k * 5, 13, 2.5, n => rnd(n, 4 + k)) * 0.05;
@@ -1146,7 +1162,8 @@ function makeFigure(pal = FIGURE_SELF) {
   const a = new THREE.Vector3(), mtx = new THREE.Matrix4(), q = new THREE.Quaternion();
   const seg = (me, p1, p2, r) => { a.subVectors(p2, p1); const L = a.length(); me.position.copy(p1).addScaledVector(a, 0.5); me.quaternion.setFromUnitVectors(Y, a.normalize()); me.scale.set(r, L, r); };
   const basis = (x, up) => { const X = x.clone().normalize(), Z = new THREE.Vector3().crossVectors(X, up).normalize(), Yv = new THREE.Vector3().crossVectors(Z, X); return q.setFromRotationMatrix(mtx.makeBasis(X, Yv, Z)).clone(); };
-  function update(P) {
+  function update(F) {
+    const P = F.P;
     for (const [i, j, rad, me] of bones) seg(me, P[i], P[j], rad);
     for (const [i, me] of joints) me.position.copy(P[i]);
     for (const [ix, me] of hands) me.position.set(0, 0, 0).add(P[ix[0]]).add(P[ix[1]]).add(P[ix[2]]).divideScalar(3);
@@ -1179,9 +1196,10 @@ const BONE_NAMES = {
 };
 const norm = s => s.toLowerCase().replace(/^j_bip_l_/, 'left').replace(/^j_bip_r_/, 'right').replace(/^j_bip_c_/, '').replace(/^.*mixamorig\d*/, '').replace(/^(def|org)[-_]/, '').replace(/[\s_:.\-]/g, '');
 
-function rigFromGLB(gltf) {
-  const root = new THREE.Group(), inner = gltf.scene; root.add(inner);
-  const all = []; inner.traverse(o => { if (o.isBone) all.push(o); if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } });
+// person: one of the realistic people, whose eyelids and fingers are known to work, so they blink and relax their hands
+function rigFromGLB(gltf, person = false) {
+  const rig = { fist: false }, root = new THREE.Group(), inner = gltf.scene; root.add(inner);
+  const all = []; inner.traverse(o => { if (o.isBone) all.push(o); if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; if (person && o.material.alphaTest > 0) o.material.alphaToCoverage = true; } }); // soft hair edges
   const by = {};
   for (const [k, names] of Object.entries(BONE_NAMES)) by[k] = all.find(b => names.includes(norm(b.name)));
   // VRM files (VRoid, Tripo's "vrm" export) say which node is which bone, whatever the names are
@@ -1224,6 +1242,23 @@ function rigFromGLB(gltf) {
     b.quaternion.copy(q1.invert()).multiply(q2.multiply(restNow)); b.updateMatrixWorld(true);
   };
   let standHip = null;
+  // ---- small signs of life: a blink every few seconds, and fingers that hang a little curled (or close into fists) ----
+  const lids = [], fingers = []; let blinkAt = 0, grip = 0.16;
+  if (person) {
+    for (const b of all) if (/^(Left|Right)Lid$/.test(b.name)) { const top = b.position.clone(); lids.push([b, top, b.parent.worldToLocal(b.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, -0.0125, 0.002))).sub(top)]); }
+    for (const S2 of ['Left', 'Right']) {
+      const at = n => all.find(b => b.name === S2 + 'Hand' + n)?.getWorldPosition(new THREE.Vector3()); if (!at('Index1') || !at('Pinky1')) continue;
+      const across = at('Index1').sub(at('Pinky1')).normalize().multiplyScalar(S2 === 'Left' ? -1 : 1);
+      for (const b of all) if (b.name.startsWith(S2 + 'Hand') && /(Index|Middle|Ring|Pinky)\d$/.test(b.name)) fingers.push([b, across.clone().applyQuaternion(restW.get(b.parent).clone().invert())]);
+    }
+  }
+  function alive() {
+    const now = performance.now() / 1000; if (now > blinkAt + 0.2) blinkAt = now + 2.5 + Math.random() * 3.5;
+    const shut = Math.max(0, 1 - Math.abs(now - blinkAt - 0.09) / 0.09);
+    for (const [b, top, down] of lids) b.position.copy(top).addScaledVector(down, shut);
+    grip += ((rig.fist ? 1.35 : 0.16) - grip) * 0.12;
+    for (const [b, axis] of fingers) b.quaternion.copy(q2.setFromAxisAngle(axis, grip)).multiply(rest.get(b));
+  }
   // ---- inverse kinematics: measured once on the rest pose ----
   const wp = b => b.getWorldPosition(new THREE.Vector3());
   const lenOf = (...bs) => bs.reduce((s, b, i) => i ? s + wp(bs[i - 1]).distanceTo(wp(b)) : 0, 0);
@@ -1232,7 +1267,7 @@ function rigFromGLB(gltf) {
   const ankleY = Math.max(0.02, Math.min(wp(by.lFoot).y, wp(by.rFoot).y));
   const restFoot = kid.lFoot ? wp(kid.lFoot).sub(wp(by.lFoot)).normalize() : new THREE.Vector3(0, -0.4, 1).normalize();
   const userLen = { arm: [0.55, 0.55], leg: [0.86, 0.86] };
-  const plant = [{ lock: null }, { lock: null }];
+  const plant = [0, 1].map(() => ({ lock: null, dx: 0, dz: 0, flat: 1 }));
   // two-bone IK: bend b1/b2 so the end bone reaches T, with the middle joint bending toward pole
   function twoBone(b1, b2, end, T, pole) {
     const A = wp(b1), a = A.distanceTo(wp(b2)), b = wp(b2).distanceTo(wp(end));
@@ -1259,21 +1294,23 @@ function rigFromGLB(gltf) {
       const st = plant[i], down = T.y < ankleY + 0.04;
       T.y = Math.max(T.y, ankleY);
       if (down && !seated) {
-        if (!st.lock) st.lock = T.clone();
+        if (!st.lock) { st.lock = T.clone(); st.lock.x += st.dx; st.lock.z += st.dz; }
         const off = Math.hypot(T.x - st.lock.x, T.z - st.lock.z);
         if (st.step || off > 0.14) { st.lock.lerp(T, 0.3); st.step = off > 0.02; }
-        T.x = st.lock.x; T.z = st.lock.z;
-      } else st.lock = null;
+        st.dx = st.lock.x - T.x; st.dz = st.lock.z - T.z;
+      } else { st.lock = null; st.dx *= 0.85; st.dz *= 0.85; } // a lifting foot eases off its spot instead of jumping
+      T.x += st.dx; T.z += st.dz; st.flat += ((down ? 1 : 0) - st.flat) * 0.18;
       const pole = A.clone().addScaledVector(P[kn].clone().sub(P[hp]), k).add(new THREE.Vector3(0, 0, 0.3));
       if (!twoBone(b1, b2, f, T, pole)) return;
-      const fd = P[toe].clone().sub(P[an]);
-      if (down) { const h = Math.hypot(restFoot.x, restFoot.z); fd.y = 0; if (fd.lengthSq() < 1e-6) fd.set(0, 0, 1); fd.normalize().multiplyScalar(h); fd.y = restFoot.y; }
-      aim(f, fk, fd);
+      const fd = P[toe].clone().sub(P[an]).normalize(), h = Math.hypot(restFoot.x, restFoot.z), fl = fd.clone().setY(0); // on the floor the sole lies flat
+      if (fl.lengthSq() < 1e-6) fl.set(0, 0, 1); fl.normalize().multiplyScalar(h).setY(restFoot.y);
+      aim(f, fk, fd.lerp(fl, st.flat));
     });
   }
   function update(F) {
     const P = F.local;
     for (const b of all) b.quaternion.copy(rest.get(b));
+    alive();
     const sm = P[11].clone().add(P[12]).multiplyScalar(0.5), hm = P[23].clone().add(P[24]).multiplyScalar(0.5), up = sm.clone().sub(hm);
     const Rh = basis(P[23].clone().sub(P[24]), up), Rc0 = basis(P[11].clone().sub(P[12]), up);
     const Rc = Rh.angleTo(Rc0) > 0.8 ? Rh.clone().slerp(Rc0, 0.8 / Rh.angleTo(Rc0)) : Rc0; // spine twists at most ~45°
@@ -1310,47 +1347,62 @@ function rigFromGLB(gltf) {
     inner.updateMatrixWorld(true);
   }
   const prevQ = new Map(), steady = new Set([by.hips, ...spine, by.neck, by.head, by.lHand, by.rHand].filter(Boolean));
-  return { group: root, update, bones: by };
+  return Object.assign(rig, { group: root, update, bones: by });
 }
 
 /* ---------- avatars on stage ---------- */
 let avatar = null, neon = null, curLook = null, curAv = null, avatarLoad = 0;
-// kind: neon (the simple teal figure; the name stays so rooms still work with older copies of the page) | robot | file (a .glb picked by the user) | mine (made from a photo; id = whose dancer, yours unless a phone sent one)
+// a realistic person, ready for the stage. small: lighter pictures, for the back row. paint(gltf): change its textures first
+async function loadPerson(id, { small = false, paint } = {}) {
+  const gltf = await new GLTFLoader().loadAsync(`people/${id}${small ? '-small' : ''}.glb`);
+  if (paint) await paint(gltf);
+  return rigFromGLB(gltf, true);
+}
+const loadRig = async url => rigFromGLB(await new GLTFLoader().loadAsync(url));
+// the simple figure stands in while a dancer loads, but only if that takes a while, so it doesn't flash up every time
+function standIn(fig, ms = 3000) { fig.group.visible = false; const w = setTimeout(() => { fig.group.visible = true; }, ms); return () => clearTimeout(w); }
+function dispose(group) {
+  group.traverse(o => {
+    if (!o.isMesh) return; o.geometry.dispose(); o.skeleton?.dispose();
+    for (const m of [].concat(o.material)) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); }
+  });
+}
+// kind: a person's id | neon (the simple teal figure; the name stays so rooms still work with older copies of the page) | robot | file (a .glb picked by the user) | mine (made from a photo; id = whose dancer, yours unless a phone sent one)
 async function setAvatar(kind, file, id = mine.av) {
   const load = ++avatarLoad; curLook = kind; curAv = kind === 'mine' ? id : null;
-  if (avatar && avatar !== neon) R.slots[0].remove(avatar.group);
+  if (avatar && avatar !== neon) { R.slots[0].remove(avatar.group); dispose(avatar.group); }
   if (!neon) { neon = makeFigure(); R.slots[0].add(neon.group); }
-  neon.group.visible = kind === 'neon'; avatar = neon; applySettings();
+  setAvatar.slow?.(); neon.group.visible = true; avatar = neon; applySettings();
   if (kind === 'neon') return;
-  const url = kind === 'robot' ? ROBOT_GLB : kind === 'mine' ? dancerUrl(id) : URL.createObjectURL(file);
+  const done = setAvatar.slow = standIn(neon);
   try {
     chip('Loading avatar…');
-    const gltf = await new GLTFLoader().loadAsync(url);
-    if (load !== avatarLoad) return; // another dancer was picked while this one loaded
-    const rig = rigFromGLB(gltf); R.slots[0].add(rig.group); avatar = rig; neon.group.visible = false; applySettings();
+    const rig = await (isPerson(kind) ? loadPerson(kind) : loadRig(kind === 'robot' ? ROBOT_GLB : kind === 'mine' ? dancerUrl(id) : URL.createObjectURL(file)));
+    if (load !== avatarLoad) return dispose(rig.group); // another dancer was picked while this one loaded
+    done(); R.slots[0].add(rig.group); avatar = rig; neon.group.visible = false; applySettings();
   } catch (e) {
     if (load !== avatarLoad) return;
-    console.error(e); neon.group.visible = true; avatar = neon; curLook = 'neon'; curAv = null; $('avatarSel').value = 'neon';
+    done(); console.error(e); neon.group.visible = true; avatar = neon; curLook = 'neon'; curAv = null; $('avatarSel').value = 'neon';
     chip('Avatar did not load: ' + (e.message || e).toString().slice(0, 160));
   }
 }
 window.__setAvatar = setAvatar;
-// the friend's dancer: the simple figure in orange, the Robot, or the one made from their photo (loaded from our avatar server
+// the friend's dancer: the person they picked, the simple figure in orange, the Robot, or the one made from their photo (loaded from our avatar server
 // by id, never from an address they send). A .glb file of their own can't be sent, so it shows as the Robot
 let partnerAv = null, partnerNeon = null, partnerLook;
 async function setPartnerAvatar(look, av) {
-  const url = look === 'mine' && AVATAR_SERVER && isId(av) ? dancerUrl(av) : look === 'robot' || look === 'mine' ? ROBOT_GLB : null;
+  const url = look === 'mine' && AVATAR_SERVER && isId(av) ? dancerUrl(av) : look === 'robot' || look === 'mine' ? ROBOT_GLB : isPerson(look) ? look : null; // url: an address, or a person's id
   if (url === partnerLook) return; partnerLook = url;
   if (!partnerNeon) { partnerNeon = makeFigure(FIGURE_FRIEND); R.slots[1].add(partnerNeon.group); }
-  if (partnerAv && partnerAv !== partnerNeon) R.slots[1].remove(partnerAv.group);
-  partnerAv = partnerNeon; partnerNeon.group.visible = true;
+  if (partnerAv && partnerAv !== partnerNeon) { R.slots[1].remove(partnerAv.group); dispose(partnerAv.group); }
+  setPartnerAvatar.slow?.(); partnerAv = partnerNeon; partnerNeon.group.visible = true;
   if (!url) return;
+  const done = setPartnerAvatar.slow = standIn(partnerNeon);
   try {
-    const gltf = await new GLTFLoader().loadAsync(url);
-    if (partnerLook !== url) return;
-    const rig = rigFromGLB(gltf);
-    R.slots[1].add(rig.group); partnerAv = rig; partnerNeon.group.visible = false;
-  } catch (e) { console.warn('friend avatar did not load', e); }
+    const rig = await (isPerson(url) ? loadPerson(url) : loadRig(url));
+    if (partnerLook !== url) return dispose(rig.group);
+    done(); R.slots[1].add(rig.group); partnerAv = rig; partnerNeon.group.visible = false;
+  } catch (e) { if (partnerLook === url) { done(); partnerNeon.group.visible = true; } console.warn('friend avatar did not load', e); }
 }
 
 /* ---------- pose tracking ---------- */
@@ -1603,7 +1655,7 @@ function startStage() {
     const latScale = duo.active || cls.active ? 0.35 : 1; // two dancers share the floor, so each drifts less side to side
     const o = { seated: S.seated, boost: S.boost, tap: true, pulse: cue.pulse, count, beat: beatT, latScale };
     const F = you.run(live, latest, () => packetToBody(latest, mirror), t, o);
-    avatar.update(avatar === neon ? F.P : F);
+    avatar.update(F);
     const worldFeet = (P, sl) => [29, 30, 31, 32].map(i => P[i].clone().setX(P[i].x + R.slots[sl].position.x));
     const feet = worldFeet(F.P, 0);
     R.tags[0].position.x = F.lat;
@@ -1612,14 +1664,14 @@ function startStage() {
     if (lesson.active || cls.active) { // dance class: the coach demonstrates beside you and watches your real (unboosted) movement
       lesson.tick(t, live ? latest : null);
       const posing = lesson.posing, Fc = lesson.glide.run(posing ? lesson.i : 'rest', lesson.filt.run(lesson.coachBody(beatT, t), t, { seated: S.seated, boost: 1, tap: posing, pulse: cue.pulse, count, beat: posing ? beatT : null }), t, 0.9);
-      lesson.av.update(Fc.P); R.tags[1].position.x = Fc.lat; feet.push(...worldFeet(Fc.P, 1)); cue.partnerSeated = S.seated;
+      lesson.av.fist = posing && /fist/i.test(lesson.moves[lesson.i]?.say); lesson.av.update(Fc); R.tags[1].position.x = Fc.lat; feet.push(...worldFeet(Fc.P, 1)); cue.partnerSeated = S.seated;
     }
     if (withFriend) {
       const pm = duo.partnerMe || {}, plive = duo.pkt && performance.now() - duo.pktAt < 1500;
       cue.partnerSeated = !!pm.seated;
       const po = { seated: !!pm.seated, boost: 1, tap: true, pulse: cue.pulse, count, beat: beatT, latScale };
       const Fp = duo.follow.run(plive, duo.pkt, () => packetToBody(duo.pkt, mirror), t, po);
-      if (partnerAv) partnerAv.update(partnerAv === partnerNeon ? Fp.P : Fp);
+      if (partnerAv) partnerAv.update(Fp);
       R.tags[1].position.x = Fp.lat; feet.push(...worldFeet(Fp.P, 1));
       duo.partnerLive = plive;
     }
@@ -1797,14 +1849,14 @@ const duo = {
   chipText() { return this.connected ? (this.partnerLive ? '<b>♥</b> Dancing with your friend' : '<b>♥</b> Friend connected (their camera can\'t see them yet)') : 'Waiting for your friend'; },
   send(m) { if (this.conn && this.conn.open) try { this.conn.send(m); } catch (e) {} },
   sendPose(pkt) { const now = performance.now(); if (!pkt || !this.connected || now - this.lastPose < 20) return; this.lastPose = now; this.send({ t: 'p', at: pkt.at, w: pkt.w, h: pkt.h, s: pkt.s }); },
-  sendMe() { this.send({ t: 'me', seated: S.seated, boost: S.boost, ...(curLook === 'mine' && avatar !== neon ? { look: 'mine', av: curAv } : { look: avatar && avatar !== neon ? 'robot' : 'neon' }) }); },
+  sendMe() { this.send({ t: 'me', seated: S.seated, boost: S.boost, ...(curLook === 'mine' && avatar !== neon ? { look: 'mine', av: curAv } : { look: isPerson(curLook) ? curLook : avatar && avatar !== neon ? 'robot' : 'neon' }) }); },
   sendClock() { if (this.role === 'host') this.send({ t: 'clock', beat: music.beat() ?? stageBeat, bpm: S.bpm }); },
   styleChanged() { if (!this.connected) return; if (this.role === 'host') this.sendClock(); else this.send({ t: 'style', bpm: S.bpm }); },
   onData(m) {
     if (!m || typeof m !== 'object') return;
     this.lastHeard = performance.now();
     if (m.t === 'p' && Array.isArray(m.w) && m.w.length === 132) { this.pkt = m; this.pktAt = this.lastHeard; }
-    else if (m.t === 'me') { this.partnerMe = m; setPartnerAvatar(['robot', 'mine'].includes(m.look) ? m.look : 'neon', m.av); }
+    else if (m.t === 'me') { this.partnerMe = m; setPartnerAvatar(['robot', 'mine'].includes(m.look) || isPerson(m.look) ? m.look : 'neon', m.av); }
     else if (m.t === 'ping') this.send({ t: 'pong', a: m.a });
     else if (m.t === 'pong') { this.rtts.push(performance.now() - m.a); if (this.rtts.length > 6) this.rtts.shift(); }
     else if (m.t === 'clock' && this.role === 'guest' && isFinite(m.beat) && [80, 110, 128, 140].includes(m.bpm)) {
@@ -2220,7 +2272,9 @@ $('back2').onclick = $('exitBtn').onclick = () => { location.href = location.pat
 function setCoach() {
   R || buildStudio();
   if (!lesson.av) {
-    lesson.av = makeFigure(FIGURE_COACH); R.slots[1].add(lesson.av.group);
+    const fig = lesson.av = makeFigure(FIGURE_COACH), done = standIn(fig); R.slots[1].add(fig.group);
+    loadPerson('coach').then(rig => { done(); R.slots[1].remove(fig.group); dispose(fig.group); R.slots[1].add(rig.group); lesson.av = rig; })
+      .catch(e => { done(); fig.group.visible = true; console.warn('the coach did not load, so the simple figure teaches', e); });
     R.slots[1].remove(R.tags[1]); R.tags[1] = makeTag('Coach', '#e58a47', '#2e2a25'); R.slots[1].add(R.tags[1]);
   }
   R.setDuo(true, false); // coach on the left, you on the right
@@ -2299,12 +2353,26 @@ const cls = {
     const [c, mat] = FRIEND_COLOURS[ci], hex = new THREE.Color(c), pl = R.addPlace(mat);
     const av = makeFigure({ limb: hex.clone().lerp(new THREE.Color(0xffffff), 0.12), body: hex, eye: 0xf4ece0 }), tag = makeTag(p.name, c, '#ffffff');
     pl.g.add(av.group, tag); tag.scale.multiplyScalar(1.25);
-    this.friends.set(p.id, { ...pl, av, tag, ci, follow: new Follower(23 + ci * 17, 0.3), pkt: null, at: 0, heard: performance.now(), me: {} });
+    const stop = standIn(av); // until their page says who they are
+    this.friends.set(p.id, { ...pl, av, fig: av, stop, tag, ci, follow: new Follower(23 + ci * 17, 0.3), pkt: null, at: 0, heard: performance.now(), me: {} });
   },
   drop(id) {
     const f = this.friends.get(id); this.friends.delete(id); if (!f) return;
     R.scene.remove(f.g); f.tag.material.map.dispose(); f.tag.material.dispose();
-    f.av.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+    f.stop(); dispose(f.fig.group); if (f.av !== f.fig) dispose(f.av.group);
+  },
+  // show a friend as the person they picked. Older copies of the page don't say, so they get one of the people in turn
+  async dress(f, look) {
+    if (look === undefined) look = PEOPLE[(f.ci + 1) % PEOPLE.length].id;
+    if (f.look === look) return; f.look = look; f.stop();
+    if (!isPerson(look)) { if (f.av !== f.fig) { f.g.remove(f.av.group); dispose(f.av.group); f.av = f.fig; } f.fig.group.visible = true; return; }
+    if (f.av === f.fig) f.stop = standIn(f.fig);
+    try {
+      const rig = await loadPerson(look, { small: true });
+      if (f.look !== look || ![...this.friends.values()].includes(f)) return dispose(rig.group);
+      f.stop(); if (f.av !== f.fig) { f.g.remove(f.av.group); dispose(f.av.group); }
+      f.g.add(rig.group); f.av = rig; f.fig.group.visible = false;
+    } catch (e) { console.warn('a friend\'s dancer did not load', e); if (f.look === look) { f.stop(); if (f.av === f.fig) f.fig.group.visible = true; } }
   },
   // friends stand in a row behind you and the coach, in the gaps. On a narrow screen a big class makes two rows
   place() {
@@ -2319,7 +2387,7 @@ const cls = {
     const f = this.friends.get(from); if (!f || typeof m !== 'object') return;
     const now = f.heard = performance.now(), nums = a => a.every(Number.isFinite);
     if (m.t === 'p') { if (Array.isArray(m.w) && m.w.length === 132 && nums(m.w) && Array.isArray(m.h) && m.h.length === 2 && nums(m.h) && (!m.s || (Array.isArray(m.s) && m.s.length === 3 && nums(m.s)))) { f.pkt = m; f.at = now; } }
-    else if (m.t === 'me') f.me = { seated: !!m.seated, rest: !!m.rest, belt: Math.min(7, Math.max(0, m.belt | 0)), fin: String(m.fin), k: m.k };
+    else if (m.t === 'me') f.me = { seated: !!m.seated, rest: !!m.rest, belt: Math.min(7, Math.max(0, m.belt | 0)), fin: String(m.fin), k: m.k }, this.dress(f, m.look === undefined ? undefined : isPerson(m.look) ? m.look : 'neon');
     else if (m.t === 'st') this.take(m, from);
   },
   // the class state from someone else: newer always wins
@@ -2341,7 +2409,7 @@ const cls = {
     const now = performance.now(); if (!this.active || !pkt || this.list.length < 2 || now - this.lastPose < 78) return;
     this.lastPose = now; this.link.send({ t: 'p', at: pkt.at ?? Math.round(now), w: pkt.w, h: pkt.h, s: pkt.s });
   },
-  get myStatus() { return { seated: S.seated, rest: lesson.paused, belt: beltOf(prog.pts), ...this.mine }; },
+  get myStatus() { return { seated: S.seated, rest: lesson.paused, belt: beltOf(prog.pts), look: isPerson(curLook) ? curLook : 'neon', ...this.mine }; },
   tell() { // once a second, and when something changes
     if (!this.me) return;
     if (this.list.length > 1) { this.link.send({ t: 'me', ...this.myStatus }); if (this.leading) this.sendSt(); }
@@ -2407,7 +2475,7 @@ const cls = {
     for (const f of this.friends.values()) {
       const seated = !!f.me.seated, live = f.pkt && now - f.at < 1500;
       const F = f.follow.run(live, f.pkt, () => packetToBody(f.pkt, mirror), t, { ...o, seated, boost: 1, tap: true });
-      f.av.update(F.P); f.chair.visible = seated; f.tag.position.set(F.lat, seated ? 1.7 : 2.12, 0);
+      f.av.update(F); f.chair.visible = seated; f.tag.position.set(F.lat, seated ? 1.7 : 2.12, 0);
     }
   },
   get inviteLink() { return location.origin + location.pathname + '?class=' + this.code; },
@@ -2583,8 +2651,8 @@ const QUESTIONS = [
     { label: 'Upbeat', sub: 'House, pop, disco', set: { bpm: 128 } },
     { label: 'High energy', sub: 'EDM, drum and bass', set: { bpm: 140 } } ] },
   { title: 'Pick your dancer', help: 'Later you can bring your own character too.', opts: [
-    { label: 'Teal figure', sub: 'A simple, friendly shape', set: { look: 'neon' } },
-    { label: 'Robot', sub: 'A rigged 3D character', set: { look: 'robot' } } ] },
+    ...PEOPLE.map(p => ({ label: p.name, sub: p.sub, pic: `people/${p.id}.jpg`, set: { look: p.id } })),
+    { label: 'Teal figure', sub: 'A simple, friendly shape', set: { look: 'neon' } } ] },
 ];
 const BPM_NAME = { 80: 'calm', 110: 'groovy', 128: 'upbeat', 140: 'high energy' };
 const MY_DANCER = { label: 'My dancer', sub: 'Made from your photo', set: { look: 'mine' } };
@@ -2601,13 +2669,13 @@ function runWelcome(done) {
       $('wHelp').textContent = 'Your answers stay in this browser only. Nothing is sent anywhere.';
       const rows = [draft.seated ? 'Dancing seated, upper body tracked' : 'Dancing standing, whole body tracked',
         draft.moveSize > 1 ? 'Small moves scored kindly in a class' : 'Moves scored as they are',
-        draft.cues ? 'Soft glow on the beat' : 'No glow on the beat', `Beat speed ${draft.bpm} (${BPM_NAME[draft.bpm] || 'custom'})`, `Dancer: ${{ robot: 'Robot', mine: 'My dancer' }[draft.look] || 'Teal figure'}`];
+        draft.cues ? 'Soft glow on the beat' : 'No glow on the beat', `Beat speed ${draft.bpm} (${BPM_NAME[draft.bpm] || 'custom'})`, `Dancer: ${{ robot: 'Robot', mine: 'My dancer', neon: 'Teal figure' }[draft.look] || PEOPLE.find(p => p.id === draft.look)?.name || 'My 3D file'}`];
       $('wOpts').innerHTML = `<ul class="sum">${rows.map(r => `<li>${r}</li>`).join('')}</ul><button class="opt go" id="wGo"><b>Let's go</b><span>Step into the studio</span></button>`;
       $('wGo').onclick = finish; $('wGo').focus(); return;
     }
     const q = QUESTIONS[qi];
     $('wTitle').textContent = q.title; $('wHelp').textContent = q.help;
-    $('wOpts').innerHTML = q.opts.map((o, i) => `<button class="opt" data-i="${i}"><b><kbd>${i + 1}</kbd>${o.label}</b><span>${o.sub}</span></button>`).join('');
+    $('wOpts').innerHTML = q.opts.map((o, i) => `<button class="opt${o.pic ? ' who' : ''}" data-i="${i}">${o.pic ? `<img src="${o.pic}" alt="" width="96" height="96">` : ''}<b><kbd>${i + 1}</kbd>${o.label}</b><span>${o.sub}</span></button>`).join('');
     $('wOpts').querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.i));
     $('wOpts').querySelector('.opt').focus();
   };
@@ -2700,8 +2768,8 @@ const maker = {
     this.sure = false; $('mkErr').textContent = '';
     try { await this.api('/jobs/' + mine.job, { method: 'DELETE' }); } catch (e) { if (e.code !== 'missing') { $('mkErr').textContent = e.message + ' Nothing was deleted.'; return this.draw(); } }
     this.drop(); this.forgetPhoto();
-    if (S.look === 'mine') { S.look = 'neon'; applySettings(); }
-    if (curLook === 'mine') { $('avatarSel').value = 'neon'; setAvatar('neon'); }
+    if (S.look === 'mine') { S.look = DEFAULT_LOOK; applySettings(); }
+    if (curLook === 'mine') { $('avatarSel').value = DEFAULT_LOOK; setAvatar(DEFAULT_LOOK); }
     this.draw();
   },
 };
