@@ -405,7 +405,7 @@ if (window.__isTV) {
 <body>
 
 <section id="home"><div class="in">
-  <header><div class="logo">GoGoGo</div><button id="makeHome" class="hidden">Make a dancer from your photo</button></header>
+  <header><div class="logo">GoGoGo</div><span><button id="heroHome">Put yourself in</button> <button id="makeHome" class="hidden">Make a dancer from your photo</button></span></header>
   <div class="hero">
     <div>
       <h1><span>Move</span> the way you&nbsp;move</h1>
@@ -609,10 +609,12 @@ if (window.__isTV) {
           <option value="anna">Dancer: Anna</option>
           <option value="neon">Dancer: Teal figure</option>
           <option value="robot">Dancer: Robot</option>
+          <option value="hero" hidden>Dancer: Me, as a hero</option>
           <option value="mine" hidden>Dancer: My dancer</option>
           <option value="file">Dancer: load a 3D file (.glb)…</option>
         </select>
         <input type="file" id="glbFile" accept=".glb,.gltf" class="hidden">
+        <button id="heroBtn">Put yourself in</button>
         <button id="makeBtn" class="hidden">Make a dancer from a photo</button>
         <button id="ikBtn" aria-pressed="true">Match my hands and feet: on</button>
         <h4>Camera and screen</h4>
@@ -702,6 +704,11 @@ if (!S.people) { if (S.look === 'neon') S.look = DEFAULT_LOOK; S.people = true; 
 const saveMine = () => { try { localStorage.setItem('gogogo-dancer', JSON.stringify(mine)); } catch (e) {} };
 const dancerUrl = av => `${AVATAR_SERVER}/avatars/${av}.glb`;
 if (S.look === 'mine' && !(AVATAR_SERVER && mine.av)) S.look = DEFAULT_LOOK;
+// your own face on one of the people, made from one camera picture on this device (see hero.js). The recipe stays in this browser
+let hero = null;
+try { const h = JSON.parse(localStorage.getItem('gogogo-hero') || 'null'); if (h && isPerson(h.build)) hero = h; } catch (e) {}
+if (S.look === 'hero' && !hero) S.look = DEFAULT_LOOK;
+const heroKit = () => import('./hero.js');
 if (params.has('seated')) S.seated = params.get('seated') === '1';
 // Move boost (making small moves bigger on screen) is switched off for now: accuracy first. An old saved boost becomes the
 // class's "move size", which only makes scoring kinder. ?boost=2.5 still turns it on for testing
@@ -1375,7 +1382,7 @@ function rigFromGLB(gltf, person = false) {
 }
 
 /* ---------- avatars on stage ---------- */
-let avatar = null, neon = null, curLook = null, curAv = null, avatarLoad = 0;
+let avatar = null, neon = null, curHero = null, curLook = null, curAv = null, avatarLoad = 0;
 // a realistic person, ready for the stage. small: lighter pictures, for the back row. paint(gltf): change its textures first
 async function loadPerson(id, { small = false, paint } = {}) {
   const gltf = await new GLTFLoader().loadAsync(`people/${id}${small ? '-small' : ''}.glb`);
@@ -1391,9 +1398,9 @@ function dispose(group) {
     for (const m of [].concat(o.material)) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); }
   });
 }
-// kind: a person's id | neon (the simple teal figure; the name stays so rooms still work with older copies of the page) | robot | file (a .glb picked by the user) | mine (made from a photo; id = whose dancer, yours unless a phone sent one)
+// kind: a person's id | hero (your face on one of them; file = the recipe) | neon (the simple teal figure; the name stays so rooms still work with older copies of the page) | robot | file (a .glb picked by the user) | mine (made from a photo; id = whose dancer, yours unless a phone sent one)
 async function setAvatar(kind, file, id = mine.av) {
-  const load = ++avatarLoad; curLook = kind; curAv = kind === 'mine' ? id : null;
+  const load = ++avatarLoad; curLook = kind; curAv = kind === 'mine' ? id : null; if (kind === 'hero') file = curHero = file || hero;
   if (avatar && avatar !== neon) { R.slots[0].remove(avatar.group); dispose(avatar.group); }
   if (!neon) { neon = makeFigure(); R.slots[0].add(neon.group); }
   setAvatar.slow?.(); neon.group.visible = true; avatar = neon; applySettings();
@@ -1401,7 +1408,7 @@ async function setAvatar(kind, file, id = mine.av) {
   const done = setAvatar.slow = standIn(neon);
   try {
     chip('Loading avatar…');
-    const rig = await (isPerson(kind) ? loadPerson(kind) : loadRig(kind === 'robot' ? ROBOT_GLB : kind === 'mine' ? dancerUrl(id) : URL.createObjectURL(file)));
+    const rig = await (isPerson(kind) ? loadPerson(kind) : kind === 'hero' ? loadPerson(file.build, { paint: async g => (await heroKit()).paintHero(THREE, g, file.build, file) }) : loadRig(kind === 'robot' ? ROBOT_GLB : kind === 'mine' ? dancerUrl(id) : URL.createObjectURL(file)));
     if (load !== avatarLoad) return dispose(rig.group); // another dancer was picked while this one loaded
     done(); R.slots[0].add(rig.group); avatar = rig; neon.group.visible = false; applySettings();
   } catch (e) {
@@ -1411,6 +1418,7 @@ async function setAvatar(kind, file, id = mine.av) {
   }
 }
 window.__setAvatar = setAvatar;
+const lookForFriends = () => curLook === 'hero' ? curHero.build : curLook; // friends see the person whose build you chose, never your face
 // the friend's dancer: the person they picked, the simple figure in orange, the Robot, or the one made from their photo (loaded from our avatar server
 // by id, never from an address they send). A .glb file of their own can't be sent, so it shows as the Robot
 let partnerAv = null, partnerNeon = null, partnerLook;
@@ -1822,7 +1830,7 @@ function openScreenRoom() {
   if (location.protocol === 'https:' && window.qrcode) {
     const qr = qrcode(0, 'M'); qr.addData(joinUrl); qr.make(); $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   } else { show($('qr'), false); note.textContent = 'On the phone, open the hosted copy of this page, tap Use this phone, and type this code.'; }
-  const receive = d => { if (d && d.hello) phoneAsks(d.hello); else if (d && d.act === 'start') cls.start(); else if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { sourceLabel = 'from phone'; latest = d; latestAt = performance.now(); cls.sendPose(d); } };
+  const receive = d => { if (d && d.hello) phoneAsks(d.hello); else if (d && d.act === 'start') cls.start(); else if (d && d.heroPart) heroMail.receive(d.heroPart); else if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { sourceLabel = 'from phone'; latest = d; latestAt = performance.now(); cls.sendPose(d); } };
   const arrived = () => { sourceLabel = 'phone connected, step into its view'; show($('join'), false); };
   if (ROOM_SERVER) {
     let had = false;
@@ -1875,7 +1883,7 @@ const duo = {
   chipText() { return this.connected ? (this.partnerLive ? '<b>♥</b> Dancing with your friend' : '<b>♥</b> Friend connected (their camera can\'t see them yet)') : 'Waiting for your friend'; },
   send(m) { if (this.conn && this.conn.open) try { this.conn.send(m); } catch (e) {} },
   sendPose(pkt) { const now = performance.now(); if (!pkt || !this.connected || now - this.lastPose < 20) return; this.lastPose = now; this.send({ t: 'p', at: pkt.at, w: pkt.w, h: pkt.h, s: pkt.s }); },
-  sendMe() { this.send({ t: 'me', seated: S.seated, boost: S.boost, ...(curLook === 'mine' && avatar !== neon ? { look: 'mine', av: curAv } : { look: isPerson(curLook) ? curLook : avatar && avatar !== neon ? 'robot' : 'neon' }) }); },
+  sendMe() { this.send({ t: 'me', seated: S.seated, boost: S.boost, ...(curLook === 'mine' && avatar !== neon ? { look: 'mine', av: curAv } : { look: isPerson(lookForFriends()) ? lookForFriends() : avatar && avatar !== neon ? 'robot' : 'neon' }) }); },
   sendClock() { if (this.role === 'host') this.send({ t: 'clock', beat: music.beat() ?? stageBeat, bpm: S.bpm }); },
   styleChanged() { if (!this.connected) return; if (this.role === 'host') this.sendClock(); else this.send({ t: 'style', bpm: S.bpm }); },
   onData(m) {
@@ -2435,7 +2443,7 @@ const cls = {
     const now = performance.now(); if (!this.active || !pkt || this.list.length < 2 || now - this.lastPose < 78) return;
     this.lastPose = now; this.link.send({ t: 'p', at: pkt.at ?? Math.round(now), w: pkt.w, h: pkt.h, s: pkt.s });
   },
-  get myStatus() { return { seated: S.seated, rest: lesson.paused, belt: beltOf(prog.pts), look: isPerson(curLook) ? curLook : 'neon', ...this.mine }; },
+  get myStatus() { return { seated: S.seated, rest: lesson.paused, belt: beltOf(prog.pts), look: isPerson(lookForFriends()) ? lookForFriends() : 'neon', ...this.mine }; },
   tell() { // once a second, and when something changes
     if (!this.me) return;
     if (this.list.length > 1) { this.link.send({ t: 'me', ...this.myStatus }); if (this.leading) this.sendSt(); }
@@ -2574,9 +2582,10 @@ function classDoor(invited) {
 // first the phone asks what to do on the big screen, so nobody has to type with a TV remote
 function phoneChoices() {
   if (params.has('set')) { // everything was chosen on the big screen already
-    ['phPicks', 'phSeatRow'].forEach(id => show($(id), false)); $('phHelp').textContent = 'Your picture stays on this phone.'; show($('phoneStart'));
+    ['phPicks', 'phSeatRow'].forEach(id => show($(id), false)); $('phHelp').textContent = photoNote(); show($('phoneStart'));
     $('phoneGo').onclick = () => { show($('phoneStart'), false); goPhone({ n: newCode(8), pick: 'keep' }); }; return;
   }
+  $('phHelp').textContent = 'Choose what to do on the big screen. ' + photoNote();
   show($('phoneStart')); $('phName').value = saidName(); $('phSeat').checked = S.seated;
   let last = 'solo', invite = null; try { last = localStorage.getItem('gogogo-pick') || last; const c = JSON.parse(localStorage.getItem('gogogo-class') || 'null'); if (c && isClassCode(c.code) && Date.now() - c.at < 6 * 3600e3) invite = c.code; } catch (e) {}
   if (isClassCode(invitedTo)) invite = invitedTo;
@@ -2623,7 +2632,7 @@ async function goPhone(hello) {
       room: r => {
         if (link !== conn) return; show($('codeForm'), !r.screen);
         if (!r.screen) { seen = false; return status(`No big screen is open with code ${code}. Check the code on the big screen.`); }
-        if (!seen) { seen = true; live(); keepAwake(); link.send({ hello }); if (S.look === 'mine') link.send({ dancer: mine.av }); }
+        if (!seen) { seen = true; live(); keepAwake(); link.send({ hello }); if (S.look === 'mine') link.send({ dancer: mine.av }); if (S.look === 'hero') heroMail.send(m => link === conn && link.send(m)); }
       },
       data: d => { if (link === conn) fromScreen(d); },
       lost: () => { if (link !== conn) return; seen = false; show($('phLobby'), false); status('Can\'t reach GoGoGo. Check this phone\'s internet. Trying again…'); },
@@ -2648,6 +2657,7 @@ async function goPhone(hello) {
       c.on('open', () => {
         if (done) return; clearTimeout(timer); conn = c; tries = 0; live(); keepAwake();
         [0, 1500, 4000].forEach(ms => setTimeout(() => c.open && c.send({ hello }), ms)); // this link can drop messages; the screen acts on it once
+        if (S.look === 'hero') heroMail.send(m => c.open && c.send(m), 3);
         if (S.look === 'mine') [0, 1500, 4000].forEach(ms => setTimeout(() => c.open && c.send({ dancer: mine.av }), ms)); // this link can drop messages, so say it a few times
       });
       c.on('close', () => { if (conn !== c) return; conn = null; again('Disconnected from the big screen. Check it is still open, then tap Connect.'); });
@@ -2707,10 +2717,11 @@ const QUESTIONS = [
     { label: 'Teal figure', sub: 'A simple, friendly shape', set: { look: 'neon' } } ] },
 ];
 const BPM_NAME = { 80: 'calm', 110: 'groovy', 128: 'upbeat', 140: 'high energy' };
+const MY_HERO = { label: 'Me, as a hero', sub: 'Your own face', set: { look: 'hero' } };
 const MY_DANCER = { label: 'My dancer', sub: 'Made from your photo', set: { look: 'mine' } };
 function runWelcome(done) {
-  const looks = QUESTIONS[QUESTIONS.length - 1].opts, at = looks.indexOf(MY_DANCER), have = !!(AVATAR_SERVER && mine.av);
-  if (have && at < 0) looks.push(MY_DANCER); else if (!have && at >= 0) looks.splice(at, 1);
+  const looks = QUESTIONS[QUESTIONS.length - 1].opts;
+  for (const [opt, have] of [[MY_DANCER, !!(AVATAR_SERVER && mine.av)], [MY_HERO, !!hero]]) { const at = looks.indexOf(opt); if (at >= 0) looks.splice(at, 1); if (have) opt === MY_HERO ? looks.unshift(opt) : looks.push(opt); }
   const W = $('welcome'), draft = { ...S }; let qi = 0;
   show(W); show($('home'), false);
   const render = () => {
@@ -2721,7 +2732,7 @@ function runWelcome(done) {
       $('wHelp').textContent = 'Your answers stay in this browser only. Nothing is sent anywhere.';
       const rows = [draft.seated ? 'Dancing seated, upper body tracked' : 'Dancing standing, whole body tracked',
         draft.moveSize > 1 ? 'Small moves scored kindly in a class' : 'Moves scored as they are',
-        draft.cues ? 'Soft glow on the beat' : 'No glow on the beat', `Beat speed ${draft.bpm} (${BPM_NAME[draft.bpm] || 'custom'})`, `Dancer: ${{ robot: 'Robot', mine: 'My dancer', neon: 'Teal figure' }[draft.look] || PEOPLE.find(p => p.id === draft.look)?.name || 'My 3D file'}`];
+        draft.cues ? 'Soft glow on the beat' : 'No glow on the beat', `Beat speed ${draft.bpm} (${BPM_NAME[draft.bpm] || 'custom'})`, `Dancer: ${{ robot: 'Robot', hero: 'Me, as a hero', mine: 'My dancer', neon: 'Teal figure' }[draft.look] || PEOPLE.find(p => p.id === draft.look)?.name || 'My 3D file'}`];
       $('wOpts').innerHTML = `<ul class="sum">${rows.map(r => `<li>${r}</li>`).join('')}</ul><button class="opt go" id="wGo"><b>Let's go</b><span>Step into the studio</span></button>`;
       $('wGo').onclick = finish; $('wGo').focus(); return;
     }
@@ -2745,6 +2756,47 @@ function runWelcome(done) {
   render();
 }
 $('askBtn').onclick = () => runWelcome();
+
+/* ---------- put yourself in: your face on a dancer, made on this device (hero.js) ---------- */
+const photoNote = () => S.look === 'hero' ? 'The camera picture stays on this phone. The big screen gets your movement and the small face picture on your hero.' : 'Your picture stays on this phone.';
+function drawHero() {
+  $('heroHome').textContent = $('heroBtn').textContent = hero ? 'My hero' : 'Put yourself in';
+  $('avatarSel').querySelector('option[value="hero"]').hidden = !hero; show($('heroHome'), !isTV); show($('heroBtn'), !isTV); // a TV has no camera: it gets your hero from your phone
+}
+async function openMyHero() {
+  const v = $('vid'), btns = [$('heroHome'), $('heroBtn')]; btns.forEach(b => { b.disabled = true; });
+  try {
+    (await heroKit()).openHero({
+      T: THREE, GLTFLoader, vision: () => import('@mediapipe/tasks-vision'), wasm: MP_WASM, people: PEOPLE, url: id => `people/${id}.glb`, pic: id => `people/${id}.jpg`,
+      recipe: hero, build: isPerson(S.look) && S.profileDone ? S.look : null, live: v.srcObject?.active ? v : null, // iPhones allow one camera at a time, so share it if you're already dancing
+      save: h => {
+        h = { ...h, id: Date.now().toString(36) };
+        try { localStorage.setItem('gogogo-hero', JSON.stringify(h)); } catch (e) { return false; }
+        hero = h; S.look = 'hero'; $('avatarSel').value = 'hero'; applySettings(); drawHero(); if (avatar) setAvatar('hero'); return true;
+      },
+      remove: () => { hero = null; localStorage.removeItem('gogogo-hero'); if (S.look === 'hero') { S.look = DEFAULT_LOOK; applySettings(); } if (curLook === 'hero') { $('avatarSel').value = S.look; setAvatar(S.look); } drawHero(); },
+      closed: () => {},
+    });
+  } catch (e) { console.error(e); alertHero(); }
+  btns.forEach(b => { b.disabled = false; });
+}
+const alertHero = () => toast('That did not load. Check your internet connection and try again.');
+$('heroHome').onclick = $('heroBtn').onclick = openMyHero; drawHero();
+// from the phone that is the camera to its own big screen. One message holds 4 KB, so it goes in small numbered parts
+const heroMail = {
+  parts: null, got: null,
+  async send(post, times = 1) {
+    const text = JSON.stringify(await (await heroKit()).packRecipe(hero)), id = hero.id, n = Math.ceil(text.length / 3000);
+    for (let t = 0; t < times; t++) for (let i = 0; i < n; i++) { post({ heroPart: [id, i, n, text.slice(i * 3000, (i + 1) * 3000)] }); await new Promise(ok => setTimeout(ok, 120)); }
+  },
+  async receive(p) {
+    if (!Array.isArray(p) || typeof p[0] !== 'string' || !(p[2] > 0 && p[2] <= 40) || !(p[1] >= 0 && p[1] < p[2]) || typeof p[3] !== 'string' || p[3].length > 3000 || p[0] === this.got) return;
+    if (!this.parts || this.parts.id !== p[0]) this.parts = { id: p[0], list: {} };
+    this.parts.list[p[1]] = p[3]; if (Object.keys(this.parts.list).length < p[2]) return;
+    const { list } = this.parts; this.got = p[0]; this.parts = null;
+    try { const h = JSON.parse(Array.from({ length: p[2] }, (_, i) => list[i]).join('')); if (isPerson(h.build) && (await heroKit()).goodRecipe(h)) setAvatar('hero', h); } catch (e) { console.warn('hero from the phone did not arrive whole', e); this.got = null; }
+  },
+};
 
 /* ---------- make a dancer from your photo ----------
    The photo is shrunk here (which also strips its location data), sent to the avatar server, and comes back a few
