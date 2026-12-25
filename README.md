@@ -48,7 +48,7 @@ A class is 6 moves (about 1½ to 2 minutes). At the end you see each move's grad
 - **Scores your real movement:** Move boost still makes the avatar's moves look bigger, but the coach scores what you really did, so it keeps encouraging bigger movement. People who chose "small and gentle" movements in the check-in get a bit more leeway.
 - **Seated or standing:** every move is upper body only. The intro says "If your balance feels unsteady, dance sitting down", and with Seated mode on, the coach sits on a chair too.
 - **Unhurried:** about 4 seconds to watch each move, about 10 seconds to try, and the clock waits for you. Small tremors don't count against you, because the score is averaged over the hold.
-- **Voice and text together:** the coach speaks every instruction and tip (the music dips while it talks), and the same words appear in large text. Turn the voice off with **Coach voice** (key **V**). **Next move** (key **N**) skips a move.
+- **Voice and text together:** the coach speaks every instruction and tip (the music dips while it talks), and the same words appear in large text. The voice is a natural recorded one, free to use, and works on TVs that have no voice of their own. In a class with friends it says 1,080 common first names; any other name is left out of the spoken cheer but stays on the screen. Turn the voice off with **Coach voice** (key **V**). **Next move** (key **N**) skips a move.
 
 This is a fitness and fun product, not a medical one. A real launch should say so and suggest that people check with their care team.
 
@@ -61,9 +61,12 @@ This is a fitness and fun product, not a medical one. A real launch should say s
 ![Six people in one class, with a cheer everyone sees](preview-class-friends.png)
 
 **How to start:**
-- **On a big screen:** open **Use this as the big screen**, scan the code with your phone, choose **Class with friends** and type a name. The class code appears on the big screen. **Invite friends** on the phone sends the link, and **Start the class** on either one begins.
-- **On one device:** choose **Class with friends** on the home page.
-- **Friends** open the link, or type the 6-character code under **Class with friends**, or under **Join a friend's class** on their phone if they use a big screen. They can also join partway.
+- **On a big screen:** open **Use this as the big screen**, scan the code with your phone, choose **Class with friends** and type a name. The phone then shows **Invite friends** and **Start class**.
+- **On a computer or phone:** choose **Class with friends** on the home page and say where you'll watch. A computer can use its own camera or your phone's; a phone can send its camera to a TV or computer by typing that screen's code.
+- **Friends** open the link, which says who invited them, type a name, and join. There are no check-in questions on this path, only "I'll be sitting down". They can also join partway, or type the 6-character code.
+- **Anyone** in the class can press start. There are 12 seconds to put the phone down and find your place.
+
+**One link for good:** your class code is kept in your browser, so friends can save the link and use it every time. **Make a new link** on the **Class with friends** page replaces it. Your name is in the link after the `#`, which browsers don't send to any server.
 
 **Who sees what:**
 
@@ -117,7 +120,7 @@ The dance floor now plays original music that the page makes itself with the bro
 
 ## Built for people who don't get to move much
 
-Before the dancing starts, the big screen asks five questions. Each one has large buttons, no typing, and works with a mouse, touch, or the number keys 1 to 4:
+The first time you start a class on your own or dance on this screen, the page asks five questions. (The big screen and a class with friends skip them; the phone only asks if you'll sit.) Each one has large buttons, no typing, and works with a mouse, touch, or the number keys 1 to 4:
 
 1. **How would you like to dance?** Sitting down / Standing up / A bit of both → turns on **Seated mode**
 2. **How big are your movements today?** Small and gentle / Medium / Big and free → sets **Move boost** (2.5×, 1.5× or off)
