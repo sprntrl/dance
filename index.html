@@ -1004,6 +1004,16 @@ class BodyFilter {
 
 /* ---------- 3D studio ---------- */
 let R; // renderer bundle
+// The therapy studio behind the dancers: a small model plus pictures that already hold all its light and shadow (made in Blender, see studio/README.md), so it costs less to draw than plain lit walls
+let studioFiles = null;
+const loadStudio = () => {
+  if (studioFiles) return studioFiles;
+  const at = f => new URL('studio/' + f, document.baseURI).href, pic = f => new THREE.TextureLoader().loadAsync(at(f));
+  studioFiles = Promise.all([new GLTFLoader().loadAsync(at('studio.glb')), pic('floor.webp'), pic('walls.webp'), pic('things.webp'), pic('light.webp')]);
+  studioFiles.catch(() => {}); // handled where it is shown
+  return studioFiles;
+};
+setTimeout(loadStudio, 1500); // fetch it while the person is still on the home screen
 function buildStudio() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(isTV ? Math.min(devicePixelRatio, 1280 / innerWidth) : isMobile ? 1 : Math.min(devicePixelRatio, 1.5)); // phones: fewer pixels so tracking and drawing keep up
@@ -1015,13 +1025,14 @@ function buildStudio() {
   const controls = new OrbitControls(camera, renderer.domElement);
   Object.assign(controls, { enableDamping: true, enablePan: false, minDistance: 1.5, maxDistance: 7, maxPolarAngle: 1.55, minAzimuthAngle: -0.9, maxAzimuthAngle: 0.9 }); // stay inside the room
   controls.target.set(0, 0.95, 0);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xf0e4d2, 2.6));
+  const fill = new THREE.HemisphereLight(0xffffff, 0xf0e4d2, 2.6); scene.add(fill); // also keeps faces bright against the windows
   const sun = new THREE.DirectionalLight(0xfff6e8, 1.5); sun.position.set(-3, 5.5, 4); sun.castShadow = true; // soft daylight
   sun.shadow.mapSize.setScalar(isMobile || isTV ? 512 : 1024); sun.shadow.radius = 5; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -3.5, right: 3.5, top: 3.5, bottom: -2.5, near: 1, far: 13 }); scene.add(sun);
 
   const matte = (color, o) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, ...o });
-  const put = (geo, mat, x, y, z, parent = scene) => { const me = new THREE.Mesh(geo, mat); me.position.set(x, y, z); me.receiveShadow = true; parent.add(me); return me; };
+  const room = new THREE.Group(); room.visible = false; scene.add(room); // plain painted room, only seen if the studio can't load
+  const put = (geo, mat, x, y, z, parent = room) => { const me = new THREE.Mesh(geo, mat); me.position.set(x, y, z); me.receiveShadow = true; parent.add(me); return me; };
   const box = (w, h, d, mat, x, y, z, parent) => put(new THREE.BoxGeometry(w, h, d), mat, x, y, z, parent);
   const paint = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 8; return tx; };
   const grainOn = (x, w, h) => { x.fillStyle = x.createPattern(window.__grain, 'repeat'); x.fillRect(0, 0, w, h); };
@@ -1048,7 +1059,7 @@ function buildStudio() {
   // window, with daylight falling on the floor
   const pane = paint(256, 320, x => { const g = x.createLinearGradient(0, 0, 0, 320); g.addColorStop(0, '#cfe3dd'); g.addColorStop(0.7, '#eef3e6'); x.fillStyle = g; x.fillRect(0, 0, 256, 320);
     [['#b3cfc0', 215, 26], ['#93b8a6', 252, 18]].forEach(([c, y, a], k) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, 320); for (let i = 0; i <= 256; i += 8) x.lineTo(i, y + a * Math.sin(i / 38 + k * 2)); x.lineTo(256, 320); x.fill(); }); });
-  const win = new THREE.Group(); win.position.set(-2.55, 1.75, BACK); scene.add(win);
+  const win = new THREE.Group(); win.position.set(-2.55, 1.75, BACK); room.add(win);
   put(new THREE.PlaneGeometry(1.7, 1.9), new THREE.MeshBasicMaterial({ map: pane }), 0, 0, 0.012, win).receiveShadow = false;
   for (const [w, h, x, y] of [[1.86, 0.08, 0, 0.98], [1.98, 0.09, 0, -0.98], [0.08, 2, -0.89, 0], [0.08, 2, 0.89, 0], [0.05, 1.9, 0, 0]]) box(w, h, 0.09, trim, x, y, 0.045, win);
   const light = new THREE.MeshBasicMaterial({ color: 0xfff3d8, transparent: true, opacity: 0.3, depthWrite: false });
@@ -1060,6 +1071,21 @@ function buildStudio() {
   const leaf = matte(0x4e8a72), pot = put(new THREE.CylinderGeometry(0.2, 0.14, 0.36, 28), matte(0xc9743f), -3.75, 0.18, BACK + 0.55); pot.castShadow = true;
   for (let k = 0; k < 9; k++) { const a = k * 2.4, tilt = 0.16 + (k % 3) * 0.17, me = put(new THREE.SphereGeometry(1, 14, 10), leaf, -3.75 + Math.sin(a) * tilt * 0.5, 0.75 + (k % 4) * 0.09, BACK + 0.55 + Math.cos(a) * tilt * 0.4); me.scale.set(0.055, 0.42, 0.025); me.rotation.set(Math.cos(a) * tilt, a, -Math.sin(a) * tilt); me.castShadow = true; }
   put(new THREE.SphereGeometry(0.33, 36, 26), matte(0xe9a877, { roughness: 0.6 }), 1.95, 0.33, BACK + 0.75).castShadow = true;
+  // the realistic studio takes the plain room's place
+  const slow = setTimeout(() => { room.visible = true; }, 4000);
+  loadStudio().then(([glb, floor, walls, things, light]) => {
+    clearTimeout(slow);
+    for (const tx of [floor, walls, things]) { tx.flipY = false; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; }
+    const baked = (map, side = THREE.FrontSide) => new THREE.MeshBasicMaterial({ map, side, toneMapped: false }), wallMat = baked(walls);
+    const mats = { floor: baked(floor), shell: wallMat, garden: wallMat, props: baked(things, THREE.DoubleSide) };
+    glb.scene.traverse(o => { if (o.isMesh) o.material = mats[o.name]; });
+    scene.remove(room); room.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+    scene.add(glb.scene);
+    const shade = new THREE.Mesh(new THREE.PlaneGeometry(W * 2, 11), new THREE.ShadowMaterial({ color: 0x3a2a1a, opacity: 0.3 })); // the dancers' shadows on the floor
+    shade.position.set(0, 0.003, BACK + 5.5); shade.rotation.x = -Math.PI / 2; shade.receiveShadow = true; scene.add(shade);
+    light.mapping = THREE.EquirectangularReflectionMapping; light.colorSpace = THREE.SRGBColorSpace;
+    scene.environment = light; scene.environmentIntensity = 0.6; fill.intensity = 1.5; // the room's own light falls on the dancers
+  }).catch(e => { console.warn('studio backdrop not loaded', e); clearTimeout(slow); room.visible = true; });
   // insets = screen space taken by panels (class screen): the camera frames the dancers in the space that is left, and the studio still fills the whole screen
   const resize = () => {
     const w = innerWidth, h = innerHeight, I = R?.insets || { t: 0, r: 0, b: 0, l: 0 }, fw = Math.max(120, w - I.l - I.r), fh = Math.max(120, h - I.t - I.b);

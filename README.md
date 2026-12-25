@@ -24,7 +24,9 @@ The new first door, **Dance class**, is the start of a product for people with P
 
 **Class screen layout:** the dancers stay in full view. Instructions run across the top in a full-width banner: a small label with the move name and "2 of 6", then the coach's instruction or tip in large text, always in full (it wraps to a second line instead of being cut off). The bottom strip only has the countdown and progress bar, **Pause** and **Settings**. There are no progress dots or beat dots during a class. The small camera view sits in the bottom-right corner, and the 3D camera frames both dancers in the space that's left: above the camera view on an upright phone, beside it on a sideways phone. On a sideways phone the camera also moves closer so the dancers stay big.
 
-**Look:** warm beige with a soft paper-like grain, teal for buttons and "yes", orange for the coach and highlights (always with dark text on it). The grain is drawn by the page itself and also covers the studio walls. The colours are at the top of the styles in `index.html`.
+**Look:** warm beige with a soft paper-like grain, teal for buttons and "yes", orange for the coach and highlights (always with dark text on it). The grain is drawn by the page itself. The colours are at the top of the styles in `index.html`.
+
+**The studio:** the dancers move in a realistic therapy studio with an oak floor, tall windows, a barre, wall bars and a piano. Its light is worked out in advance and saved in `studio/`, so phones and TVs draw it easily (about 2 MB, fetched while you are on the home screen). See [studio/README.md](studio/README.md) to change it.
 
 **Type:** Barlow Semi Condensed, a slightly narrow DIN-style font, for nearly everything. The home headline mixes Barlow's wide and condensed cuts.
 
