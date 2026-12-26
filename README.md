@@ -190,17 +190,21 @@ Smart TV browsers vary a lot (some lack WebGL or WebRTC). If yours struggles, us
 
 Tested in Chromium 85 on a computer, with a second browser as the phone and a self-run PeerJS server. Not tested: a real Samsung TV, its remote, its drawing speed, or an iPhone linked to it.
 
-## Put yourself in (your face on a dancer)
+## Put yourself in (a dancer with your face and hair)
 
-**Put yourself in**, on the home page and under **Settings → Your dancer**, takes one camera picture and puts the person's own face on one of the realistic people. It guides them ("Come a little closer", "Face a window or a lamp") and takes the picture by itself after a 3 second countdown, so nobody has to reach for the screen. A photo works too. Then they choose an outfit colour, hair colour and build.
+![Test faces and the dancers made from them](preview-hero.jpg)
 
-**The makeover** is gentle: even studio light instead of the room's, softer shadows under the eyes, a balanced face, and a hero outfit with a gold star. It doesn't slim anyone or make them younger. It keeps their skin colour, correcting only for coloured lamps, and they can adjust it.
+**Put yourself in**, on the home page and under **Settings → Your dancer**, takes one camera picture and makes a dancer with the person's own face and hair. They choose a body (woman or man, and an age), then it guides them ("Come a little closer", "Face a window or a lamp") and takes the picture by itself after a 3 second countdown, so nobody has to reach for the screen. A photo works too. Then they can change the outfit colour, hairstyle, hair colour, glasses and body.
 
-**Privacy:** the picture is worked on in the browser and isn't uploaded. A small face picture, 478 face points and a few colours stay in that browser until they press **Delete my hero**. When a phone is the camera for a big screen, a small face picture goes to that screen, through the room server, which doesn't store it. Friends in a class or a room see the person whose build was chosen, not the face.
+**The head** is built new, in the shape of the person's own: outline and depth come from the face points, the features are painted on from the picture in soft strokes, and the hair's edge, height, width, length and colour come from the hair in the picture. The body is one of the realistic people in plain colours.
 
-How it works is explained at the top of `hero.js`. `people/hero/` holds the face map for each person; to make one for a new person, run `people/hero/build/extract.js`, then `masks.py`, and look at the resulting picture.
+**The makeover** is gentle: even studio light instead of the room's, a balanced face, and a hero outfit with a gold star. It doesn't slim anyone or make them younger. It keeps their skin colour, correcting only for coloured lamps, and they can adjust it.
 
-**Limits:** the hairstyle, body shape, hats and head coverings come from the chosen person, not the picture. Pale hair looks rough on the people with short dark hair. Tested with computer-made faces in a computer browser, including phone to big screen. Not tested: a real person's face, an iPhone, or a TV.
+**Privacy:** the picture is worked on in the browser and isn't uploaded. A small face picture, 468 face points, a coarse map of the hair and a few colours stay in that browser until they press **Delete my hero**. When a phone is the camera for a big screen, these go to that screen, through the room server, which doesn't store them. Friends in a class or a room see the ready-made person whose body was chosen, not the face.
+
+How it works is explained at the top of `hero.js`. When the saved recipe changes shape, raise `v` in `hero.js` and in the two places `index.html` checks it. `people/hero/` holds the face map for each person; to make one for a new person, run `people/hero/build/extract.js`, then `masks.py`, and look at the resulting picture.
+
+**Limits:** curls and tied-up hair aren't recognised, so the person picks those. Hats and head coverings aren't modelled. Strongly coloured light can still tint the hair colour, which can be changed by hand. Not yet tried on a wide range of real faces.
 
 ## Make a dancer from a photo
 

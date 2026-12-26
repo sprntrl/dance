@@ -704,11 +704,11 @@ if (!S.people) { if (S.look === 'neon') S.look = DEFAULT_LOOK; S.people = true; 
 const saveMine = () => { try { localStorage.setItem('gogogo-dancer', JSON.stringify(mine)); } catch (e) {} };
 const dancerUrl = av => `${AVATAR_SERVER}/avatars/${av}.glb`;
 if (S.look === 'mine' && !(AVATAR_SERVER && mine.av)) S.look = DEFAULT_LOOK;
-// your own face on one of the people, made from one camera picture on this device (see hero.js). The recipe stays in this browser
+// a dancer with your own face and hair, made from one camera picture on this device (see hero.js). The recipe stays in this browser
 let hero = null;
-try { const h = JSON.parse(localStorage.getItem('gogogo-hero') || 'null'); if (h && isPerson(h.build)) hero = h; } catch (e) {}
+try { const h = JSON.parse(localStorage.getItem('gogogo-hero') || 'null'); if (h && h.v === 2 && isPerson(h.build)) hero = h; else if (h) localStorage.removeItem('gogogo-hero'); } catch (e) {}
 if (S.look === 'hero' && !hero) S.look = DEFAULT_LOOK;
-const heroKit = () => import('./hero.js');
+const heroKit = () => import('./hero.js?v=2'); // the number goes up when recipes change, so a stored old copy isn't used with a new page
 if (params.has('seated')) S.seated = params.get('seated') === '1';
 // Move boost (making small moves bigger on screen) is switched off for now: accuracy first. An old saved boost becomes the
 // class's "move size", which only makes scoring kinder. ?boost=2.5 still turns it on for testing
@@ -1398,7 +1398,7 @@ function dispose(group) {
     for (const m of [].concat(o.material)) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); }
   });
 }
-// kind: a person's id | hero (your face on one of them; file = the recipe) | neon (the simple teal figure; the name stays so rooms still work with older copies of the page) | robot | file (a .glb picked by the user) | mine (made from a photo; id = whose dancer, yours unless a phone sent one)
+// kind: a person's id | hero (your own face and hair on the body of one of them; file = the recipe) | neon (the simple teal figure; the name stays so rooms still work with older copies of the page) | robot | file (a .glb picked by the user) | mine (made from a photo; id = whose dancer, yours unless a phone sent one)
 async function setAvatar(kind, file, id = mine.av) {
   const load = ++avatarLoad; curLook = kind; curAv = kind === 'mine' ? id : null; if (kind === 'hero') file = curHero = file || hero;
   if (avatar && avatar !== neon) { R.slots[0].remove(avatar.group); dispose(avatar.group); }
@@ -1418,7 +1418,7 @@ async function setAvatar(kind, file, id = mine.av) {
   }
 }
 window.__setAvatar = setAvatar;
-const lookForFriends = () => curLook === 'hero' ? curHero.build : curLook; // friends see the person whose build you chose, never your face
+const lookForFriends = () => curLook === 'hero' ? curHero.build : curLook; // friends see the ready-made person whose body you chose, never your face
 // the friend's dancer: the person they picked, the simple figure in orange, the Robot, or the one made from their photo (loaded from our avatar server
 // by id, never from an address they send). A .glb file of their own can't be sent, so it shows as the Robot
 let partnerAv = null, partnerNeon = null, partnerLook;
@@ -2787,7 +2787,7 @@ const QUESTIONS = [
     { label: 'Teal figure', sub: 'A simple, friendly shape', set: { look: 'neon' } } ] },
 ];
 const BPM_NAME = { 80: 'calm', 110: 'groovy', 128: 'upbeat', 140: 'high energy' };
-const MY_HERO = { label: 'Me, as a hero', sub: 'Your own face', set: { look: 'hero' } };
+const MY_HERO = { label: 'Me, as a hero', sub: 'Your own face and hair', set: { look: 'hero' } };
 const MY_DANCER = { label: 'My dancer', sub: 'Made from your photo', set: { look: 'mine' } };
 function runWelcome(done) {
   const looks = QUESTIONS[QUESTIONS.length - 1].opts;
@@ -2827,7 +2827,7 @@ function runWelcome(done) {
 }
 $('askBtn').onclick = () => runWelcome();
 
-/* ---------- put yourself in: your face on a dancer, made on this device (hero.js) ---------- */
+/* ---------- put yourself in: a dancer with your face and hair, made on this device (hero.js) ---------- */
 const photoNote = () => S.look === 'hero' ? 'The camera picture stays on this phone. The big screen gets your movement and the small face picture on your hero.' : 'Your picture stays on this phone.';
 function drawHero() {
   $('heroHome').textContent = $('heroBtn').textContent = hero ? 'My hero' : 'Put yourself in';
@@ -2837,8 +2837,8 @@ async function openMyHero() {
   const v = $('vid'), btns = [$('heroHome'), $('heroBtn')]; btns.forEach(b => { b.disabled = true; });
   try {
     (await heroKit()).openHero({
-      T: THREE, GLTFLoader, vision: () => import('@mediapipe/tasks-vision'), wasm: MP_WASM, people: PEOPLE, url: id => `people/${id}.glb`, pic: id => `people/${id}.jpg`,
-      recipe: hero, build: isPerson(S.look) && S.profileDone ? S.look : null, live: v.srcObject?.active ? v : null, // iPhones allow one camera at a time, so share it if you're already dancing
+      T: THREE, GLTFLoader, vision: () => import('@mediapipe/tasks-vision'), wasm: MP_WASM, url: id => `people/${id}.glb`,
+      recipe: hero, live: v.srcObject?.active ? v : null, // iPhones allow one camera at a time, so share it if you're already dancing
       save: h => {
         h = { ...h, id: Date.now().toString(36) };
         try { localStorage.setItem('gogogo-hero', JSON.stringify(h)); } catch (e) { return false; }
