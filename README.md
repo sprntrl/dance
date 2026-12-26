@@ -15,7 +15,7 @@ The page has six ways in:
 
 ## Dance class: a coach, critiques, points and belts (built for Parkinson's)
 
-The new first door, **Dance class**, is the start of a product for people with Parkinson's. An orange **Coach** figure stands beside your avatar. For each move it:
+The new first door, **Dance class**, is the start of a product for people with Parkinson's. A **Coach** (a realistic person) stands beside your dancer. For each move it:
 
 1. **Shows you:** the coach takes the pose and the card (and the coach's voice) explains it, e.g. "Open wings: stretch both arms wide to the sides at shoulder height. Open your chest."
 2. **Watches you:** you get about 10 seconds. A bar shows how close you are. The clock pauses while the camera can't see you.
@@ -50,7 +50,7 @@ A class is 6 moves (about 1½ to 2 minutes). At the end you see each move's grad
 - **Scores your real movement:** Move boost still makes the avatar's moves look bigger, but the coach scores what you really did, so it keeps encouraging bigger movement. People who chose "small and gentle" movements in the check-in get a bit more leeway.
 - **Seated or standing:** every move is upper body only. The intro says "If your balance feels unsteady, dance sitting down", and with Seated mode on, the coach sits on a chair too.
 - **Unhurried:** about 4 seconds to watch each move, about 10 seconds to try, and the clock waits for you. Small tremors don't count against you, because the score is averaged over the hold.
-- **Voice and text together:** the coach speaks every instruction and tip (the music dips while it talks), and the same words appear in large text. Turn the voice off with **Coach voice** (key **V**). **Next move** (key **N**) skips a move.
+- **Voice and text together:** the coach speaks every instruction and tip (the music dips while it talks), and the same words appear in large text. The voice is a natural recorded one, free to use, and works on TVs that have no voice of their own. In a class with friends it says 1,080 common first names; any other name is left out of the spoken cheer but stays on the screen. Turn the voice off with **Coach voice** (key **V**). **Next move** (key **N**) skips a move.
 
 This is a fitness and fun product, not a medical one. A real launch should say so and suggest that people check with their care team.
 
@@ -63,9 +63,12 @@ This is a fitness and fun product, not a medical one. A real launch should say s
 ![Six people in one class, with a cheer everyone sees](preview-class-friends.png)
 
 **How to start:**
-- **On a big screen:** open **Use this as the big screen**, scan the code with your phone, choose **Class with friends** and type a name. The class code appears on the big screen. **Invite friends** on the phone sends the link, and **Start the class** on either one begins.
-- **On one device:** choose **Class with friends** on the home page.
-- **Friends** open the link, or type the 6-character code under **Class with friends**, or under **Join a friend's class** on their phone if they use a big screen. They can also join partway.
+- **On a big screen:** open **Use this as the big screen**, scan the code with your phone, choose **Class with friends** and type a name. The phone then shows **Invite friends** and **Start class**.
+- **On a computer or phone:** choose **Class with friends** on the home page and say where you'll watch. A computer can use its own camera or your phone's; a phone can send its camera to a TV or computer by typing that screen's code.
+- **Friends** open the link, which says who invited them, type a name, and join. There are no check-in questions on this path, only "I'll be sitting down". They can also join partway, or type the 6-character code.
+- **Anyone** in the class can press start. There are 12 seconds to put the phone down and find your place.
+
+**One link for good:** your class code is kept in your browser, so friends can save the link and use it every time. **Make a new link** on the **Class with friends** page replaces it. Your name is in the link after the `#`, which browsers don't send to any server.
 
 **Who sees what:**
 
@@ -81,7 +84,7 @@ A shared cheer comes after every second move, or after every move with 4 or more
 
 **How it works:** every screen connects to the [room server](room-server/README.md) and scores its own dancer. Besides body points (12 times a second), it shares the name, whether you are seated or resting, your belt level, and whether you have finished the move and earned a star. The belt level is used only to pick the moves and isn't shown to anyone.
 
-**Limits:** friends appear as simple figures in different colours, not the Robot or a photo dancer. Points and belts are saved in the browser that shows the class, so on a TV they belong to the TV.
+**Limits:** friends appear as the person they picked, or as a simple figure in their own colour if they use the Robot, a photo dancer or their own file. Points and belts are saved in the browser that shows the class, so on a TV they belong to the TV.
 
 **Testing:** `?class=CODE&test=mimic` (or `test=fake`) joins with a test dancer. `window.__class.group()` shows the class state. Tested in headless Chrome against a local copy of the server: three people through a whole class, a phone page driving a TV-layout screen, the leader dropping out, joining late, resting, a full class, and six people on Chromium 85. Not tested: real homes, real phones or a real TV.
 
@@ -119,13 +122,13 @@ The dance floor now plays original music that the page makes itself with the bro
 
 ## Built for people who don't get to move much
 
-Before the dancing starts, the big screen asks five questions. Each one has large buttons, no typing, and works with a mouse, touch, or the number keys 1 to 4:
+The first time you start a class on your own or dance on this screen, the page asks five questions. (The big screen and a class with friends skip them; the phone only asks if you'll sit.) Each one has large buttons, no typing, and works with a mouse, touch, or the number keys:
 
 1. **How would you like to dance?** Sitting down / Standing up / A bit of both → turns on **Seated mode**
 2. **How big are your movements today?** Small and gentle / Medium / Big and free → sets **Move boost** (2.5×, 1.5× or off)
 3. **How do you like to feel the beat?** Show me with lights / Lights and sound / I just listen → turns on **Beat cues**
 4. **What music makes you want to move?** Calm / Groovy / Upbeat / High energy → sets the beat speed (80, 110, 128 or 140 BPM)
-5. **Pick your dancer:** Teal figure or Robot
+5. **Pick your dancer:** Frank, Ruth, George, Maya, James, Anna, or the simple teal figure. They are realistic people from Microsoft's free Rocketbox library (MIT licence). See [`people/`](people/README.md). The Robot is still in Settings
 
 A summary screen confirms the setup ("You're all set") before you go in. Answers are saved only in that browser, and nothing is sent anywhere. That's a useful point when you talk to clinics and care settings. You can run the questions again any time with **Check-in questions**, or change each setting from the bottom bar.
 
@@ -188,6 +191,18 @@ Smart TV browsers vary a lot (some lack WebGL or WebRTC). If yours struggles, us
 **On a TV (built for a 2022 Samsung, Chromium 85):** the page notices it is on a TV and shows one door, the big screen, and skips the check-in questions. Classes work there too, chosen on the phone. The remote's arrows move between buttons, OK presses and Back goes back. The status chip shows how fast the TV is drawing (`picture 30 fps`); under 24 it softens the picture, then drops shadows. If something breaks, the message appears on the TV itself so you can photograph it. Add `?tv=1` to see this layout on a computer. Browsers without import maps load three.js from `vendor/` (see `vendor/README.md`).
 
 Tested in Chromium 85 on a computer, with a second browser as the phone and a self-run PeerJS server. Not tested: a real Samsung TV, its remote, its drawing speed, or an iPhone linked to it.
+
+## Put yourself in (your face on a dancer)
+
+**Put yourself in**, on the home page and under **Settings → Your dancer**, takes one camera picture and puts the person's own face on one of the realistic people. It guides them ("Come a little closer", "Face a window or a lamp") and takes the picture by itself after a 3 second countdown, so nobody has to reach for the screen. A photo works too. Then they choose an outfit colour, hair colour and build.
+
+**The makeover** is gentle: even studio light instead of the room's, softer shadows under the eyes, a balanced face, and a hero outfit with a gold star. It doesn't slim anyone or make them younger. It keeps their skin colour, correcting only for coloured lamps, and they can adjust it.
+
+**Privacy:** the picture is worked on in the browser and isn't uploaded. A small face picture, 478 face points and a few colours stay in that browser until they press **Delete my hero**. When a phone is the camera for a big screen, a small face picture goes to that screen, through the room server, which doesn't store it. Friends in a class or a room see the person whose build was chosen, not the face.
+
+How it works is explained at the top of `hero.js`. `people/hero/` holds the face map for each person; to make one for a new person, run `people/hero/build/extract.js`, then `masks.py`, and look at the resulting picture.
+
+**Limits:** the hairstyle, body shape, hats and head coverings come from the chosen person, not the picture. Pale hair looks rough on the people with short dark hair. Tested with computer-made faces in a computer browser, including phone to big screen. Not tested: a real person's face, an iPhone, or a TV.
 
 ## Make a dancer from a photo
 

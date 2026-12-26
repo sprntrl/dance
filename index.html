@@ -6,6 +6,13 @@
 <meta name="theme-color" content="#f4ece0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>GoGoGo</title>
+<!-- what a shared link looks like in a message -->
+<meta name="description" content="Move together from your own homes. One coach, up to 6 friends, sitting or standing.">
+<meta property="og:title" content="Join a GoGoGo class">
+<meta property="og:description" content="Move together from your own homes. One coach, up to 6 friends, sitting or standing.">
+<meta property="og:image" content="https://sprntrl.github.io/dance/preview-class-friends.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600&family=Barlow+Condensed:wght@600&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
 <script>
@@ -186,6 +193,14 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 .field.codef input{text-transform:uppercase;letter-spacing:.12em}
 .field small{display:block;margin-top:5px;font-weight:400;font-size:16px;color:var(--dim)}
 .err{color:var(--warn)!important;font-weight:600;margin:0 0 12px!important}.err:empty{display:none}
+.picks legend{padding:0;margin-bottom:8px;font-weight:600;font-size:18px}
+#cdSteps{margin:0 0 18px;padding:14px 18px 2px;border-radius:14px;background:#e9ddcb;font-size:18px}#cdSteps ol{margin:0 0 14px;padding-left:1.2em}
+.small{font-size:16px!important;margin:14px 0 0!important}
+.textbtn{min-height:44px;padding:4px 6px;border:0;background:none;color:var(--teal);font-weight:600;text-decoration:underline}
+#phLobby{flex:1 1 100%;max-width:460px;padding:16px 18px;border-radius:20px;background:var(--card);color:var(--ink)}
+#phLobby h3{margin:0;font-size:22px}#phLobby p{margin:4px 0 12px;font-size:17px;color:var(--dim)}
+#phLobby .row{display:flex;gap:10px}#phLobby .row button{flex:1;min-height:56px;font-size:18px;font-weight:600}
+#phone #phLobby button.main{background:var(--teal);color:#fff;border:0}
 #cdJoinForm{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
 #cdJoinForm .field{flex:1 1 200px;margin:0}#cdJoinForm button{min-height:56px;padding:10px 26px;background:var(--orange);border:0;font-weight:600}
 .picks{display:grid;gap:8px;margin:0 0 18px;padding:0;border:0;text-align:left}
@@ -203,6 +218,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 .wprog{display:flex;gap:8px;margin-bottom:22px}.wprog i{height:8px;flex:1;border-radius:8px;background:var(--line)}.wprog i.done{background:var(--orange)}.wprog i.on{background:var(--teal)}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
 .opt{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:120px;padding:24px;border-radius:22px;background:var(--card);border:2px solid var(--line)}
+.opt.who{padding:16px}.opt.who img{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--line)}
 .opt b{font-family:'Barlow Semi Condensed',sans-serif;font-size:clamp(21px,2.4vw,26px);font-weight:600;display:flex;align-items:center;gap:12px}
 .opt span{color:var(--dim);font-size:17px}
 .opt kbd{font:600 15px 'Barlow Semi Condensed',sans-serif;min-width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:var(--line);color:var(--ink)}
@@ -245,7 +261,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #phoneStatus{font-weight:600;font-size:20px;line-height:1.35}
 #phoneStart{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2;display:grid;place-items:center;padding:24px;text-align:center;overflow:auto;background:var(--grain),var(--bg);color:var(--ink)}
 #phoneStart>div{width:min(420px,100%)}
-#phoneStart h2{font-size:34px;line-height:1.1;margin-bottom:12px}#phoneStart p{color:var(--dim);font-size:19px;max-width:32ch;margin:0 auto 24px}#phone #phoneStart .bigbtn{color:#fff}#phone #phStartClass{background:var(--teal);color:#fff;border:0;font-weight:600}
+#phoneStart h2{font-size:34px;line-height:1.1;margin-bottom:12px}#phoneStart p{color:var(--dim);font-size:19px;max-width:32ch;margin:0 auto 24px}#phone #phoneStart .bigbtn{color:#fff}
 #codeForm{display:flex;gap:8px}
 #codeForm input{flex:1;text-transform:uppercase;letter-spacing:.15em}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -302,6 +318,8 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
 #home .lede{margin:0;font-size:21px;line-height:1.4;color:var(--dim);max-width:36ch}
 #home .go{min-height:64px;padding:14px 34px;border:0;border-radius:16px;background:var(--teal);color:#fff;font-size:23px;font-weight:600}
 #home .go:hover{background:#185a57}
+#home .gos{display:flex;flex-wrap:wrap;gap:12px}
+#home .go.second{background:var(--card);color:var(--teal);border:2px solid var(--teal)}#home .go.second:hover{background:#d5e5e0}
 #home h2{font-size:30px}
 .ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
 .ways button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:22px;border:1px solid transparent;border-radius:20px;text-align:left;font-weight:400;color:var(--dim)}
@@ -345,7 +363,7 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
 /* on a TV: big targets, a focus ring you can see from the sofa, and only the door that works without a camera */
 .tv button:focus,.tv select:focus{outline:6px solid var(--orange)!important;outline-offset:4px}
 .tv #home .in{min-height:80vh;justify-content:center}
-.tv #home h2,.tv .ways,.tv #roomForm{display:none}
+.tv #home h2,.tv .ways,.tv #roomForm,.tv #home .go.second{display:none}
 .tv #home .go{font-size:32px;min-height:84px;padding:18px 44px}
 .tv #home .lede{font-size:28px}
 .tv #homeBelt{display:none}.tv #home .note{font-size:22px}
@@ -387,12 +405,12 @@ if (window.__isTV) {
 <body>
 
 <section id="home"><div class="in">
-  <header><div class="logo">GoGoGo</div><button id="makeHome" class="hidden">Make a dancer from your photo</button></header>
+  <header><div class="logo">GoGoGo</div><span><button id="heroHome">Put yourself in</button> <button id="makeHome" class="hidden">Make a dancer from your photo</button></span></header>
   <div class="hero">
     <div>
       <h1><span>Move</span> the way you&nbsp;move</h1>
       <p class="lede">Sit or stand, big or small. A dancer on screen follows you, and a coach keeps you company.</p>
-      <button class="go" id="mainGo" data-go="class">Start a class</button>
+      <div class="gos"><button class="go" id="mainGo" data-go="class">Start a class</button><button class="go second" data-go="friends">Class with friends</button></div>
       <div id="homeBelt"></div>
     </div>
     <svg viewBox="0 0 640 440" role="img" aria-label="A sunny workout studio. A teal figure sits on a chair with arms open wide, next to an orange coach doing the same move standing up.">
@@ -418,11 +436,10 @@ if (window.__isTV) {
   </div>
   <h2>Other ways to join in</h2>
   <div class="ways">
-    <button data-go="friends"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="9" r="5"/><path d="M11 23c0-5 4-8 9-8s9 3 9 8"/><circle cx="8" cy="24" r="4"/><circle cx="32" cy="24" r="4"/><path d="M2 36c0-5 2-7 6-7s6 2 6 7M26 36c0-5 2-7 6-7s6 2 6 7"/></svg><b>Class with friends</b>Up to 6 homes, one coach. Your tips stay on your screen.</button>
-    <button data-go="local"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="32" height="21" rx="3"/><path d="M14 34h12M20 28v6"/></svg><b>Move on this screen</b>Free movement, no coach. Uses this device's camera.</button>
-    <button data-go="duo"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="12" r="5"/><circle cx="27" cy="12" r="5"/><path d="M4 33c0-8 4-12 9-12s7 3 7 6c0-3 2-6 7-6s9 4 9 12"/></svg><b>Move with a friend</b>Two homes, one studio. They never see your camera.</button>
     <button data-go="screen"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="34" height="23" rx="3"/><path d="M13 35h14M16 18l4-4 4 4M20 14v9"/></svg><b>Use this as the big screen</b>For a TV or computer. Your phone is the camera.</button>
     <button data-go="phone"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="11" y="3" width="18" height="34" rx="4"/><circle cx="20" cy="17" r="4.5"/><path d="M18 32h4"/></svg><b>Use this phone as the camera</b>Type the code from the big screen. No video is sent.</button>
+    <button data-go="local"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="32" height="21" rx="3"/><path d="M14 34h12M20 28v6"/></svg><b>Move on this screen</b>Free movement, no coach. Uses this device's camera.</button>
+    <button data-go="duo"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="12" r="5"/><circle cx="27" cy="12" r="5"/><path d="M4 33c0-8 4-12 9-12s7 3 7 6c0-3 2-6 7-6s9 4 9 12"/></svg><b>Move with a friend</b>Two homes, one studio. They never see your camera.</button>
   </div>
   <form id="roomForm"><label for="roomIn">Got a code from a friend?</label><input id="roomIn" maxlength="6" placeholder="Code" autocomplete="off"><button>Join them</button></form>
   <p class="note" id="fileNote"></p>
@@ -441,10 +458,19 @@ if (window.__isTV) {
     <h2 id="cdTitle">Class with friends</h2>
     <p id="cdHelp"></p>
     <label class="field">Your name in class<input id="cdName" maxlength="14" autocomplete="nickname"><small>Everyone in the class sees this. A nickname is fine.</small></label>
+    <label class="seatpick"><input type="checkbox" id="cdSeat">I'll be sitting down</label>
+    <fieldset class="picks" id="cdWhere"><legend>Where will you watch?</legend>
+      <label><input type="radio" name="where" value="here"><span id="cdHere"></span></label>
+      <label><input type="radio" name="where" value="two"><span id="cdTwo"></span></label>
+    </fieldset>
+    <div id="cdSteps" class="hidden">
+      <ol><li>On the TV or computer, open <b id="cdUrl"></b></li><li>Choose <b>Use this as the big screen</b></li><li>Type its code below</li></ol>
+      <label class="field codef">Code on the big screen<input id="cdScreen" maxlength="5" autocomplete="off"></label>
+    </div>
     <p class="err" id="cdErr" role="alert"></p>
-    <button class="bigbtn" id="cdGo">Make a new class</button>
-    <div id="cdJoinForm"><label class="field codef">Or join with a class code<input id="cdCode" maxlength="6" autocomplete="off" placeholder="6 characters"></label><button type="button" id="cdJoin">Join</button></div>
-    <p id="cdBig" class="hidden">Using a TV or computer as your screen? Open this page there, choose <b>Use this as the big screen</b>, and scan its code with your phone.</p>
+    <button class="bigbtn" id="cdGo"></button>
+    <p id="cdSame" class="small">Your invite link stays the same every time. <button type="button" id="cdNew" class="textbtn">Make a new link</button></p>
+    <div id="cdJoinForm"><label class="field codef">Got a class code from a friend?<input id="cdCode" maxlength="6" autocomplete="off" placeholder="6 characters"></label><button type="button" id="cdJoin">Join them</button></div>
     <div class="wnav"><button type="button" id="cdBack">← Home</button></div>
   </form>
 </section>
@@ -575,12 +601,20 @@ if (window.__isTV) {
         <button id="cueBtn" aria-pressed="false">See the beat: off</button>
         <h4>Your dancer</h4>
         <select id="avatarSel" aria-label="Your dancer">
+          <option value="frank">Dancer: Frank</option>
+          <option value="ruth">Dancer: Ruth</option>
+          <option value="george">Dancer: George</option>
+          <option value="maya">Dancer: Maya</option>
+          <option value="james">Dancer: James</option>
+          <option value="anna">Dancer: Anna</option>
           <option value="neon">Dancer: Teal figure</option>
           <option value="robot">Dancer: Robot</option>
+          <option value="hero" hidden>Dancer: Me, as a hero</option>
           <option value="mine" hidden>Dancer: My dancer</option>
           <option value="file">Dancer: load a 3D file (.glb)…</option>
         </select>
         <input type="file" id="glbFile" accept=".glb,.gltf" class="hidden">
+        <button id="heroBtn">Put yourself in</button>
         <button id="makeBtn" class="hidden">Make a dancer from a photo</button>
         <button id="ikBtn" aria-pressed="true">Match my hands and feet: on</button>
         <h4>Camera and screen</h4>
@@ -604,7 +638,7 @@ if (window.__isTV) {
   </div>
   <div id="phoneStart" class="hidden"><div>
     <h2>This phone is the camera</h2>
-    <p>Choose what to do on the big screen. Your picture stays on this phone.</p>
+    <p id="phHelp">Choose what to do on the big screen. Your picture stays on this phone.</p>
     <fieldset class="picks" id="phPicks" aria-label="What to do on the big screen">
       <label><input type="radio" name="pick" value="solo">Class on my own</label>
       <label class="online"><input type="radio" name="pick" value="new">Class with friends</label>
@@ -613,14 +647,13 @@ if (window.__isTV) {
     </fieldset>
     <label class="field codef hidden" id="phCodeRow">Class code<input id="phCode" maxlength="6" autocomplete="off"></label>
     <label class="field hidden" id="phNameRow">Your name in class<input id="phName" maxlength="14" autocomplete="nickname"><small>Everyone in the class sees this. A nickname is fine.</small></label>
-    <label class="seatpick"><input type="checkbox" id="phSeat">I'll be sitting down</label>
+    <label class="seatpick" id="phSeatRow"><input type="checkbox" id="phSeat">I'll be sitting down</label>
     <p class="err" id="phErr" role="alert"></p>
     <button class="bigbtn" id="phoneGo">Start camera</button>
   </div></div>
   <div id="phoneBottom">
+    <div id="phLobby" class="hidden"><h3 id="phWho"></h3><p id="phTip"></p><div class="row"><button id="phShare">Invite friends</button><button id="phStartClass">Start class</button></div></div>
     <button id="pback">← Home</button>
-    <button id="phShare" class="hidden">Invite friends</button>
-    <button id="phStartClass" class="hidden">Start the class</button>
     <button id="fitPhone" class="hidden" aria-pressed="false">Fit my whole body: off</button>
     <button id="flipCam">Switch camera</button>
   </div>
@@ -646,6 +679,13 @@ const AVATAR_SERVER = '';
 // With it, the phone and the big screen each connect to that server, so they can be on different networks.
 // While this is empty they link directly to each other through PeerJS, which some networks block.
 const ROOM_SERVER = 'https://gogogo-rooms.paisleymedia-9b4.workers.dev';
+// the realistic people you can dance as (see people/README.md). A friend's page is told only the id
+const PEOPLE = [
+  { id: 'frank', name: 'Frank', sub: 'Grey hair, tweed jacket' }, { id: 'ruth', name: 'Ruth', sub: 'Glasses, red jacket' },
+  { id: 'george', name: 'George', sub: 'Grey shirt, tan trousers' }, { id: 'maya', name: 'Maya', sub: 'Dark hair, white tunic' },
+  { id: 'james', name: 'James', sub: 'Denim jacket' }, { id: 'anna', name: 'Anna', sub: 'Green top, jeans' },
+];
+const isPerson = v => PEOPLE.some(p => p.id === v), DEFAULT_LOOK = PEOPLE[Math.floor(Math.random() * PEOPLE.length)].id; // until you pick, so a class of new friends isn't six Franks
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 // iPads, and iPhones set to "Request Desktop Website", say they are a Mac; Macs have no touch screen, so touch gives them away
 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -653,15 +693,22 @@ const isTV = window.__isTV;
 const isMobile = isIOS || /Android/i.test(navigator.userAgent);
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const S = { seated: false, boost: 1, cues: false, bpm: 80, look: 'neon', profileDone: false, musicVol: 0.6, ik: true, fit: false };
+const S = { seated: false, boost: 1, cues: false, bpm: 80, look: DEFAULT_LOOK, profileDone: false, musicVol: 0.6, ik: true, fit: false, people: false };
 try { Object.assign(S, JSON.parse(localStorage.getItem('gogogo-settings') || '{}')); } catch (e) {}
 // the dancer made from your photo: job = your private key to it, av = the id a friend's screen can load
 const isId = v => typeof v === 'string' && /^[0-9a-f]{32}$/.test(v);
 const mine = { job: null, av: null };
 try { const m = JSON.parse(localStorage.getItem('gogogo-dancer') || '{}'); if (isId(m.job)) mine.job = m.job; if (isId(m.av)) mine.av = m.av; } catch (e) {}
+// before there were people, everyone started as the teal figure: move them to a person once. They can still pick the figure
+if (!S.people) { if (S.look === 'neon') S.look = DEFAULT_LOOK; S.people = true; }
 const saveMine = () => { try { localStorage.setItem('gogogo-dancer', JSON.stringify(mine)); } catch (e) {} };
 const dancerUrl = av => `${AVATAR_SERVER}/avatars/${av}.glb`;
-if (S.look === 'mine' && !(AVATAR_SERVER && mine.av)) S.look = 'neon';
+if (S.look === 'mine' && !(AVATAR_SERVER && mine.av)) S.look = DEFAULT_LOOK;
+// your own face on one of the people, made from one camera picture on this device (see hero.js). The recipe stays in this browser
+let hero = null;
+try { const h = JSON.parse(localStorage.getItem('gogogo-hero') || 'null'); if (h && isPerson(h.build)) hero = h; } catch (e) {}
+if (S.look === 'hero' && !hero) S.look = DEFAULT_LOOK;
+const heroKit = () => import('./hero.js');
 if (params.has('seated')) S.seated = params.get('seated') === '1';
 // Move boost (making small moves bigger on screen) is switched off for now: accuracy first. An old saved boost becomes the
 // class's "move size", which only makes scoring kinder. ?boost=2.5 still turns it on for testing
@@ -723,7 +770,7 @@ function demoBody(t) { // procedural groove: the test dancer, and the base stanc
   const set = (i, x, y, z) => P[i].set(x, y, z);
   set(23, 0.11, 0, 0); set(24, -0.11, 0, 0);
   set(11, 0.19 + sway, 0.5, 0); set(12, -0.19 + sway, 0.5, 0);
-  set(0, sway, 0.7, 0.1); set(7, 0.075 + sway, 0.67, 0); set(8, -0.075 + sway, 0.67, 0);
+  set(0, sway, 0.668, 0.1); set(7, 0.075 + sway, 0.67, 0); set(8, -0.075 + sway, 0.67, 0);
   for (const i of [1, 2, 3]) set(i, 0.03 + sway, 0.71, 0.08); for (const i of [4, 5, 6]) set(i, -0.03 + sway, 0.71, 0.08);
   set(9, 0.02 + sway, 0.65, 0.09); set(10, -0.02 + sway, 0.65, 0.09);
   const arm = (sh, el, wr, side, ph) => {
@@ -762,7 +809,7 @@ function restBody(t, seated) {
   const shY = 0.5 + up; set(11, 0.19 + shX, shY - tilt * 0.6, breath * 0.004); set(12, -0.19 + shX, shY + tilt * 0.6, breath * 0.004);
   const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(nod, yaw, 0, 'YXZ')), neck = new THREE.Vector3(shX, shY + 0.1, 0);
   const face = (i, x, y, z) => P[i].set(x, y, z).applyQuaternion(turn).add(neck);
-  face(0, 0, 0.1, 0.1); face(7, 0.075, 0.07, 0); face(8, -0.075, 0.07, 0); face(9, 0.02, 0.05, 0.09); face(10, -0.02, 0.05, 0.09);
+  face(0, 0, 0.068, 0.1); face(7, 0.075, 0.07, 0); face(8, -0.075, 0.07, 0); face(9, 0.02, 0.05, 0.09); face(10, -0.02, 0.05, 0.09);
   for (const i of [1, 2, 3]) face(i, 0.03, 0.11, 0.08); for (const i of [4, 5, 6]) face(i, -0.03, 0.11, 0.08);
   [[11, 13, 15, 1], [12, 14, 16, -1]].forEach(([sh, el, wr, sx], k) => { // arms hang loose with a soft elbow, or rest in the lap
     const ease = settle(t + 3 + k * 5, 13, 2.5, n => rnd(n, 4 + k)) * 0.05;
@@ -1172,7 +1219,8 @@ function makeFigure(pal = FIGURE_SELF) {
   const a = new THREE.Vector3(), mtx = new THREE.Matrix4(), q = new THREE.Quaternion();
   const seg = (me, p1, p2, r) => { a.subVectors(p2, p1); const L = a.length(); me.position.copy(p1).addScaledVector(a, 0.5); me.quaternion.setFromUnitVectors(Y, a.normalize()); me.scale.set(r, L, r); };
   const basis = (x, up) => { const X = x.clone().normalize(), Z = new THREE.Vector3().crossVectors(X, up).normalize(), Yv = new THREE.Vector3().crossVectors(Z, X); return q.setFromRotationMatrix(mtx.makeBasis(X, Yv, Z)).clone(); };
-  function update(P) {
+  function update(F) {
+    const P = F.P;
     for (const [i, j, rad, me] of bones) seg(me, P[i], P[j], rad);
     for (const [i, me] of joints) me.position.copy(P[i]);
     for (const [ix, me] of hands) me.position.set(0, 0, 0).add(P[ix[0]]).add(P[ix[1]]).add(P[ix[2]]).divideScalar(3);
@@ -1205,9 +1253,10 @@ const BONE_NAMES = {
 };
 const norm = s => s.toLowerCase().replace(/^j_bip_l_/, 'left').replace(/^j_bip_r_/, 'right').replace(/^j_bip_c_/, '').replace(/^.*mixamorig\d*/, '').replace(/^(def|org)[-_]/, '').replace(/[\s_:.\-]/g, '');
 
-function rigFromGLB(gltf) {
-  const root = new THREE.Group(), inner = gltf.scene; root.add(inner);
-  const all = []; inner.traverse(o => { if (o.isBone) all.push(o); if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } });
+// person: one of the realistic people, whose eyelids and fingers are known to work, so they blink and relax their hands
+function rigFromGLB(gltf, person = false) {
+  const rig = { fist: false }, root = new THREE.Group(), inner = gltf.scene; root.add(inner);
+  const all = []; inner.traverse(o => { if (o.isBone) all.push(o); if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; if (person && o.material.alphaTest > 0) o.material.alphaToCoverage = true; } }); // soft hair edges
   const by = {};
   for (const [k, names] of Object.entries(BONE_NAMES)) by[k] = all.find(b => names.includes(norm(b.name)));
   // VRM files (VRoid, Tripo's "vrm" export) say which node is which bone, whatever the names are
@@ -1250,6 +1299,23 @@ function rigFromGLB(gltf) {
     b.quaternion.copy(q1.invert()).multiply(q2.multiply(restNow)); b.updateMatrixWorld(true);
   };
   let standHip = null;
+  // ---- small signs of life: a blink every few seconds, and fingers that hang a little curled (or close into fists) ----
+  const lids = [], fingers = []; let blinkAt = 0, grip = 0.16;
+  if (person) {
+    for (const b of all) if (/^(Left|Right)Lid$/.test(b.name)) { const top = b.position.clone(); lids.push([b, top, b.parent.worldToLocal(b.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, -0.0125, 0.002))).sub(top)]); }
+    for (const S2 of ['Left', 'Right']) {
+      const at = n => all.find(b => b.name === S2 + 'Hand' + n)?.getWorldPosition(new THREE.Vector3()); if (!at('Index1') || !at('Pinky1')) continue;
+      const across = at('Index1').sub(at('Pinky1')).normalize().multiplyScalar(S2 === 'Left' ? -1 : 1);
+      for (const b of all) if (b.name.startsWith(S2 + 'Hand') && /(Index|Middle|Ring|Pinky)\d$/.test(b.name)) fingers.push([b, across.clone().applyQuaternion(restW.get(b.parent).clone().invert())]);
+    }
+  }
+  function alive() {
+    const now = performance.now() / 1000; if (now > blinkAt + 0.2) blinkAt = now + 2.5 + Math.random() * 3.5;
+    const shut = Math.max(0, 1 - Math.abs(now - blinkAt - 0.09) / 0.09);
+    for (const [b, top, down] of lids) b.position.copy(top).addScaledVector(down, shut);
+    grip += ((rig.fist ? 1.35 : 0.16) - grip) * 0.12;
+    for (const [b, axis] of fingers) b.quaternion.copy(q2.setFromAxisAngle(axis, grip)).multiply(rest.get(b));
+  }
   // ---- inverse kinematics: measured once on the rest pose ----
   const wp = b => b.getWorldPosition(new THREE.Vector3());
   const lenOf = (...bs) => bs.reduce((s, b, i) => i ? s + wp(bs[i - 1]).distanceTo(wp(b)) : 0, 0);
@@ -1258,7 +1324,7 @@ function rigFromGLB(gltf) {
   const ankleY = Math.max(0.02, Math.min(wp(by.lFoot).y, wp(by.rFoot).y));
   const restFoot = kid.lFoot ? wp(kid.lFoot).sub(wp(by.lFoot)).normalize() : new THREE.Vector3(0, -0.4, 1).normalize();
   const userLen = { arm: [0.55, 0.55], leg: [0.86, 0.86] };
-  const plant = [{ lock: null }, { lock: null }];
+  const plant = [0, 1].map(() => ({ lock: null, dx: 0, dz: 0, flat: 1 }));
   // two-bone IK: bend b1/b2 so the end bone reaches T, with the middle joint bending toward pole
   function twoBone(b1, b2, end, T, pole) {
     const A = wp(b1), a = A.distanceTo(wp(b2)), b = wp(b2).distanceTo(wp(end));
@@ -1285,21 +1351,23 @@ function rigFromGLB(gltf) {
       const st = plant[i], down = T.y < ankleY + 0.04;
       T.y = Math.max(T.y, ankleY);
       if (down && !seated) {
-        if (!st.lock) st.lock = T.clone();
+        if (!st.lock) { st.lock = T.clone(); st.lock.x += st.dx; st.lock.z += st.dz; }
         const off = Math.hypot(T.x - st.lock.x, T.z - st.lock.z);
         if (st.step || off > 0.14) { st.lock.lerp(T, 0.3); st.step = off > 0.02; }
-        T.x = st.lock.x; T.z = st.lock.z;
-      } else st.lock = null;
+        st.dx = st.lock.x - T.x; st.dz = st.lock.z - T.z;
+      } else { st.lock = null; st.dx *= 0.85; st.dz *= 0.85; } // a lifting foot eases off its spot instead of jumping
+      T.x += st.dx; T.z += st.dz; st.flat += ((down ? 1 : 0) - st.flat) * 0.18;
       const pole = A.clone().addScaledVector(P[kn].clone().sub(P[hp]), k).add(new THREE.Vector3(0, 0, 0.3));
       if (!twoBone(b1, b2, f, T, pole)) return;
-      const fd = P[toe].clone().sub(P[an]);
-      if (down) { const h = Math.hypot(restFoot.x, restFoot.z); fd.y = 0; if (fd.lengthSq() < 1e-6) fd.set(0, 0, 1); fd.normalize().multiplyScalar(h); fd.y = restFoot.y; }
-      aim(f, fk, fd);
+      const fd = P[toe].clone().sub(P[an]).normalize(), h = Math.hypot(restFoot.x, restFoot.z), fl = fd.clone().setY(0); // on the floor the sole lies flat
+      if (fl.lengthSq() < 1e-6) fl.set(0, 0, 1); fl.normalize().multiplyScalar(h).setY(restFoot.y);
+      aim(f, fk, fd.lerp(fl, st.flat));
     });
   }
   function update(F) {
     const P = F.local;
     for (const b of all) b.quaternion.copy(rest.get(b));
+    alive();
     const sm = P[11].clone().add(P[12]).multiplyScalar(0.5), hm = P[23].clone().add(P[24]).multiplyScalar(0.5), up = sm.clone().sub(hm);
     const Rh = basis(P[23].clone().sub(P[24]), up), Rc0 = basis(P[11].clone().sub(P[12]), up);
     const Rc = Rh.angleTo(Rc0) > 0.8 ? Rh.clone().slerp(Rc0, 0.8 / Rh.angleTo(Rc0)) : Rc0; // spine twists at most ~45°
@@ -1336,47 +1404,63 @@ function rigFromGLB(gltf) {
     inner.updateMatrixWorld(true);
   }
   const prevQ = new Map(), steady = new Set([by.hips, ...spine, by.neck, by.head, by.lHand, by.rHand].filter(Boolean));
-  return { group: root, update, bones: by };
+  return Object.assign(rig, { group: root, update, bones: by });
 }
 
 /* ---------- avatars on stage ---------- */
-let avatar = null, neon = null, curLook = null, curAv = null, avatarLoad = 0;
-// kind: neon (the simple teal figure; the name stays so rooms still work with older copies of the page) | robot | file (a .glb picked by the user) | mine (made from a photo; id = whose dancer, yours unless a phone sent one)
+let avatar = null, neon = null, curHero = null, curLook = null, curAv = null, avatarLoad = 0;
+// a realistic person, ready for the stage. small: lighter pictures, for the back row. paint(gltf): change its textures first
+async function loadPerson(id, { small = false, paint } = {}) {
+  const gltf = await new GLTFLoader().loadAsync(`people/${id}${small ? '-small' : ''}.glb`);
+  if (paint) await paint(gltf);
+  return rigFromGLB(gltf, true);
+}
+const loadRig = async url => rigFromGLB(await new GLTFLoader().loadAsync(url));
+// the simple figure stands in while a dancer loads, but only if that takes a while, so it doesn't flash up every time
+function standIn(fig, ms = 3000) { fig.group.visible = false; const w = setTimeout(() => { fig.group.visible = true; }, ms); return () => clearTimeout(w); }
+function dispose(group) {
+  group.traverse(o => {
+    if (!o.isMesh) return; o.geometry.dispose(); o.skeleton?.dispose();
+    for (const m of [].concat(o.material)) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); }
+  });
+}
+// kind: a person's id | hero (your face on one of them; file = the recipe) | neon (the simple teal figure; the name stays so rooms still work with older copies of the page) | robot | file (a .glb picked by the user) | mine (made from a photo; id = whose dancer, yours unless a phone sent one)
 async function setAvatar(kind, file, id = mine.av) {
-  const load = ++avatarLoad; curLook = kind; curAv = kind === 'mine' ? id : null;
-  if (avatar && avatar !== neon) R.slots[0].remove(avatar.group);
+  const load = ++avatarLoad; curLook = kind; curAv = kind === 'mine' ? id : null; if (kind === 'hero') file = curHero = file || hero;
+  if (avatar && avatar !== neon) { R.slots[0].remove(avatar.group); dispose(avatar.group); }
   if (!neon) { neon = makeFigure(); R.slots[0].add(neon.group); }
-  neon.group.visible = kind === 'neon'; avatar = neon; applySettings();
+  setAvatar.slow?.(); neon.group.visible = true; avatar = neon; applySettings();
   if (kind === 'neon') return;
-  const url = kind === 'robot' ? ROBOT_GLB : kind === 'mine' ? dancerUrl(id) : URL.createObjectURL(file);
+  const done = setAvatar.slow = standIn(neon);
   try {
     chip('Loading avatar…');
-    const gltf = await new GLTFLoader().loadAsync(url);
-    if (load !== avatarLoad) return; // another dancer was picked while this one loaded
-    const rig = rigFromGLB(gltf); R.slots[0].add(rig.group); avatar = rig; neon.group.visible = false; applySettings();
+    const rig = await (isPerson(kind) ? loadPerson(kind) : kind === 'hero' ? loadPerson(file.build, { paint: async g => (await heroKit()).paintHero(THREE, g, file.build, file) }) : loadRig(kind === 'robot' ? ROBOT_GLB : kind === 'mine' ? dancerUrl(id) : URL.createObjectURL(file)));
+    if (load !== avatarLoad) return dispose(rig.group); // another dancer was picked while this one loaded
+    done(); R.slots[0].add(rig.group); avatar = rig; neon.group.visible = false; applySettings();
   } catch (e) {
     if (load !== avatarLoad) return;
-    console.error(e); neon.group.visible = true; avatar = neon; curLook = 'neon'; curAv = null; $('avatarSel').value = 'neon';
+    done(); console.error(e); neon.group.visible = true; avatar = neon; curLook = 'neon'; curAv = null; $('avatarSel').value = 'neon';
     chip('Avatar did not load: ' + (e.message || e).toString().slice(0, 160));
   }
 }
 window.__setAvatar = setAvatar;
-// the friend's dancer: the simple figure in orange, the Robot, or the one made from their photo (loaded from our avatar server
+const lookForFriends = () => curLook === 'hero' ? curHero.build : curLook; // friends see the person whose build you chose, never your face
+// the friend's dancer: the person they picked, the simple figure in orange, the Robot, or the one made from their photo (loaded from our avatar server
 // by id, never from an address they send). A .glb file of their own can't be sent, so it shows as the Robot
 let partnerAv = null, partnerNeon = null, partnerLook;
 async function setPartnerAvatar(look, av) {
-  const url = look === 'mine' && AVATAR_SERVER && isId(av) ? dancerUrl(av) : look === 'robot' || look === 'mine' ? ROBOT_GLB : null;
+  const url = look === 'mine' && AVATAR_SERVER && isId(av) ? dancerUrl(av) : look === 'robot' || look === 'mine' ? ROBOT_GLB : isPerson(look) ? look : null; // url: an address, or a person's id
   if (url === partnerLook) return; partnerLook = url;
   if (!partnerNeon) { partnerNeon = makeFigure(FIGURE_FRIEND); R.slots[1].add(partnerNeon.group); }
-  if (partnerAv && partnerAv !== partnerNeon) R.slots[1].remove(partnerAv.group);
-  partnerAv = partnerNeon; partnerNeon.group.visible = true;
+  if (partnerAv && partnerAv !== partnerNeon) { R.slots[1].remove(partnerAv.group); dispose(partnerAv.group); }
+  setPartnerAvatar.slow?.(); partnerAv = partnerNeon; partnerNeon.group.visible = true;
   if (!url) return;
+  const done = setPartnerAvatar.slow = standIn(partnerNeon);
   try {
-    const gltf = await new GLTFLoader().loadAsync(url);
-    if (partnerLook !== url) return;
-    const rig = rigFromGLB(gltf);
-    R.slots[1].add(rig.group); partnerAv = rig; partnerNeon.group.visible = false;
-  } catch (e) { console.warn('friend avatar did not load', e); }
+    const rig = await (isPerson(url) ? loadPerson(url) : loadRig(url));
+    if (partnerLook !== url) return dispose(rig.group);
+    done(); R.slots[1].add(rig.group); partnerAv = rig; partnerNeon.group.visible = false;
+  } catch (e) { if (partnerLook === url) { done(); partnerNeon.group.visible = true; } console.warn('friend avatar did not load', e); }
 }
 
 /* ---------- pose tracking ---------- */
@@ -1542,6 +1626,7 @@ const music = (() => {
   return {
     unlock() { try { init(); if (ctx.state !== 'running') ctx.resume(); } catch (e) {} },
     get ready() { return !!ctx && ctx.state === 'running'; },
+    get ctx() { return ctx; },
     get name() { return style().name; },
     start(tempo) {
       this.unlock(); if (!ctx) return; if (own) return this.playOwn();
@@ -1565,6 +1650,63 @@ const music = (() => {
     },
     // beat position for the lights and foot taps; null when the loop is not playing
     beat() { return playing && !own && ctx && ctx.state === 'running' ? beatNow() : null; },
+  };
+})();
+
+/* ---------- the coach's voice: recorded clips of a natural voice, in the voice/ folder ----------
+   Nothing is sent anywhere to make the speech. voice/README.md says how to record a new or changed line. A line without
+   a clip, or a clip that can't load in time, is spoken by the browser's own voice instead. */
+const clipKey = text => text.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// "Raj_99", "RajPatel" and "raj p" are all said as "Raj"
+const nameKey = name => (name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/([a-z])([A-Z])/g, '$1 $2').match(/[A-Za-z]+/) || [''])[0].toLowerCase();
+const coachVoice = (() => {
+  const DIR = 'voice/', clips = new Map(), log = [];
+  let list = null, turn = 0, until = 0, now = [], next = null;
+  const getList = () => list || (list = fetch(DIR + 'list.json').then(r => { if (!r.ok) throw r.status; return r.json(); })
+    .then(l => ({ lines: new Set(l.lines), names: new Set(l.names) })).catch(() => { list = null; return { lines: new Set(), names: new Set() }; }));
+  function clip(path) { // the file as it is, turned into sound only when it is needed (sound takes much more memory)
+    if (!clips.has(path)) clips.set(path, fetch(DIR + path + '.mp3').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).catch(e => { clips.delete(path); throw e; }));
+    return clips.get(path);
+  }
+  const quiet = () => { until = 0; music.volume(S.musicVol); };
+  const loud = secs => { until = performance.now() + secs * 1000; music.volume(S.musicVol * 0.35); }; // music dips while the coach talks
+  function finished(id) { if (id !== turn) return; quiet(); now = []; const n = next; next = null; if (n) say(n); }
+  function stop() {
+    turn++; next = null; window.speechSynthesis?.cancel();
+    for (const { src, g } of now) try { g.gain.setTargetAtTime(0, music.ctx.currentTime, 0.015); src.stop(music.ctx.currentTime + 0.08); } catch (e) {}
+    now = []; if (until) quiet();
+  }
+  function browserSay(text, id) {
+    log.push(['browser', text]); if (!window.speechSynthesis) return finished(id);
+    const u = new SpeechSynthesisUtterance(text); u.rate = 0.95; u.volume = 1;
+    u.onstart = () => { if (id === turn) loud(2 + text.length * 0.09); }; u.onend = u.onerror = () => finished(id);
+    speechSynthesis.speak(u);
+  }
+  // parts: the recorded sentences that make up the line, if it isn't one clip. name: someone to call by name first
+  async function say({ text, parts = [text], name }) {
+    stop(); const id = turn; until = performance.now() + 3500; // counts as talking while the clip loads
+    try {
+      const bufs = await Promise.race([(async () => {
+        const l = await getList(), keys = parts.map(clipKey); if (!keys.every(k => l.lines.has(k))) throw 'not recorded';
+        const n = name && nameKey(name), files = [...(n && l.names.has(n) ? ['names/' + n] : []), ...keys]; // a name we don't have is left out: it is on the screen
+        while (!music.ready) { if (id !== turn) throw 'stopped'; await new Promise(ok => setTimeout(ok, 50)); } // sound can take a moment to start after the first tap
+        return Promise.all(files.map(async f => { const data = (await clip(f)).slice(0); return new Promise((ok, no) => music.ctx.decodeAudioData(data, ok, no)); }));
+      })(), new Promise((_, no) => setTimeout(no, 2500, 'too slow'))]);
+      if (id !== turn) return;
+      const ctx = music.ctx; let t = ctx.currentTime + 0.03; const t0 = t;
+      now = bufs.map(b => { const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; src.connect(g).connect(ctx.destination); src.start(t); t += b.duration; return { src, g }; });
+      now[now.length - 1].src.onended = () => finished(id);
+      loud(t - t0 + 0.5); log.push(['clip', text, bufs.length, +(t - t0).toFixed(2)]);
+    } catch (e) { if (id === turn) browserSay(text, id); }
+  }
+  return {
+    say, stop, log,
+    get busy() { return performance.now() < until; },
+    after(line) { if (this.busy) next = line; else say(line); }, // wait for the sentence being said
+    async prepare(texts) { // fetch what this class will need, in order and a few at a time
+      const l = await getList(), q = [...new Set(texts.map(clipKey))].filter(k => l.lines.has(k));
+      await Promise.all([1, 2, 3, 4].map(async () => { while (q.length) await clip(q.shift()).catch(() => {}); }));
+    },
   };
 })();
 
@@ -1629,7 +1771,7 @@ function startStage() {
     const latScale = duo.active || cls.active ? 0.35 : 1; // two dancers share the floor, so each drifts less side to side
     const o = { seated: S.seated, boost: S.boost, tap: true, pulse: cue.pulse, count, beat: beatT, latScale };
     const F = you.run(live, latest, () => packetToBody(latest, mirror), t, o);
-    avatar.update(avatar === neon ? F.P : F);
+    avatar.update(F);
     const worldFeet = (P, sl) => [29, 30, 31, 32].map(i => P[i].clone().setX(P[i].x + R.slots[sl].position.x));
     const feet = worldFeet(F.P, 0);
     R.tags[0].position.x = F.lat;
@@ -1638,14 +1780,14 @@ function startStage() {
     if (lesson.active || cls.active) { // dance class: the coach demonstrates beside you and watches your real (unboosted) movement
       lesson.tick(t, live ? latest : null);
       const posing = lesson.posing, Fc = lesson.glide.run(posing ? lesson.i : 'rest', lesson.filt.run(lesson.coachBody(beatT, t), t, { seated: S.seated, boost: 1, tap: posing, pulse: cue.pulse, count, beat: posing ? beatT : null }), t, 0.9);
-      lesson.av.update(Fc.P); R.tags[1].position.x = Fc.lat; feet.push(...worldFeet(Fc.P, 1)); cue.partnerSeated = S.seated;
+      lesson.av.fist = posing && /fist/i.test(lesson.moves[lesson.i]?.say); lesson.av.update(Fc); R.tags[1].position.x = Fc.lat; feet.push(...worldFeet(Fc.P, 1)); cue.partnerSeated = S.seated;
     }
     if (withFriend) {
       const pm = duo.partnerMe || {}, plive = duo.pkt && performance.now() - duo.pktAt < 1500;
       cue.partnerSeated = !!pm.seated;
       const po = { seated: !!pm.seated, boost: 1, tap: true, pulse: cue.pulse, count, beat: beatT, latScale };
       const Fp = duo.follow.run(plive, duo.pkt, () => packetToBody(duo.pkt, mirror), t, po);
-      if (partnerAv) partnerAv.update(partnerAv === partnerNeon ? Fp.P : Fp);
+      if (partnerAv) partnerAv.update(Fp);
       R.tags[1].position.x = Fp.lat; feet.push(...worldFeet(Fp.P, 1));
       duo.partnerLive = plive;
     }
@@ -1748,7 +1890,9 @@ function joinRoom(code, as, on, name) {
 }
 
 /* ---------- big screen (receives pose data through the room server, or over WebRTC via PeerJS) ---------- */
-function goScreen() {
+let preset = null; // what was already chosen on this computer, for when the phone arrives
+function goScreen(want) {
+  preset = want && want.pick ? { ...want, n: 'preset' } : null;
   sourceLabel = 'waiting for a phone';
   toPhone = () => {}; startStage(); show($('join')); show($('classBtn'));
   openScreenRoom();
@@ -1761,22 +1905,22 @@ function phoneAsks(h) {
   const code = isClassCode(h.code) ? h.code : null;
   if (h.pick === 'solo') { if (!lesson.active || cls.active) { cls.leave(); soloClass(); } }
   else if (h.pick === 'free') { cls.leave(); endClass(); }
-  else if ((h.pick === 'new' || (h.pick === 'join' && code)) && ROOM_SERVER) { if (cls.active && (h.pick === 'new' || cls.code === code)) return cls.tellPhone(); cls.leave(); cls.open(code || newCode(6), String(h.name || ''), !!code); }
+  else if ((h.pick === 'new' || (h.pick === 'join' && code)) && ROOM_SERVER) { if (cls.active && (!code || cls.code === code)) return cls.tellPhone(); cls.leave(); cls.open(code || newCode(6), String(h.name || ''), h.pick === 'join'); }
 }
 function openScreenRoom() {
   const code = newCode(), note = $('joinNote'), WAITING = 'Your dancer is ready and waiting. Connect a phone to start.';
   $('code').textContent = code;
-  const joinUrl = location.origin + location.pathname + '?mode=phone&code=' + code + keepTest();
+  const joinUrl = location.origin + location.pathname + '?mode=phone&code=' + code + (preset ? '&set=1' : isClassCode(invitedTo) ? '&class=' + invitedTo : '') + keepTest(); // set=1: nothing left to ask on the phone
   if (location.protocol === 'https:' && window.qrcode) {
     const qr = qrcode(0, 'M'); qr.addData(joinUrl); qr.make(); $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   } else { show($('qr'), false); note.textContent = 'On the phone, open the hosted copy of this page, tap Use this phone, and type this code.'; }
-  const receive = d => { if (d && d.hello) phoneAsks(d.hello); else if (d && d.act === 'start') cls.start(); else if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { sourceLabel = 'from phone'; latest = d; latestAt = performance.now(); cls.sendPose(d); } };
+  const receive = d => { if (d && d.hello) phoneAsks(d.hello); else if (d && d.act === 'start') cls.start(); else if (d && d.heroPart) heroMail.receive(d.heroPart); else if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { sourceLabel = 'from phone'; latest = d; latestAt = performance.now(); cls.sendPose(d); } };
   const arrived = () => { sourceLabel = 'phone connected, step into its view'; show($('join'), false); };
   if (ROOM_SERVER) {
     let had = false;
     toPhone = m => link.send(m);
     const link = joinRoom(code, 'screen', {
-      room: r => { note.textContent = WAITING; if (r.phone && !had) { arrived(); cls.tellPhone(); } else if (!r.phone && had) { sourceLabel = 'phone disconnected'; show($('join')); } had = r.phone; },
+      room: r => { note.textContent = WAITING; if (r.phone && !had) { arrived(); if (preset) phoneAsks(preset); cls.tellPhone(); } else if (!r.phone && had) { sourceLabel = 'phone disconnected'; show($('join')); } had = r.phone; },
       data: receive, lost: () => { note.textContent = 'Reconnecting to the internet…'; },
       closed: c => { if (c === 4409) openScreenRoom(); else note.textContent = 'The connection closed. Reload to try again.'; }, // 4409: someone has this code, pick another
     });
@@ -1823,14 +1967,14 @@ const duo = {
   chipText() { return this.connected ? (this.partnerLive ? '<b>♥</b> Dancing with your friend' : '<b>♥</b> Friend connected (their camera can\'t see them yet)') : 'Waiting for your friend'; },
   send(m) { if (this.conn && this.conn.open) try { this.conn.send(m); } catch (e) {} },
   sendPose(pkt) { const now = performance.now(); if (!pkt || !this.connected || now - this.lastPose < 20) return; this.lastPose = now; this.send({ t: 'p', at: pkt.at, w: pkt.w, h: pkt.h, s: pkt.s }); },
-  sendMe() { this.send({ t: 'me', seated: S.seated, boost: S.boost, ...(curLook === 'mine' && avatar !== neon ? { look: 'mine', av: curAv } : { look: avatar && avatar !== neon ? 'robot' : 'neon' }) }); },
+  sendMe() { this.send({ t: 'me', seated: S.seated, boost: S.boost, ...(curLook === 'mine' && avatar !== neon ? { look: 'mine', av: curAv } : { look: isPerson(lookForFriends()) ? lookForFriends() : avatar && avatar !== neon ? 'robot' : 'neon' }) }); },
   sendClock() { if (this.role === 'host') this.send({ t: 'clock', beat: music.beat() ?? stageBeat, bpm: S.bpm }); },
   styleChanged() { if (!this.connected) return; if (this.role === 'host') this.sendClock(); else this.send({ t: 'style', bpm: S.bpm }); },
   onData(m) {
     if (!m || typeof m !== 'object') return;
     this.lastHeard = performance.now();
     if (m.t === 'p' && Array.isArray(m.w) && m.w.length === 132) { this.pkt = m; this.pktAt = this.lastHeard; }
-    else if (m.t === 'me') { this.partnerMe = m; setPartnerAvatar(['robot', 'mine'].includes(m.look) ? m.look : 'neon', m.av); }
+    else if (m.t === 'me') { this.partnerMe = m; setPartnerAvatar(['robot', 'mine'].includes(m.look) || isPerson(m.look) ? m.look : 'neon', m.av); }
     else if (m.t === 'ping') this.send({ t: 'pong', a: m.a });
     else if (m.t === 'pong') { this.rtts.push(performance.now() - m.a); if (this.rtts.length > 6) this.rtts.shift(); }
     else if (m.t === 'clock' && this.role === 'guest' && isFinite(m.beat) && [80, 110, 128, 140].includes(m.bpm)) {
@@ -2049,8 +2193,8 @@ function coachPose(mv) {
 const mirrorP = P => P.map((_, i) => P[SWAP[i]].clone().setX(-P[SWAP[i]].x));
 function scoreMove(mv, pkt, K) {
   const body = packetToBody(pkt, false), V = body.V;
-  if (Math.min(V[11], V[12]) < 0.4) return { s: null, tip: 'I need to see your head and chest' };
-  if ([13, 14, 15, 16].some(i => V[i] < 0.35)) return { s: null, tip: "Move back so I can see both hands" };
+  if (Math.min(V[11], V[12]) < 0.4) return { s: null, tip: UNSEEN[1] };
+  if ([13, 14, 15, 16].some(i => V[i] < 0.35)) return { s: null, tip: UNSEEN[2] };
   const M = measure(body.P); let min = 1, sum = 0, worst = null, wv = 2;
   for (const c of mv.checks) {
     const v = c.f(M), d = v < c.min ? c.min - v : v > c.max ? v - c.max : 0, sc = Math.max(0, 1 - d / (c.tol * K));
@@ -2064,8 +2208,16 @@ const LIVE_PRAISE = ['Yes! Hold it there', 'Beautiful, keep holding', "That's it
 const NEAR = ['Nearly! ', 'Think big! ', 'So close. ', 'Good, now '];
 const DONE_SAY = { Perfect: ['Perfect! Textbook move', 'Perfect! You nailed it', 'Perfect! That was beautiful'], Great: ['Great job! Really close', 'Great! Nearly perfect'],
   Good: ['Good work! You are getting there', 'Good! Now make it bigger'], 'Nice try': ['Nice try. Keep at it', 'Good effort. Keep going'], Skipped: ['Skipped. On to the next one'] };
+const WELCOME = 'Welcome to class. Copy the coach, move big, and take your time. If your balance feels unsteady, dance sitting down.';
+const UNSEEN = ["I can't see you. Move into view", 'I need to see your head and chest', 'Move back so I can see both hands'], MISSED = "I couldn't see you that time. Move into view";
+const beltSay = b => `Congratulations! You earned your ${BELTS[b].name} belt!`, pointsSay = n => `You earned ${n} points.`;
 const FIGURE_COACH = FIGURE_FRIEND;
 const lc = s => s ? s[0].toLowerCase() + s.slice(1) : s;
+const nearly = (lead, tip) => tip.includes('!') ? tip : lead + lc(tip), moveSay = mv => `${mv.name}. ${mv.say}`;
+// everything the coach can say. Each line has a clip in voice/, recorded from __class.lines(): record again after changing any wording
+const moveLines = mv => [moveSay(mv), ...mv.checks.flatMap(c => [c.lo, c.hi]).filter(Boolean).flatMap(t => [t, ...NEAR.map(n => nearly(n, t))])];
+const classLines = () => [WELCOME, 'Your turn!', ...LIVE_PRAISE, ...UNSEEN, MISSED, ...Object.values(DONE_SAY).flat(), 'Match the coach', ...NEAR.map(n => nearly(n, 'Match the coach')), 'Class complete.'];
+const allLines = () => [...new Set([...classLines(), ...MOVES.flatMap(moveLines), ...BELTS.slice(1).map((_, i) => beltSay(i + 1)), ...Array.from({ length: 191 }, (_, i) => pointsSay(i * 5)), EVERYONE, ...Object.values(SHOUT_SAY).flat()])];
 
 const lesson = {
   active: false, held: false, voice: true,
@@ -2073,7 +2225,7 @@ const lesson = {
   hold(on) { // in a class with friends the class goes on, so pausing means taking a rest
     this.held = on; const b = $('pauseBtn'), w = on ? 'Continue' : cls.active ? 'Rest' : 'Pause'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', w); b.lastElementChild.textContent = w;
     b.querySelector('path').setAttribute('d', on ? 'M5 3l12 7-12 7z' : 'M4 3h4v14H4zM12 3h4v14h-4z');
-    if (on) window.speechSynthesis?.cancel(); this.render(true); this.fit();
+    if (on) coachVoice.stop(); this.render(true); this.fit();
   },
   phase: 'idle', moves: [], results: [], i: 0, pt: 0, filt: new BodyFilter(), glide: new Glide(), av: null,
   diff() {
@@ -2088,18 +2240,19 @@ const lesson = {
     this.begin();
     this.go('intro');
     this.tip(b ? `Welcome back, ${BELTS[b].name} belt` : 'Copy the coach. Move big.', 'say');
-    this.say(`Welcome to class. Copy the coach, move big, and take your time. If your balance feels unsteady, dance sitting down.`);
+    this.say(WELCOME, true);
   },
   begin() { // fresh scores and the class screen, for this.moves
     this.hold(false); Object.assign(this, { active: true, i: 0, results: [], streak: 0, earned: 0, startPts: prog.pts, d: this.diff() });
     show($('coach')); show($('cTop')); show($('classEnd'), false); $('stage').classList.add('classmode');
     $('pip').classList.remove('big'); // the small camera view stays in the corner so you can check yourself; tap it to make it big
     requestAnimationFrame(frameStage);
+    if (this.voice) coachVoice.prepare([...classLines(), ...this.moves.flatMap(moveLines)]);
   },
   go(ph) {
     this.phase = ph; this.pt = 0; const mv = this.moves[this.i];
-    if (ph === 'watch') { this.tip(mv.cue, 'say'); this.say(`${mv.name}. ${mv.say}`, true); }
-    if (ph === 'try') { Object.assign(this, { tt: 0, holdRun: 0, best: 0, samples: [], lastTalk: 0, cur: null }); this.tip('Your turn!', 'good'); this.say('Your turn!'); }
+    if (ph === 'watch') { this.tip(mv.cue, 'say'); this.say(moveSay(mv), true); }
+    if (ph === 'try') { Object.assign(this, { tt: 0, holdRun: 0, best: 0, samples: [], lastTalk: 0, cur: null }); this.tip('Your turn!', 'good'); if (this.voice) coachVoice.after({ text: 'Your turn!' }); }
     this.render(true);
   },
   tip(text, kind) { // one line only: long text shrinks a little to fit rather than wrapping over the dancers
@@ -2107,13 +2260,10 @@ const lesson = {
     el.textContent = text; el.className = kind || ''; this.fit();
   },
   fit() { requestAnimationFrame(frameStage); }, // the text wraps in full now; just re-frame the dancers below it
-  say(text, force) {
-    if (!this.voice || !window.speechSynthesis) return;
-    const now = performance.now(); if (!force && (text === this.lastSaid && now - this.saidAt < 6000 || now - this.saidAt < 3000)) return;
-    this.lastSaid = text; this.saidAt = now;
-    const u = new SpeechSynthesisUtterance(text); u.rate = 0.95; u.volume = 1;
-    u.onstart = () => music.volume(S.musicVol * 0.35); u.onend = u.onerror = () => music.volume(S.musicVol); // music dips while the coach talks
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  say(text, force, more) { // more: { parts, name } when the line isn't one clip
+    if (!this.voice) return;
+    const now = performance.now(); if (!force && (coachVoice.busy || text === this.lastSaid && now - this.saidAt < 6000 || now - this.saidAt < 3000)) return; // tips never cut the coach off
+    this.lastSaid = text; this.saidAt = now; coachVoice.say({ text, ...more });
   },
   get posing() { return !!this.moves[this.i] && (this.phase === 'watch' || this.phase === 'try'); },
   coachBody(beat, t) {
@@ -2132,11 +2282,12 @@ const lesson = {
       if (this.phase === 'result' && this.pt > 3 && cls.waiting()) this.tip('Rest a moment while the others finish', 'say');
       return this.render();
     }
-    if (this.phase === 'intro' && this.pt > 4) return this.go('watch');
-    if (this.phase === 'watch' && this.pt > 4) return this.go('try');
+    const said = !coachVoice.busy || this.pt > 14; // let the coach finish explaining
+    if (this.phase === 'intro' && this.pt > 4 && said) return this.go('watch');
+    if (this.phase === 'watch' && this.pt > 4 && said) return this.go('try');
     if (this.phase === 'result' && this.pt > 3.2) { this.i++; return this.i < this.moves.length ? this.go('watch') : this.end(); }
     if (this.phase !== 'try') return this.render();
-    const r = pkt ? scoreMove(mv, pkt, d.K) : { s: null, tip: "I can't see you. Move into view" };
+    const r = pkt ? scoreMove(mv, pkt, d.K) : { s: null, tip: UNSEEN[0] };
     this.cur = r.s;
     if (r.s != null) { // the clock only runs while you are in view
       this.tt += dt;
@@ -2148,7 +2299,7 @@ const lesson = {
       this.lastTalk = this.pt;
       if (r.s == null) { this.tip(r.tip, 'warn'); this.say(r.tip); }
       else if (r.s >= 0.9) { const p = pickOne(LIVE_PRAISE); this.tip(p, 'good'); this.say(p); }
-      else { const tp = r.tip || 'Match the coach', p = r.s >= 0.7 && !tp.includes('!') ? pickOne(NEAR) + lc(tp) : tp; this.tip(p, 'fix'); this.say(p); }
+      else { const tp = r.tip || 'Match the coach', p = r.s >= 0.7 ? nearly(pickOne(NEAR), tp) : tp; this.tip(p, 'fix'); this.say(p); }
     }
     if (this.holdRun >= d.hold) return this.finish(Math.max(this.best, 0.9));
     if (this.tt >= d.win) return this.finish(this.best, r.tip);
@@ -2162,7 +2313,7 @@ const lesson = {
     prog.pts += pts; this.earned += pts; if (g.name === 'Perfect') prog.perfects++; prog.bestStreak = Math.max(prog.bestStreak, this.streak); saveProg();
     this.results.push({ mv: this.moves[this.i], g: g.name, pts });
     if (cls.active) cls.finished(skipped ? 'away' : score >= 0.75 ? 'star' : 'go');
-    const line = skipped && cls.active && !this.skipping ? "I couldn't see you that time. Move into view" : pickOne(DONE_SAY[g.name]);
+    const line = skipped && cls.active && !this.skipping ? MISSED : pickOne(DONE_SAY[g.name]);
     this.tip(line, g.name === 'Perfect' || g.name === 'Great' ? 'good' : 'fix');
     this.say(line, true);
     toast(`${g.name}${pts ? ` +${pts}` : ''}${bonus ? ` (streak ×${this.streak})` : ''}`);
@@ -2179,24 +2330,23 @@ const lesson = {
     $('ceList').innerHTML = this.results.map(r => `<li><span>${r.mv.name}</span><b class="g-${r.g.replace(' ', '')}">${r.g}</b><span>+${r.pts}</span></li>`).join('') +
       `<li class="tot"><span>This class</span><b>${this.results.filter(r => r.g === 'Perfect').length} perfect</b><span>+${this.earned}</span></li>`;
     $('ceBar').innerHTML = bl.html;
-    $('ceAgain').textContent = cls.active && !cls.leading ? 'Back to the class room' : 'Another class';
     show($('classEnd')); $('ceAgain').focus();
-    this.say(up ? `Congratulations! You earned your ${BELTS[after].name} belt!` : `Class complete. You earned ${this.earned} points.`, true);
+    if (up) this.say(beltSay(after), true); else { const parts = ['Class complete.', pointsSay(this.earned)]; this.say(parts.join(' '), true, { parts }); }
   },
   render(force) {
     const now = performance.now(); if (!force && now - (this.drawn || 0) < 100) return; this.drawn = now;
     const mv = this.moves[this.i]; if (!mv) return; // no class yet
     $('cName').textContent = this.phase === 'cheer' ? 'To the whole class' : this.phase === 'intro' ? `${BELTS[beltOf(prog.pts)].name} belt` : `${mv.name} · ${Math.min(this.i + 1, this.moves.length)} of ${this.moves.length}`;
     const trying = this.phase === 'try', watching = this.phase === 'watch' || this.phase === 'intro', bar = $('cScore');
-    bar.style.width = trying && this.cur != null ? Math.round(this.cur * 100) + '%' : watching ? Math.min(100, Math.round(this.pt / 4 * 100)) + '%' : this.phase === 'result' ? '100%' : '0%';
+    bar.style.width = trying && this.cur != null ? Math.round(this.cur * 100) + '%' : watching ? Math.min(100, Math.round(this.pt / (cls.active ? STEP_SECS[this.phase] : 4) * 100)) + '%' : this.phase === 'result' ? '100%' : '0%';
     bar.classList.toggle('time', watching); bar.classList.toggle('hit', (trying && this.cur >= 0.9) || (this.phase === 'result' && this.results.at(-1)?.g === 'Perfect'));
-    $('cPhase').textContent = this.paused ? (cls.active ? 'Resting' : 'Paused') : this.phase === 'cheer' ? '' : this.phase === 'watch' || this.phase === 'intro' ? 'Watch'
+    $('cPhase').textContent = cls.active && this.phase === 'intro' ? `Starts in ${Math.max(1, Math.ceil(STEP_SECS.intro - cls.pt))}` : this.paused ? (cls.active ? 'Resting' : 'Paused') : this.phase === 'cheer' ? '' : this.phase === 'watch' || this.phase === 'intro' ? 'Watch'
       : this.phase === 'result' ? `+${this.results.at(-1)?.pts ?? 0}` : this.holdRun > 0 ? `Hold ${Math.max(0, this.d.hold - this.holdRun).toFixed(1)}`
       : this.cur == null ? '' : `${Math.ceil(Math.max(0, this.d.win - this.tt))}s`;
   },
   state() { return { phase: this.phase, i: this.i, move: this.moves[this.i]?.id, cur: this.cur, best: this.best, results: this.results.map(r => [r.mv.id, r.g, r.pts]), pts: prog.pts, belt: BELTS[beltOf(prog.pts)].name }; },
 };
-window.__class = { state: () => lesson.state(), group: () => cls.state(), skip: () => lesson.skip(), moves: MOVES.map(m => m.id),
+window.__class = { state: () => lesson.state(), group: () => cls.state(), skip: () => lesson.skip(), lines: () => allLines(), voice: coachVoice, moves: MOVES.map(m => m.id),
   // self-check: every coach demo pose should pass its own move's checks
   cross: () => MOVES.map(a => [a.id, MOVES.map(mv => { const P = coachPose(a), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1.5).s.toFixed(2); }).join(' ')]),
   selfTest: () => MOVES.map(mv => { const P = coachPose(mv), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return [mv.id, +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1).s.toFixed(3)]; }) };
@@ -2234,7 +2384,7 @@ document.fonts?.ready.then(() => lesson.fit());
 addEventListener('resize', () => requestAnimationFrame(frameStage));
 // Settings sheet (all modes). In a class, the lesson pauses while it is open
 function openSheet(on) {
-  show($('sheet'), on); if (on) window.speechSynthesis?.cancel();
+  show($('sheet'), on); if (on) coachVoice.stop();
   $('sheetDone').textContent = $('stage').classList.contains('classmode') ? '← Back to class' : 'Done';
   if (on) { document.querySelector('.sheetbox').scrollTop = 0; $('sheetDone').focus(); } else document.querySelector('#stage.classmode #coach .setopen, #setBtn')?.focus();
 }
@@ -2244,9 +2394,11 @@ $('sheet').onclick = e => { if (e.target === $('sheet')) openSheet(false); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').classList.contains('hidden')) openSheet(false); });
 $('back2').onclick = $('exitBtn').onclick = () => { location.href = location.pathname; };
 function setCoach() {
-  R || buildStudio();
+  R || buildStudio(); if (lesson.voice) coachVoice.prepare([WELCOME, 'Your turn!']);
   if (!lesson.av) {
-    lesson.av = makeFigure(FIGURE_COACH); R.slots[1].add(lesson.av.group);
+    const fig = lesson.av = makeFigure(FIGURE_COACH), done = standIn(fig); R.slots[1].add(fig.group);
+    loadPerson('coach').then(rig => { done(); R.slots[1].remove(fig.group); dispose(fig.group); R.slots[1].add(rig.group); lesson.av = rig; })
+      .catch(e => { done(); fig.group.visible = true; console.warn('the coach did not load, so the simple figure teaches', e); });
     R.slots[1].remove(R.tags[1]); R.tags[1] = makeTag('Coach', '#e58a47', '#2e2a25'); R.slots[1].add(R.tags[1]);
   }
   R.setDuo(true, false); // coach on the left, you on the right
@@ -2257,14 +2409,14 @@ async function goClass() {
 }
 const soloClass = () => { setCoach(); lesson.start(); show($('classBtn'), false); }; // on a big screen that is already open
 function endClass() { // back to free dancing on a big screen
-  window.speechSynthesis?.cancel(); lesson.hold(false); lesson.active = false; lesson.phase = 'idle';
+  coachVoice.stop(); lesson.hold(false); lesson.active = false; lesson.phase = 'idle';
   ['coach', 'cTop', 'classEnd'].forEach(id => show($(id), false)); $('stage').classList.remove('classmode');
   if (R) { R.setDuo(false); frameStage(); } show($('classBtn'), !!toPhone && !cls.active);
 }
-$('voiceBtn').onclick = () => { lesson.voice = !lesson.voice; $('voiceBtn').textContent = 'Coach voice: ' + (lesson.voice ? 'on' : 'off'); $('voiceBtn').setAttribute('aria-pressed', lesson.voice); if (!lesson.voice) window.speechSynthesis?.cancel(); };
+$('voiceBtn').onclick = () => { lesson.voice = !lesson.voice; $('voiceBtn').textContent = 'Coach voice: ' + (lesson.voice ? 'on' : 'off'); $('voiceBtn').setAttribute('aria-pressed', lesson.voice); if (!lesson.voice) coachVoice.stop(); };
 $('skipBtn').onclick = () => { openSheet(false); lesson.skip(); };
 $('pauseBtn').onclick = () => lesson.hold(!lesson.held);
-$('ceAgain').onclick = () => cls.active ? cls.again() : lesson.start();
+$('ceAgain').onclick = () => cls.active ? cls.start() : lesson.start();
 $('classBtn').onclick = soloClass;
 $('ceDoors').onclick = () => { location.href = location.pathname; };
 { const bl = beltLine(prog.pts); $('homeBelt').innerHTML = bl.html; }
@@ -2285,7 +2437,12 @@ const SHOUTS = {
   star: ['{n} held that beautifully!', 'Look at {n}, big and strong!', 'Brilliant move, {n}!', 'Everyone, a cheer for {n}!'],
   go: ['Lovely to have you here, {n}!', 'Keep it up, {n}!', 'Great energy, {n}!', 'You keep us moving, {n}!'],
 };
-const STEP_SECS = { intro: 8, watch: 4, cheer: 3.8 }, TRY_MAX = 17;
+// how the coach says each of them aloud, straight after the name
+const SHOUT_SAY = {
+  star: ['You held that beautifully!', 'Look at you, big and strong!', 'What a brilliant move!', 'Everyone, give them a cheer!'],
+  go: ['Lovely to have you here!', 'Keep it up!', 'Great energy!', 'You keep us moving!'],
+}, EVERYONE = 'Lovely work, everyone!';
+const STEP_SECS = { intro: 12, watch: 4, cheer: 3.8 }, TRY_MAX = 17;
 const cls = {
   active: false, code: '', me: null, list: [], link: null, friends: new Map(), st: null, mine: { fin: '', k: '' }, applied: '', lastPose: 0,
   fresh: () => ({ run: 0, step: 0, ph: 'lobby', i: 0, moves: [], shout: null, named: [] }),
@@ -2325,12 +2482,26 @@ const cls = {
     const [c, mat] = FRIEND_COLOURS[ci], hex = new THREE.Color(c), pl = R.addPlace(mat);
     const av = makeFigure({ limb: hex.clone().lerp(new THREE.Color(0xffffff), 0.12), body: hex, eye: 0xf4ece0 }), tag = makeTag(p.name, c, '#ffffff');
     pl.g.add(av.group, tag); tag.scale.multiplyScalar(1.25);
-    this.friends.set(p.id, { ...pl, av, tag, ci, follow: new Follower(23 + ci * 17, 0.3), pkt: null, at: 0, heard: performance.now(), me: {} });
+    const stop = standIn(av); // until their page says who they are
+    this.friends.set(p.id, { ...pl, av, fig: av, stop, tag, ci, follow: new Follower(23 + ci * 17, 0.3), pkt: null, at: 0, heard: performance.now(), me: {} });
   },
   drop(id) {
     const f = this.friends.get(id); this.friends.delete(id); if (!f) return;
     R.scene.remove(f.g); f.tag.material.map.dispose(); f.tag.material.dispose();
-    f.av.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+    f.stop(); dispose(f.fig.group); if (f.av !== f.fig) dispose(f.av.group);
+  },
+  // show a friend as the person they picked. Older copies of the page don't say, so they get one of the people in turn
+  async dress(f, look) {
+    if (look === undefined) look = PEOPLE[(f.ci + 1) % PEOPLE.length].id;
+    if (f.look === look) return; f.look = look; f.stop();
+    if (!isPerson(look)) { if (f.av !== f.fig) { f.g.remove(f.av.group); dispose(f.av.group); f.av = f.fig; } f.fig.group.visible = true; return; }
+    if (f.av === f.fig) f.stop = standIn(f.fig);
+    try {
+      const rig = await loadPerson(look, { small: true });
+      if (f.look !== look || ![...this.friends.values()].includes(f)) return dispose(rig.group);
+      f.stop(); if (f.av !== f.fig) { f.g.remove(f.av.group); dispose(f.av.group); }
+      f.g.add(rig.group); f.av = rig; f.fig.group.visible = false;
+    } catch (e) { console.warn('a friend\'s dancer did not load', e); if (f.look === look) { f.stop(); if (f.av === f.fig) f.fig.group.visible = true; } }
   },
   // friends stand in a row behind you and the coach, in the gaps. On a narrow screen a big class makes two rows
   place() {
@@ -2345,7 +2516,8 @@ const cls = {
     const f = this.friends.get(from); if (!f || typeof m !== 'object') return;
     const now = f.heard = performance.now(), nums = a => a.every(Number.isFinite);
     if (m.t === 'p') { if (Array.isArray(m.w) && m.w.length === 132 && nums(m.w) && Array.isArray(m.h) && m.h.length === 2 && nums(m.h) && (!m.s || (Array.isArray(m.s) && m.s.length === 3 && nums(m.s)))) { f.pkt = m; f.at = now; } }
-    else if (m.t === 'me') f.me = { seated: !!m.seated, rest: !!m.rest, belt: Math.min(7, Math.max(0, m.belt | 0)), fin: String(m.fin), k: m.k };
+    else if (m.t === 'me') f.me = { seated: !!m.seated, rest: !!m.rest, belt: Math.min(7, Math.max(0, m.belt | 0)), fin: String(m.fin), k: m.k }, this.dress(f, m.look === undefined ? undefined : isPerson(m.look) ? m.look : 'neon');
+    else if (m.t === 'start') { if (this.leading) this.start(); }
     else if (m.t === 'st') this.take(m, from);
   },
   // the class state from someone else: newer always wins
@@ -2367,19 +2539,20 @@ const cls = {
     const now = performance.now(); if (!this.active || !pkt || this.list.length < 2 || now - this.lastPose < 78) return;
     this.lastPose = now; this.link.send({ t: 'p', at: pkt.at ?? Math.round(now), w: pkt.w, h: pkt.h, s: pkt.s });
   },
-  get myStatus() { return { seated: S.seated, rest: lesson.paused, belt: beltOf(prog.pts), ...this.mine }; },
+  get myStatus() { return { seated: S.seated, rest: lesson.paused, belt: beltOf(prog.pts), look: isPerson(lookForFriends()) ? lookForFriends() : 'neon', ...this.mine }; },
   tell() { // once a second, and when something changes
     if (!this.me) return;
     if (this.list.length > 1) { this.link.send({ t: 'me', ...this.myStatus }); if (this.leading) this.sendSt(); }
     this.lobby(); this.tellPhone();
   },
   sendSt() { this.link.send({ t: 'st', ...this.st, pt: +this.pt.toFixed(2), bpm: S.bpm, beat: music.beat() ?? stageBeat }); },
-  tellPhone() { if (toPhone) toPhone({ cls: this.active ? { code: this.code, n: this.list.length, ph: this.st.ph, lead: !!this.me && this.leading, name: this.lead?.name || '', note: this.note || '' } : null }); },
+  tellPhone() { if (toPhone) toPhone({ cls: this.active ? { code: this.code, n: this.list.length, ph: this.st.ph, ready: !!this.me && !this.shut, joining: !!this.joining, names: this.list.filter(p => p.id !== this.me).map(p => p.name), note: this.note || '' } : null }); },
   get pt() { return this.st.ph === 'lobby' ? 0 : (performance.now() - this.t0) / 1000; },
   get key() { return this.st.run + '.' + this.st.i; },
   finished(k) { this.mine = { fin: this.run + '.' + lesson.i, k }; this.tell(); },
-  start() { // the leader starts, with moves that everyone's belt has unlocked
-    if (!this.active || !this.me || !this.leading || !['lobby', 'done'].includes(this.st.ph)) return;
+  start() { // anyone can press start; the leader's page does it, with moves that everyone's belt has unlocked
+    if (this.active && this.me && !this.leading) return this.link.send({ t: 'start' });
+    if (!this.active || !this.me || !['lobby', 'done'].includes(this.st.ph)) return;
     const low = Math.min(beltOf(prog.pts), ...[...this.friends.values()].map(f => f.me.belt ?? 0)), pool = MOVES.filter(m => m.belt <= low).map(m => m.id);
     let moves = []; while (moves.length < 6) moves.push(...[...pool].sort(() => Math.random() - 0.5).slice(0, 6 - moves.length));
     if (params.has('moves')) moves = params.get('moves').split(',').filter(id => MOVES.some(m => m.id === id)); // testing
@@ -2421,42 +2594,45 @@ const cls = {
     lesson.i = i;
     if (ph === 'done') { lesson.end(); return this.lobby(); }
     lesson.go(ph); lesson.pt = Math.min(this.pt, 30);
-    if (ph === 'intro') { lesson.tip('Find your place. We start in a moment.', 'say'); lesson.say('Welcome to class. Copy the coach, move big, and take your time. If your balance feels unsteady, dance sitting down.', true); }
-    if (ph === 'cheer') { const n = shout && this.nameOf(shout.id), text = n ? SHOUTS[shout.k][shout.n].replace('{n}', n) : 'Lovely work, everyone!'; lesson.tip(text, 'all'); lesson.say(text, true); }
-  },
-  again() { // after a class: the leader starts the next one, the others wait in the class room
-    if (this.leading) return this.start();
-    endClass(); setCoach(); this.lobby(); frameStage();
+    if (ph === 'intro') { lesson.tip('Find your place. Leave room to stretch your arms.', 'say'); lesson.say(WELCOME, true); }
+    if (ph === 'cheer') { const n = shout && this.nameOf(shout.id), text = n ? SHOUTS[shout.k][shout.n].replace('{n}', n) : EVERYONE; lesson.tip(text, 'all'); lesson.say(text, true, n && { name: n, parts: [SHOUT_SAY[shout.k][shout.n]] }); }
   },
   draw(t, o) {
     const now = performance.now();
     for (const f of this.friends.values()) {
       const seated = !!f.me.seated, live = f.pkt && now - f.at < 1500;
       const F = f.follow.run(live, f.pkt, () => packetToBody(f.pkt, mirror), t, { ...o, seated, boost: 1, tap: true });
-      f.av.update(F.P); f.chair.visible = seated; f.tag.position.set(F.lat, seated ? 1.7 : 2.12, 0);
+      f.av.update(F); f.chair.visible = seated; f.tag.position.set(F.lat, seated ? 1.7 : 2.12, 0);
     }
   },
-  get inviteLink() { return location.origin + location.pathname + '?class=' + this.code; },
   lobby() {
     const on = this.active && !lesson.active; show($('lobby'), on); if (!on) return;
     const { ph } = this.st, n = this.list.length, lead = this.me && this.leading, was = $('lbStart').classList.contains('hidden');
     $('lbCode').textContent = this.code; show($('lbShare'), !isTV);
-    $('lbHelp').textContent = isTV ? 'Tap Invite friends on your phone, or read them this code.' : 'Send the link, or read them this code.';
+    $('lbHelp').textContent = toPhone ? 'Tap Invite friends on your phone, or read them this code.' : 'Send the link, or read them this code.';
     const rows = this.list.map(p => { const f = this.friends.get(p.id), li = document.createElement('li'), i = document.createElement('i'), who = document.createElement('small'); i.style.background = f ? FRIEND_COLOURS[f.ci][0] : 'var(--teal)'; who.textContent = f ? '' : 'you'; li.append(i, p.name, who); return li; });
     const sig = this.list.map(p => p.id + p.name).join() + this.me; if (sig !== this.sig) { this.sig = sig; $('lbList').textContent = ''; $('lbList').append(...rows); }
-    $('lbStatus').textContent = this.note || (ph !== 'lobby' && ph !== 'done' ? 'Joining the class…' : !lead ? `Waiting for ${this.lead?.name || 'the class'} to start` : n > 1 ? 'Start when everyone is here.' : this.joining ? 'Nobody else is here yet. Check the code with your friend.' : 'Friends can also join after you start.');
-    show($('lbStart'), !!lead && !this.shut && !this.note && (ph === 'lobby' || ph === 'done'));
+    $('lbStatus').textContent = this.note || (ph !== 'lobby' && ph !== 'done' ? 'Joining the class…' : n > 1 ? 'Anyone can start the class.' : this.joining ? 'You\'re first. Wait here for your friend, or start now.' : 'Friends can also join after you start.');
+    show($('lbStart'), !!this.me && !this.shut && !this.note && (ph === 'lobby' || ph === 'done'));
     if (isTV && was && !$('lbStart').classList.contains('hidden')) $('lbStart').focus();
     $('bpmSel').disabled = !lead;
   },
   state() { return { active: this.active, code: this.code, me: this.me, leading: this.leading, list: this.list.map(p => p.name), st: this.st, tip: $('cTip').textContent, tag: $('cName').textContent, friends: [...this.friends.values()].map(f => ({ live: !!f.pkt && performance.now() - f.at < 1500, me: f.me })) }; },
 };
+// your own class code is kept, so friends can save one link and use it every time
+function myCode(fresh) {
+  let c = null; try { c = localStorage.getItem('gogogo-mycode'); } catch (e) {}
+  if (fresh || !isClassCode(c)) { c = newCode(6); try { localStorage.setItem('gogogo-mycode', c); } catch (e) {} }
+  return c;
+}
+// the name goes after the #, which browsers don't send to any server
+const invitedBy = () => { try { return [...decodeURIComponent((location.hash.match(/from=([^&]*)/) || [])[1] || '').replace(/[^\p{L}\p{M}\p{N} .'-]/gu, '').trim()].slice(0, 14).join(''); } catch (e) { return ''; } };
 // send or copy the invite. The button says what happened
 async function shareClass(btn, code) {
-  const url = location.origin + location.pathname + '?class=' + code;
-  if (isMobile && navigator.share) { try { await navigator.share({ title: 'Join my GoGoGo class', text: 'Come and move with me! Class code: ' + code, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const me = saidName(), url = location.origin + location.pathname + '?class=' + code + (me ? '#from=' + encodeURIComponent(me) : '');
+  if (isMobile && navigator.share) { try { await navigator.share({ title: 'Join my GoGoGo class', text: 'Come and move with me! Tap the link and type your name.', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   let ok = true; try { await navigator.clipboard.writeText(url); } catch (e) { ok = false; }
-  const was = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.textContent = ok ? 'Link copied ✓' : 'Class code: ' + code; setTimeout(() => { btn.textContent = was; delete btn.dataset.label; }, 3000);
+  const was = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.textContent = ok ? 'Link copied. Paste it in a message' : 'Class code: ' + code; setTimeout(() => { btn.textContent = was; delete btn.dataset.label; }, 4000);
 }
 $('lbShare').onclick = () => shareClass($('lbShare'), cls.code);
 $('clsInvite').onclick = () => shareClass($('clsInvite'), cls.code);
@@ -2465,29 +2641,50 @@ async function goFriends(code, name, joining) {
   setCoach();
   if (await goLocal(pkt => cls.sendPose(pkt))) cls.open(code, name, joining);
 }
-// the page where you say your name, then make a class or join one. invited = the code from a link
+// one page to get into a class with friends, for whoever starts it and whoever is invited. invited = the code from a link
 function classDoor(invited) {
-  show($('home'), false); show($('cdoor')); $('cdName').value = saidName();
-  $('cdTitle').textContent = invited ? 'You\'re invited to a class' : 'Class with friends';
-  $('cdHelp').textContent = 'One coach, everyone in their own home. Friends see your dancer and your name, never your camera. The coach\'s tips and your points stay on your screen.';
-  $('cdGo').textContent = invited ? 'Join the class' : 'Make a new class'; show($('cdJoinForm'), !invited); show($('cdBig'), !!invited);
+  if (invited && invited === myCode()) invited = null; // your own link, or a reload
+  const from = invitedBy();
+  show($('home'), false); show($('cdoor')); $('cdName').value = saidName(); $('cdSeat').checked = S.seated;
+  $('cdTitle').textContent = !invited ? 'Class with friends' : from ? `${from} invited you to a class` : 'You\'re invited to a class';
+  $('cdHelp').textContent = 'Everyone moves with one coach, each in their own home. Friends see your dancer and your name, never your camera.';
+  $('cdHere').textContent = isMobile ? 'On this phone' : 'On this computer, using its camera'; $('cdTwo').textContent = isMobile ? 'On a TV or computer (easier to see)' : 'On this computer, using my phone as the camera';
+  $('cdUrl').textContent = location.host + location.pathname.replace(/(index\.html)?$/, '').replace(/\/$/, '');
+  show($('cdJoinForm'), !invited); show($('cdSame'), !invited);
   if (invited) { try { localStorage.setItem('gogogo-class', JSON.stringify({ code: invited, at: Date.now() })); } catch (e) {} } // so the phone can offer it when it scans a big screen
+  const radios = [...document.querySelectorAll('#cdWhere input')], two = () => radios[1].checked; let where = 'here'; try { where = localStorage.getItem('gogogo-where') || where; } catch (e) {}
+  const draw = () => { radios.forEach(x => x.parentElement.classList.toggle('on', x.checked)); show($('cdSteps'), isMobile && two()); $('cdGo').textContent = isMobile && two() ? 'Connect' : invited ? 'Join the class' : 'Open my class'; };
+  radios.forEach(x => { x.checked = x.value === where; x.onchange = draw; }); draw();
+  const oops = (msg, el) => { $('cdErr').textContent = msg; el.focus(); };
   const go = (code, joining) => {
-    const name = $('cdName').value.trim(); if (!name) { $('cdErr').textContent = 'Type your name first.'; return $('cdName').focus(); }
-    keepName(name); music.unlock(); show($('cdoor'), false); history.replaceState(null, '', '?class=' + code + keepTest());
-    startAfterWelcome(() => goFriends(code, name, joining));
+    const name = $('cdName').value.trim(), screen = $('cdScreen').value.trim().toUpperCase(); if (!name) return oops('Type your name first.', $('cdName'));
+    if (isMobile && two() && !/^[A-Z0-9]{5}$/.test(screen)) return oops('Type the 5-letter code from the big screen.', $('cdScreen'));
+    keepName(name); try { localStorage.setItem('gogogo-where', two() ? 'two' : 'here'); } catch (e) {}
+    S.seated = $('cdSeat').checked; applySettings(); show($('cdoor'), false);
+    const want = { pick: joining ? 'join' : 'new', code, name, seated: S.seated };
+    if (isMobile && two()) return goPhone({ ...want, n: newCode(8), screen });
+    music.unlock(); history.replaceState(null, '', '?class=' + code + keepTest());
+    if (two()) goScreen(want); else goFriends(code, name, joining);
   };
-  $('cdForm').onsubmit = e => { e.preventDefault(); if (!invited && $('cdCode').value.trim()) return $('cdJoin').onclick(); go(invited || newCode(6), !!invited); };
-  $('cdJoin').onclick = () => { const c = $('cdCode').value.trim().toUpperCase(); if (isClassCode(c)) go(c, true); else { $('cdErr').textContent = 'A class code has 6 letters and numbers.'; $('cdCode').focus(); } };
+  $('cdForm').onsubmit = e => { e.preventDefault(); if (!invited && $('cdCode').value.trim()) return $('cdJoin').onclick(); go(invited || myCode(), !!invited); };
+  $('cdJoin').onclick = () => { const c = $('cdCode').value.trim().toUpperCase(); if (isClassCode(c)) go(c, true); else oops('A class code has 6 letters and numbers.', $('cdCode')); };
+  $('cdNew').onclick = () => { myCode(true); $('cdNew').textContent = 'Done. The old link no longer opens your class'; $('cdNew').disabled = true; };
   $('cdBack').onclick = () => { location.href = location.pathname; };
-  if (!isMobile) $('cdName').focus();
+  $('cdForm').oninput = () => { $('cdErr').textContent = ''; };
+  if (!isMobile && !$('cdName').value) $('cdName').focus();
 }
 
 /* ---------- phone (camera + tracker, sends pose data) ---------- */
 // first the phone asks what to do on the big screen, so nobody has to type with a TV remote
 function phoneChoices() {
+  if (params.has('set')) { // everything was chosen on the big screen already
+    ['phPicks', 'phSeatRow'].forEach(id => show($(id), false)); $('phHelp').textContent = photoNote(); show($('phoneStart'));
+    $('phoneGo').onclick = () => { show($('phoneStart'), false); goPhone({ n: newCode(8), pick: 'keep' }); }; return;
+  }
+  $('phHelp').textContent = 'Choose what to do on the big screen. ' + photoNote();
   show($('phoneStart')); $('phName').value = saidName(); $('phSeat').checked = S.seated;
   let last = 'solo', invite = null; try { last = localStorage.getItem('gogogo-pick') || last; const c = JSON.parse(localStorage.getItem('gogogo-class') || 'null'); if (c && isClassCode(c.code) && Date.now() - c.at < 6 * 3600e3) invite = c.code; } catch (e) {}
+  if (isClassCode(invitedTo)) invite = invitedTo;
   if (!ROOM_SERVER) { document.querySelectorAll('#phPicks .online').forEach(l => show(l, false)); if (last !== 'free') last = 'solo'; }
   if (invite && ROOM_SERVER) { last = 'join'; $('phCode').value = invite; } else if (last === 'join') last = 'new';
   const radios = [...document.querySelectorAll('#phPicks input')], picked = () => radios.find(r => r.checked)?.value;
@@ -2499,7 +2696,7 @@ function phoneChoices() {
     if ((pick === 'join' || pick === 'new') && !name) { $('phErr').textContent = 'Type your name first.'; return $('phName').focus(); }
     if (name) keepName(name); try { localStorage.setItem('gogogo-pick', pick); } catch (e) {}
     S.seated = $('phSeat').checked; applySettings();
-    show($('phoneStart'), false); goPhone({ n: newCode(8), pick, name, code: pick === 'join' ? code : '', seated: S.seated });
+    show($('phoneStart'), false); goPhone({ n: newCode(8), pick, name, code: pick === 'join' ? code : pick === 'new' ? myCode() : '', seated: S.seated });
   };
 }
 let facing = 'user';
@@ -2507,7 +2704,7 @@ async function goPhone(hello) {
   show($('home'), false); show($('phone'));
   // a scanned code opens this page without a tap, and iPhones can hold the camera back until there is one
   if (!hello || !hello.pick) return phoneChoices();
-  const pre = (params.get('code') || '').toUpperCase(); $('codeIn').value = pre;
+  const pre = (hello.screen || params.get('code') || '').toUpperCase(); $('codeIn').value = pre;
   try {
     loading(true, 'Opening the camera. If your phone asks, tap Allow.', 10);
     await openPhoneCam();
@@ -2515,13 +2712,15 @@ async function goPhone(hello) {
   flipPreview(); loading(false);
   const status = t => { $('phoneStatus').textContent = t; };
   let conn = null, lastSend = 0, tracking = false, tries = 0, attempt = 0;
-  let group = null; // the class with friends on the big screen: its code, how many are here, and whether we can start it
-  const live = () => status(tracking ? (group && ['lobby', 'done'].includes(group.ph) ? `✓ Class ${group.code} · ${group.n} here. ` + (group.note || (group.lead ? 'Start when everyone has joined.' : `Waiting for ${group.name || 'the class'} to start.`)) : '✓ Live on the big screen. Upper body is enough. Step back to add your legs.') : '✓ Connected. Getting body tracking ready. The first time can take a minute…');
+  const live = () => status(tracking ? '✓ Live on the big screen. Upper body is enough. Step back to add your legs.' : '✓ Connected. Getting body tracking ready. The first time can take a minute…');
+  // before a class with friends, the phone is where you invite people and press start
   const fromScreen = d => {
-    if (!d || !('cls' in d)) return; group = d.cls && isClassCode(d.cls.code) ? d.cls : null;
-    show($('phShare'), !!group); show($('phStartClass'), !!group && !!group.lead && ['lobby', 'done'].includes(group.ph));
-    $('phShare').onclick = () => shareClass($('phShare'), group.code); $('phStartClass').onclick = () => { conn?.send?.({ act: 'start' }); show($('phStartClass'), false); };
-    if (/^✓/.test($('phoneStatus').textContent)) live();
+    if (!d || !('cls' in d)) return; const g = d.cls && isClassCode(d.cls.code) && Array.isArray(d.cls.names) ? d.cls : null, on = !!g && ['lobby', 'done'].includes(g.ph);
+    show($('phLobby'), on); if (!on) return;
+    const alone = !g.names.length; $('phWho').textContent = alone ? 'Your class is open' : 'Here with you: ' + g.names.join(', ');
+    $('phTip').textContent = g.note || (!alone ? 'Tap Start, then stand the phone up facing you.' : g.joining ? 'You\'re first. Wait for your friend, or start now.' : 'Send friends your link. They can join any time, even after you start.');
+    $('phShare').classList.toggle('main', alone && !g.joining); $('phStartClass').classList.toggle('main', !alone || g.joining); $('phStartClass').disabled = !g.ready || !!g.note;
+    $('phShare').onclick = () => shareClass($('phShare'), g.code); $('phStartClass').onclick = () => { conn?.send?.({ act: 'start' }); show($('phLobby'), false); };
   };
   const viaRoom = code => {
     conn?.stop?.(); show($('codeForm'), false); status(`Connecting to screen ${code}…`); let seen = false;
@@ -2529,10 +2728,10 @@ async function goPhone(hello) {
       room: r => {
         if (link !== conn) return; show($('codeForm'), !r.screen);
         if (!r.screen) { seen = false; return status(`No big screen is open with code ${code}. Check the code on the big screen.`); }
-        if (!seen) { seen = true; live(); keepAwake(); link.send({ hello }); if (S.look === 'mine') link.send({ dancer: mine.av }); }
+        if (!seen) { seen = true; live(); keepAwake(); link.send({ hello }); if (S.look === 'mine') link.send({ dancer: mine.av }); if (S.look === 'hero') heroMail.send(m => link === conn && link.send(m)); }
       },
       data: d => { if (link === conn) fromScreen(d); },
-      lost: () => { if (link !== conn) return; seen = false; status('Can\'t reach GoGoGo. Check this phone\'s internet. Trying again…'); },
+      lost: () => { if (link !== conn) return; seen = false; show($('phLobby'), false); status('Can\'t reach GoGoGo. Check this phone\'s internet. Trying again…'); },
       closed: c => { if (link !== conn) return; conn = null; show($('codeForm')); status(c === 4410 ? 'Another phone took over as the camera. Tap Connect to use this one.' : 'The connection closed. Tap Connect to try again.'); },
     });
   };
@@ -2554,6 +2753,7 @@ async function goPhone(hello) {
       c.on('open', () => {
         if (done) return; clearTimeout(timer); conn = c; tries = 0; live(); keepAwake();
         [0, 1500, 4000].forEach(ms => setTimeout(() => c.open && c.send({ hello }), ms)); // this link can drop messages; the screen acts on it once
+        if (S.look === 'hero') heroMail.send(m => c.open && c.send(m), 3);
         if (S.look === 'mine') [0, 1500, 4000].forEach(ms => setTimeout(() => c.open && c.send({ dancer: mine.av }), ms)); // this link can drop messages, so say it a few times
       });
       c.on('close', () => { if (conn !== c) return; conn = null; again('Disconnected from the big screen. Check it is still open, then tap Connect.'); });
@@ -2609,14 +2809,15 @@ const QUESTIONS = [
     { label: 'Upbeat', sub: 'House, pop, disco', set: { bpm: 128 } },
     { label: 'High energy', sub: 'EDM, drum and bass', set: { bpm: 140 } } ] },
   { title: 'Pick your dancer', help: 'Later you can bring your own character too.', opts: [
-    { label: 'Teal figure', sub: 'A simple, friendly shape', set: { look: 'neon' } },
-    { label: 'Robot', sub: 'A rigged 3D character', set: { look: 'robot' } } ] },
+    ...PEOPLE.map(p => ({ label: p.name, sub: p.sub, pic: `people/${p.id}.jpg`, set: { look: p.id } })),
+    { label: 'Teal figure', sub: 'A simple, friendly shape', set: { look: 'neon' } } ] },
 ];
 const BPM_NAME = { 80: 'calm', 110: 'groovy', 128: 'upbeat', 140: 'high energy' };
+const MY_HERO = { label: 'Me, as a hero', sub: 'Your own face', set: { look: 'hero' } };
 const MY_DANCER = { label: 'My dancer', sub: 'Made from your photo', set: { look: 'mine' } };
 function runWelcome(done) {
-  const looks = QUESTIONS[QUESTIONS.length - 1].opts, at = looks.indexOf(MY_DANCER), have = !!(AVATAR_SERVER && mine.av);
-  if (have && at < 0) looks.push(MY_DANCER); else if (!have && at >= 0) looks.splice(at, 1);
+  const looks = QUESTIONS[QUESTIONS.length - 1].opts;
+  for (const [opt, have] of [[MY_DANCER, !!(AVATAR_SERVER && mine.av)], [MY_HERO, !!hero]]) { const at = looks.indexOf(opt); if (at >= 0) looks.splice(at, 1); if (have) opt === MY_HERO ? looks.unshift(opt) : looks.push(opt); }
   const W = $('welcome'), draft = { ...S }; let qi = 0;
   show(W); show($('home'), false);
   const render = () => {
@@ -2627,13 +2828,13 @@ function runWelcome(done) {
       $('wHelp').textContent = 'Your answers stay in this browser only. Nothing is sent anywhere.';
       const rows = [draft.seated ? 'Dancing seated, upper body tracked' : 'Dancing standing, whole body tracked',
         draft.moveSize > 1 ? 'Small moves scored kindly in a class' : 'Moves scored as they are',
-        draft.cues ? 'Soft glow on the beat' : 'No glow on the beat', `Beat speed ${draft.bpm} (${BPM_NAME[draft.bpm] || 'custom'})`, `Dancer: ${{ robot: 'Robot', mine: 'My dancer' }[draft.look] || 'Teal figure'}`];
+        draft.cues ? 'Soft glow on the beat' : 'No glow on the beat', `Beat speed ${draft.bpm} (${BPM_NAME[draft.bpm] || 'custom'})`, `Dancer: ${{ robot: 'Robot', hero: 'Me, as a hero', mine: 'My dancer', neon: 'Teal figure' }[draft.look] || PEOPLE.find(p => p.id === draft.look)?.name || 'My 3D file'}`];
       $('wOpts').innerHTML = `<ul class="sum">${rows.map(r => `<li>${r}</li>`).join('')}</ul><button class="opt go" id="wGo"><b>Let's go</b><span>Step into the studio</span></button>`;
       $('wGo').onclick = finish; $('wGo').focus(); return;
     }
     const q = QUESTIONS[qi];
     $('wTitle').textContent = q.title; $('wHelp').textContent = q.help;
-    $('wOpts').innerHTML = q.opts.map((o, i) => `<button class="opt" data-i="${i}"><b><kbd>${i + 1}</kbd>${o.label}</b><span>${o.sub}</span></button>`).join('');
+    $('wOpts').innerHTML = q.opts.map((o, i) => `<button class="opt${o.pic ? ' who' : ''}" data-i="${i}">${o.pic ? `<img src="${o.pic}" alt="" width="96" height="96">` : ''}<b><kbd>${i + 1}</kbd>${o.label}</b><span>${o.sub}</span></button>`).join('');
     $('wOpts').querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.i));
     $('wOpts').querySelector('.opt').focus();
   };
@@ -2651,6 +2852,47 @@ function runWelcome(done) {
   render();
 }
 $('askBtn').onclick = () => runWelcome();
+
+/* ---------- put yourself in: your face on a dancer, made on this device (hero.js) ---------- */
+const photoNote = () => S.look === 'hero' ? 'The camera picture stays on this phone. The big screen gets your movement and the small face picture on your hero.' : 'Your picture stays on this phone.';
+function drawHero() {
+  $('heroHome').textContent = $('heroBtn').textContent = hero ? 'My hero' : 'Put yourself in';
+  $('avatarSel').querySelector('option[value="hero"]').hidden = !hero; show($('heroHome'), !isTV); show($('heroBtn'), !isTV); // a TV has no camera: it gets your hero from your phone
+}
+async function openMyHero() {
+  const v = $('vid'), btns = [$('heroHome'), $('heroBtn')]; btns.forEach(b => { b.disabled = true; });
+  try {
+    (await heroKit()).openHero({
+      T: THREE, GLTFLoader, vision: () => import('@mediapipe/tasks-vision'), wasm: MP_WASM, people: PEOPLE, url: id => `people/${id}.glb`, pic: id => `people/${id}.jpg`,
+      recipe: hero, build: isPerson(S.look) && S.profileDone ? S.look : null, live: v.srcObject?.active ? v : null, // iPhones allow one camera at a time, so share it if you're already dancing
+      save: h => {
+        h = { ...h, id: Date.now().toString(36) };
+        try { localStorage.setItem('gogogo-hero', JSON.stringify(h)); } catch (e) { return false; }
+        hero = h; S.look = 'hero'; $('avatarSel').value = 'hero'; applySettings(); drawHero(); if (avatar) setAvatar('hero'); return true;
+      },
+      remove: () => { hero = null; localStorage.removeItem('gogogo-hero'); if (S.look === 'hero') { S.look = DEFAULT_LOOK; applySettings(); } if (curLook === 'hero') { $('avatarSel').value = S.look; setAvatar(S.look); } drawHero(); },
+      closed: () => {},
+    });
+  } catch (e) { console.error(e); alertHero(); }
+  btns.forEach(b => { b.disabled = false; });
+}
+const alertHero = () => toast('That did not load. Check your internet connection and try again.');
+$('heroHome').onclick = $('heroBtn').onclick = openMyHero; drawHero();
+// from the phone that is the camera to its own big screen. One message holds 4 KB, so it goes in small numbered parts
+const heroMail = {
+  parts: null, got: null,
+  async send(post, times = 1) {
+    const text = JSON.stringify(await (await heroKit()).packRecipe(hero)), id = hero.id, n = Math.ceil(text.length / 3000);
+    for (let t = 0; t < times; t++) for (let i = 0; i < n; i++) { post({ heroPart: [id, i, n, text.slice(i * 3000, (i + 1) * 3000)] }); await new Promise(ok => setTimeout(ok, 120)); }
+  },
+  async receive(p) {
+    if (!Array.isArray(p) || typeof p[0] !== 'string' || !(p[2] > 0 && p[2] <= 40) || !(p[1] >= 0 && p[1] < p[2]) || typeof p[3] !== 'string' || p[3].length > 3000 || p[0] === this.got) return;
+    if (!this.parts || this.parts.id !== p[0]) this.parts = { id: p[0], list: {} };
+    this.parts.list[p[1]] = p[3]; if (Object.keys(this.parts.list).length < p[2]) return;
+    const { list } = this.parts; this.got = p[0]; this.parts = null;
+    try { const h = JSON.parse(Array.from({ length: p[2] }, (_, i) => list[i]).join('')); if (isPerson(h.build) && (await heroKit()).goodRecipe(h)) setAvatar('hero', h); } catch (e) { console.warn('hero from the phone did not arrive whole', e); this.got = null; }
+  },
+};
 
 /* ---------- make a dancer from your photo ----------
    The photo is shrunk here (which also strips its location data), sent to the avatar server, and comes back a few
@@ -2726,8 +2968,8 @@ const maker = {
     this.sure = false; $('mkErr').textContent = '';
     try { await this.api('/jobs/' + mine.job, { method: 'DELETE' }); } catch (e) { if (e.code !== 'missing') { $('mkErr').textContent = e.message + ' Nothing was deleted.'; return this.draw(); } }
     this.drop(); this.forgetPhoto();
-    if (S.look === 'mine') { S.look = 'neon'; applySettings(); }
-    if (curLook === 'mine') { $('avatarSel').value = 'neon'; setAvatar('neon'); }
+    if (S.look === 'mine') { S.look = DEFAULT_LOOK; applySettings(); }
+    if (curLook === 'mine') { $('avatarSel').value = DEFAULT_LOOK; setAvatar(DEFAULT_LOOK); }
     this.draw();
   },
 };
@@ -2843,7 +3085,7 @@ document.querySelectorAll('[data-go]').forEach(d => d.onclick = () => {
   const go = { local: () => goLocal(), screen: goScreen, phone: goPhone, class: goClass }[m];
   history.replaceState(null, '', '?mode=' + m);
   if (m !== 'phone') music.unlock(); // this tap is what lets the browser play sound
-  m === 'phone' ? go() : isTV && m === 'screen' ? go() : runWelcome(go); // on a TV, straight to the QR code: five questions with a remote is a chore
+  m === 'phone' || m === 'screen' ? go() : runWelcome(go); // a big screen goes straight to its code: the phone asks what matters
 });
 if (isTV) {
   // no camera here, so the one door is the big screen; the phone does the watching
@@ -2867,7 +3109,7 @@ else if (/^[A-Z0-9]{5}$/.test(room)) { // opened an invite link (or came back to
   if (mine) { $('invite').querySelector('h2').textContent = 'Back to your dance room'; $('invite').querySelector('p').textContent = 'Your friend can use the same link to join you.'; }
   $('inviteGo').onclick = () => { music.unlock(); show($('invite'), false); show($('wInvite'), !S.profileDone); startAfterWelcome(() => { show($('wInvite'), false); goDuo(room); }); };
 }
-else if (mode === 'local') startAfterWelcome(() => goLocal()); else if (mode === 'class') startAfterWelcome(goClass); else if (mode === 'screen') isTV ? goScreen() : startAfterWelcome(goScreen); else if (mode === 'phone') goPhone(); else if (mode === 'friends' && ROOM_SERVER) classDoor(); else if (mode === 'demo') startStage();
+else if (mode === 'local') startAfterWelcome(() => goLocal()); else if (mode === 'class') startAfterWelcome(goClass); else if (mode === 'screen') goScreen(); else if (mode === 'phone') goPhone(); else if (mode === 'friends' && ROOM_SERVER) classDoor(); else if (mode === 'demo') startStage();
 window.__ready = true;
 </script>
 <script>
