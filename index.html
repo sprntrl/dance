@@ -1600,6 +1600,7 @@ const music = (() => {
   return {
     unlock() { try { init(); if (ctx.state !== 'running') ctx.resume(); } catch (e) {} },
     get ready() { return !!ctx && ctx.state === 'running'; },
+    get ctx() { return ctx; },
     get name() { return style().name; },
     start(tempo) {
       this.unlock(); if (!ctx) return; if (own) return this.playOwn();
@@ -1623,6 +1624,63 @@ const music = (() => {
     },
     // beat position for the lights and foot taps; null when the loop is not playing
     beat() { return playing && !own && ctx && ctx.state === 'running' ? beatNow() : null; },
+  };
+})();
+
+/* ---------- the coach's voice: recorded clips of a natural voice, in the voice/ folder ----------
+   Nothing is sent anywhere to make the speech. voice/README.md says how to record a new or changed line. A line without
+   a clip, or a clip that can't load in time, is spoken by the browser's own voice instead. */
+const clipKey = text => text.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// "Raj_99", "RajPatel" and "raj p" are all said as "Raj"
+const nameKey = name => (name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/([a-z])([A-Z])/g, '$1 $2').match(/[A-Za-z]+/) || [''])[0].toLowerCase();
+const coachVoice = (() => {
+  const DIR = 'voice/', clips = new Map(), log = [];
+  let list = null, turn = 0, until = 0, now = [], next = null;
+  const getList = () => list || (list = fetch(DIR + 'list.json').then(r => { if (!r.ok) throw r.status; return r.json(); })
+    .then(l => ({ lines: new Set(l.lines), names: new Set(l.names) })).catch(() => { list = null; return { lines: new Set(), names: new Set() }; }));
+  function clip(path) { // the file as it is, turned into sound only when it is needed (sound takes much more memory)
+    if (!clips.has(path)) clips.set(path, fetch(DIR + path + '.mp3').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).catch(e => { clips.delete(path); throw e; }));
+    return clips.get(path);
+  }
+  const quiet = () => { until = 0; music.volume(S.musicVol); };
+  const loud = secs => { until = performance.now() + secs * 1000; music.volume(S.musicVol * 0.35); }; // music dips while the coach talks
+  function finished(id) { if (id !== turn) return; quiet(); now = []; const n = next; next = null; if (n) say(n); }
+  function stop() {
+    turn++; next = null; window.speechSynthesis?.cancel();
+    for (const { src, g } of now) try { g.gain.setTargetAtTime(0, music.ctx.currentTime, 0.015); src.stop(music.ctx.currentTime + 0.08); } catch (e) {}
+    now = []; if (until) quiet();
+  }
+  function browserSay(text, id) {
+    log.push(['browser', text]); if (!window.speechSynthesis) return finished(id);
+    const u = new SpeechSynthesisUtterance(text); u.rate = 0.95; u.volume = 1;
+    u.onstart = () => { if (id === turn) loud(2 + text.length * 0.09); }; u.onend = u.onerror = () => finished(id);
+    speechSynthesis.speak(u);
+  }
+  // parts: the recorded sentences that make up the line, if it isn't one clip. name: someone to call by name first
+  async function say({ text, parts = [text], name }) {
+    stop(); const id = turn; until = performance.now() + 3500; // counts as talking while the clip loads
+    try {
+      const bufs = await Promise.race([(async () => {
+        const l = await getList(), keys = parts.map(clipKey); if (!keys.every(k => l.lines.has(k))) throw 'not recorded';
+        const n = name && nameKey(name), files = [...(n && l.names.has(n) ? ['names/' + n] : []), ...keys]; // a name we don't have is left out: it is on the screen
+        while (!music.ready) { if (id !== turn) throw 'stopped'; await new Promise(ok => setTimeout(ok, 50)); } // sound can take a moment to start after the first tap
+        return Promise.all(files.map(async f => { const data = (await clip(f)).slice(0); return new Promise((ok, no) => music.ctx.decodeAudioData(data, ok, no)); }));
+      })(), new Promise((_, no) => setTimeout(no, 2500, 'too slow'))]);
+      if (id !== turn) return;
+      const ctx = music.ctx; let t = ctx.currentTime + 0.03; const t0 = t;
+      now = bufs.map(b => { const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; src.connect(g).connect(ctx.destination); src.start(t); t += b.duration; return { src, g }; });
+      now[now.length - 1].src.onended = () => finished(id);
+      loud(t - t0 + 0.5); log.push(['clip', text, bufs.length, +(t - t0).toFixed(2)]);
+    } catch (e) { if (id === turn) browserSay(text, id); }
+  }
+  return {
+    say, stop, log,
+    get busy() { return performance.now() < until; },
+    after(line) { if (this.busy) next = line; else say(line); }, // wait for the sentence being said
+    async prepare(texts) { // fetch what this class will need, in order and a few at a time
+      const l = await getList(), q = [...new Set(texts.map(clipKey))].filter(k => l.lines.has(k));
+      await Promise.all([1, 2, 3, 4].map(async () => { while (q.length) await clip(q.shift()).catch(() => {}); }));
+    },
   };
 })();
 
@@ -2109,8 +2167,8 @@ function coachPose(mv) {
 const mirrorP = P => P.map((_, i) => P[SWAP[i]].clone().setX(-P[SWAP[i]].x));
 function scoreMove(mv, pkt, K) {
   const body = packetToBody(pkt, false), V = body.V;
-  if (Math.min(V[11], V[12]) < 0.4) return { s: null, tip: 'I need to see your head and chest' };
-  if ([13, 14, 15, 16].some(i => V[i] < 0.35)) return { s: null, tip: "Move back so I can see both hands" };
+  if (Math.min(V[11], V[12]) < 0.4) return { s: null, tip: UNSEEN[1] };
+  if ([13, 14, 15, 16].some(i => V[i] < 0.35)) return { s: null, tip: UNSEEN[2] };
   const M = measure(body.P); let min = 1, sum = 0, worst = null, wv = 2;
   for (const c of mv.checks) {
     const v = c.f(M), d = v < c.min ? c.min - v : v > c.max ? v - c.max : 0, sc = Math.max(0, 1 - d / (c.tol * K));
@@ -2124,8 +2182,16 @@ const LIVE_PRAISE = ['Yes! Hold it there', 'Beautiful, keep holding', "That's it
 const NEAR = ['Nearly! ', 'Think big! ', 'So close. ', 'Good, now '];
 const DONE_SAY = { Perfect: ['Perfect! Textbook move', 'Perfect! You nailed it', 'Perfect! That was beautiful'], Great: ['Great job! Really close', 'Great! Nearly perfect'],
   Good: ['Good work! You are getting there', 'Good! Now make it bigger'], 'Nice try': ['Nice try. Keep at it', 'Good effort. Keep going'], Skipped: ['Skipped. On to the next one'] };
+const WELCOME = 'Welcome to class. Copy the coach, move big, and take your time. If your balance feels unsteady, dance sitting down.';
+const UNSEEN = ["I can't see you. Move into view", 'I need to see your head and chest', 'Move back so I can see both hands'], MISSED = "I couldn't see you that time. Move into view";
+const beltSay = b => `Congratulations! You earned your ${BELTS[b].name} belt!`, pointsSay = n => `You earned ${n} points.`;
 const FIGURE_COACH = FIGURE_FRIEND;
 const lc = s => s ? s[0].toLowerCase() + s.slice(1) : s;
+const nearly = (lead, tip) => tip.includes('!') ? tip : lead + lc(tip), moveSay = mv => `${mv.name}. ${mv.say}`;
+// everything the coach can say. Each line has a clip in voice/, recorded from __class.lines(): record again after changing any wording
+const moveLines = mv => [moveSay(mv), ...mv.checks.flatMap(c => [c.lo, c.hi]).filter(Boolean).flatMap(t => [t, ...NEAR.map(n => nearly(n, t))])];
+const classLines = () => [WELCOME, 'Your turn!', ...LIVE_PRAISE, ...UNSEEN, MISSED, ...Object.values(DONE_SAY).flat(), 'Match the coach', ...NEAR.map(n => nearly(n, 'Match the coach')), 'Class complete.'];
+const allLines = () => [...new Set([...classLines(), ...MOVES.flatMap(moveLines), ...BELTS.slice(1).map((_, i) => beltSay(i + 1)), ...Array.from({ length: 191 }, (_, i) => pointsSay(i * 5)), EVERYONE, ...Object.values(SHOUT_SAY).flat()])];
 
 const lesson = {
   active: false, held: false, voice: true,
@@ -2133,7 +2199,7 @@ const lesson = {
   hold(on) { // in a class with friends the class goes on, so pausing means taking a rest
     this.held = on; const b = $('pauseBtn'), w = on ? 'Continue' : cls.active ? 'Rest' : 'Pause'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', w); b.lastElementChild.textContent = w;
     b.querySelector('path').setAttribute('d', on ? 'M5 3l12 7-12 7z' : 'M4 3h4v14H4zM12 3h4v14h-4z');
-    if (on) window.speechSynthesis?.cancel(); this.render(true); this.fit();
+    if (on) coachVoice.stop(); this.render(true); this.fit();
   },
   phase: 'idle', moves: [], results: [], i: 0, pt: 0, filt: new BodyFilter(), glide: new Glide(), av: null,
   diff() {
@@ -2148,18 +2214,19 @@ const lesson = {
     this.begin();
     this.go('intro');
     this.tip(b ? `Welcome back, ${BELTS[b].name} belt` : 'Copy the coach. Move big.', 'say');
-    this.say(`Welcome to class. Copy the coach, move big, and take your time. If your balance feels unsteady, dance sitting down.`);
+    this.say(WELCOME, true);
   },
   begin() { // fresh scores and the class screen, for this.moves
     this.hold(false); Object.assign(this, { active: true, i: 0, results: [], streak: 0, earned: 0, startPts: prog.pts, d: this.diff() });
     show($('coach')); show($('cTop')); show($('classEnd'), false); $('stage').classList.add('classmode');
     $('pip').classList.remove('big'); // the small camera view stays in the corner so you can check yourself; tap it to make it big
     requestAnimationFrame(frameStage);
+    if (this.voice) coachVoice.prepare([...classLines(), ...this.moves.flatMap(moveLines)]);
   },
   go(ph) {
     this.phase = ph; this.pt = 0; const mv = this.moves[this.i];
-    if (ph === 'watch') { this.tip(mv.cue, 'say'); this.say(`${mv.name}. ${mv.say}`, true); }
-    if (ph === 'try') { Object.assign(this, { tt: 0, holdRun: 0, best: 0, samples: [], lastTalk: 0, cur: null }); this.tip('Your turn!', 'good'); this.say('Your turn!'); }
+    if (ph === 'watch') { this.tip(mv.cue, 'say'); this.say(moveSay(mv), true); }
+    if (ph === 'try') { Object.assign(this, { tt: 0, holdRun: 0, best: 0, samples: [], lastTalk: 0, cur: null }); this.tip('Your turn!', 'good'); if (this.voice) coachVoice.after({ text: 'Your turn!' }); }
     this.render(true);
   },
   tip(text, kind) { // one line only: long text shrinks a little to fit rather than wrapping over the dancers
@@ -2167,13 +2234,10 @@ const lesson = {
     el.textContent = text; el.className = kind || ''; this.fit();
   },
   fit() { requestAnimationFrame(frameStage); }, // the text wraps in full now; just re-frame the dancers below it
-  say(text, force) {
-    if (!this.voice || !window.speechSynthesis) return;
-    const now = performance.now(); if (!force && (text === this.lastSaid && now - this.saidAt < 6000 || now - this.saidAt < 3000)) return;
-    this.lastSaid = text; this.saidAt = now;
-    const u = new SpeechSynthesisUtterance(text); u.rate = 0.95; u.volume = 1;
-    u.onstart = () => music.volume(S.musicVol * 0.35); u.onend = u.onerror = () => music.volume(S.musicVol); // music dips while the coach talks
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  say(text, force, more) { // more: { parts, name } when the line isn't one clip
+    if (!this.voice) return;
+    const now = performance.now(); if (!force && (coachVoice.busy || text === this.lastSaid && now - this.saidAt < 6000 || now - this.saidAt < 3000)) return; // tips never cut the coach off
+    this.lastSaid = text; this.saidAt = now; coachVoice.say({ text, ...more });
   },
   get posing() { return !!this.moves[this.i] && (this.phase === 'watch' || this.phase === 'try'); },
   coachBody(beat, t) {
@@ -2192,11 +2256,12 @@ const lesson = {
       if (this.phase === 'result' && this.pt > 3 && cls.waiting()) this.tip('Rest a moment while the others finish', 'say');
       return this.render();
     }
-    if (this.phase === 'intro' && this.pt > 4) return this.go('watch');
-    if (this.phase === 'watch' && this.pt > 4) return this.go('try');
+    const said = !coachVoice.busy || this.pt > 14; // let the coach finish explaining
+    if (this.phase === 'intro' && this.pt > 4 && said) return this.go('watch');
+    if (this.phase === 'watch' && this.pt > 4 && said) return this.go('try');
     if (this.phase === 'result' && this.pt > 3.2) { this.i++; return this.i < this.moves.length ? this.go('watch') : this.end(); }
     if (this.phase !== 'try') return this.render();
-    const r = pkt ? scoreMove(mv, pkt, d.K) : { s: null, tip: "I can't see you. Move into view" };
+    const r = pkt ? scoreMove(mv, pkt, d.K) : { s: null, tip: UNSEEN[0] };
     this.cur = r.s;
     if (r.s != null) { // the clock only runs while you are in view
       this.tt += dt;
@@ -2208,7 +2273,7 @@ const lesson = {
       this.lastTalk = this.pt;
       if (r.s == null) { this.tip(r.tip, 'warn'); this.say(r.tip); }
       else if (r.s >= 0.9) { const p = pickOne(LIVE_PRAISE); this.tip(p, 'good'); this.say(p); }
-      else { const tp = r.tip || 'Match the coach', p = r.s >= 0.7 && !tp.includes('!') ? pickOne(NEAR) + lc(tp) : tp; this.tip(p, 'fix'); this.say(p); }
+      else { const tp = r.tip || 'Match the coach', p = r.s >= 0.7 ? nearly(pickOne(NEAR), tp) : tp; this.tip(p, 'fix'); this.say(p); }
     }
     if (this.holdRun >= d.hold) return this.finish(Math.max(this.best, 0.9));
     if (this.tt >= d.win) return this.finish(this.best, r.tip);
@@ -2222,7 +2287,7 @@ const lesson = {
     prog.pts += pts; this.earned += pts; if (g.name === 'Perfect') prog.perfects++; prog.bestStreak = Math.max(prog.bestStreak, this.streak); saveProg();
     this.results.push({ mv: this.moves[this.i], g: g.name, pts });
     if (cls.active) cls.finished(skipped ? 'away' : score >= 0.75 ? 'star' : 'go');
-    const line = skipped && cls.active && !this.skipping ? "I couldn't see you that time. Move into view" : pickOne(DONE_SAY[g.name]);
+    const line = skipped && cls.active && !this.skipping ? MISSED : pickOne(DONE_SAY[g.name]);
     this.tip(line, g.name === 'Perfect' || g.name === 'Great' ? 'good' : 'fix');
     this.say(line, true);
     toast(`${g.name}${pts ? ` +${pts}` : ''}${bonus ? ` (streak ×${this.streak})` : ''}`);
@@ -2240,7 +2305,7 @@ const lesson = {
       `<li class="tot"><span>This class</span><b>${this.results.filter(r => r.g === 'Perfect').length} perfect</b><span>+${this.earned}</span></li>`;
     $('ceBar').innerHTML = bl.html;
     show($('classEnd')); $('ceAgain').focus();
-    this.say(up ? `Congratulations! You earned your ${BELTS[after].name} belt!` : `Class complete. You earned ${this.earned} points.`, true);
+    if (up) this.say(beltSay(after), true); else { const parts = ['Class complete.', pointsSay(this.earned)]; this.say(parts.join(' '), true, { parts }); }
   },
   render(force) {
     const now = performance.now(); if (!force && now - (this.drawn || 0) < 100) return; this.drawn = now;
@@ -2255,7 +2320,7 @@ const lesson = {
   },
   state() { return { phase: this.phase, i: this.i, move: this.moves[this.i]?.id, cur: this.cur, best: this.best, results: this.results.map(r => [r.mv.id, r.g, r.pts]), pts: prog.pts, belt: BELTS[beltOf(prog.pts)].name }; },
 };
-window.__class = { state: () => lesson.state(), group: () => cls.state(), skip: () => lesson.skip(), moves: MOVES.map(m => m.id),
+window.__class = { state: () => lesson.state(), group: () => cls.state(), skip: () => lesson.skip(), lines: () => allLines(), voice: coachVoice, moves: MOVES.map(m => m.id),
   // self-check: every coach demo pose should pass its own move's checks
   cross: () => MOVES.map(a => [a.id, MOVES.map(mv => { const P = coachPose(a), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1.5).s.toFixed(2); }).join(' ')]),
   selfTest: () => MOVES.map(mv => { const P = coachPose(mv), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return [mv.id, +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1).s.toFixed(3)]; }) };
@@ -2293,7 +2358,7 @@ document.fonts?.ready.then(() => lesson.fit());
 addEventListener('resize', () => requestAnimationFrame(frameStage));
 // Settings sheet (all modes). In a class, the lesson pauses while it is open
 function openSheet(on) {
-  show($('sheet'), on); if (on) window.speechSynthesis?.cancel();
+  show($('sheet'), on); if (on) coachVoice.stop();
   $('sheetDone').textContent = $('stage').classList.contains('classmode') ? '← Back to class' : 'Done';
   if (on) { document.querySelector('.sheetbox').scrollTop = 0; $('sheetDone').focus(); } else document.querySelector('#stage.classmode #coach .setopen, #setBtn')?.focus();
 }
@@ -2303,7 +2368,7 @@ $('sheet').onclick = e => { if (e.target === $('sheet')) openSheet(false); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').classList.contains('hidden')) openSheet(false); });
 $('back2').onclick = $('exitBtn').onclick = () => { location.href = location.pathname; };
 function setCoach() {
-  R || buildStudio();
+  R || buildStudio(); if (lesson.voice) coachVoice.prepare([WELCOME, 'Your turn!']);
   if (!lesson.av) {
     const fig = lesson.av = makeFigure(FIGURE_COACH), done = standIn(fig); R.slots[1].add(fig.group);
     loadPerson('coach').then(rig => { done(); R.slots[1].remove(fig.group); dispose(fig.group); R.slots[1].add(rig.group); lesson.av = rig; })
@@ -2318,11 +2383,11 @@ async function goClass() {
 }
 const soloClass = () => { setCoach(); lesson.start(); show($('classBtn'), false); }; // on a big screen that is already open
 function endClass() { // back to free dancing on a big screen
-  window.speechSynthesis?.cancel(); lesson.hold(false); lesson.active = false; lesson.phase = 'idle';
+  coachVoice.stop(); lesson.hold(false); lesson.active = false; lesson.phase = 'idle';
   ['coach', 'cTop', 'classEnd'].forEach(id => show($(id), false)); $('stage').classList.remove('classmode');
   if (R) { R.setDuo(false); frameStage(); } show($('classBtn'), !!toPhone && !cls.active);
 }
-$('voiceBtn').onclick = () => { lesson.voice = !lesson.voice; $('voiceBtn').textContent = 'Coach voice: ' + (lesson.voice ? 'on' : 'off'); $('voiceBtn').setAttribute('aria-pressed', lesson.voice); if (!lesson.voice) window.speechSynthesis?.cancel(); };
+$('voiceBtn').onclick = () => { lesson.voice = !lesson.voice; $('voiceBtn').textContent = 'Coach voice: ' + (lesson.voice ? 'on' : 'off'); $('voiceBtn').setAttribute('aria-pressed', lesson.voice); if (!lesson.voice) coachVoice.stop(); };
 $('skipBtn').onclick = () => { openSheet(false); lesson.skip(); };
 $('pauseBtn').onclick = () => lesson.hold(!lesson.held);
 $('ceAgain').onclick = () => cls.active ? cls.start() : lesson.start();
@@ -2346,6 +2411,11 @@ const SHOUTS = {
   star: ['{n} held that beautifully!', 'Look at {n}, big and strong!', 'Brilliant move, {n}!', 'Everyone, a cheer for {n}!'],
   go: ['Lovely to have you here, {n}!', 'Keep it up, {n}!', 'Great energy, {n}!', 'You keep us moving, {n}!'],
 };
+// how the coach says each of them aloud, straight after the name
+const SHOUT_SAY = {
+  star: ['You held that beautifully!', 'Look at you, big and strong!', 'What a brilliant move!', 'Everyone, give them a cheer!'],
+  go: ['Lovely to have you here!', 'Keep it up!', 'Great energy!', 'You keep us moving!'],
+}, EVERYONE = 'Lovely work, everyone!';
 const STEP_SECS = { intro: 12, watch: 4, cheer: 3.8 }, TRY_MAX = 17;
 const cls = {
   active: false, code: '', me: null, list: [], link: null, friends: new Map(), st: null, mine: { fin: '', k: '' }, applied: '', lastPose: 0,
@@ -2498,8 +2568,8 @@ const cls = {
     lesson.i = i;
     if (ph === 'done') { lesson.end(); return this.lobby(); }
     lesson.go(ph); lesson.pt = Math.min(this.pt, 30);
-    if (ph === 'intro') { lesson.tip('Find your place. Leave room to stretch your arms.', 'say'); lesson.say('Welcome to class. Copy the coach, move big, and take your time. If your balance feels unsteady, dance sitting down.', true); }
-    if (ph === 'cheer') { const n = shout && this.nameOf(shout.id), text = n ? SHOUTS[shout.k][shout.n].replace('{n}', n) : 'Lovely work, everyone!'; lesson.tip(text, 'all'); lesson.say(text, true); }
+    if (ph === 'intro') { lesson.tip('Find your place. Leave room to stretch your arms.', 'say'); lesson.say(WELCOME, true); }
+    if (ph === 'cheer') { const n = shout && this.nameOf(shout.id), text = n ? SHOUTS[shout.k][shout.n].replace('{n}', n) : EVERYONE; lesson.tip(text, 'all'); lesson.say(text, true, n && { name: n, parts: [SHOUT_SAY[shout.k][shout.n]] }); }
   },
   draw(t, o) {
     const now = performance.now();

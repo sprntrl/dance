@@ -48,7 +48,7 @@ A class is 6 moves (about 1½ to 2 minutes). At the end you see each move's grad
 - **Scores your real movement:** Move boost still makes the avatar's moves look bigger, but the coach scores what you really did, so it keeps encouraging bigger movement. People who chose "small and gentle" movements in the check-in get a bit more leeway.
 - **Seated or standing:** every move is upper body only. The intro says "If your balance feels unsteady, dance sitting down", and with Seated mode on, the coach sits on a chair too.
 - **Unhurried:** about 4 seconds to watch each move, about 10 seconds to try, and the clock waits for you. Small tremors don't count against you, because the score is averaged over the hold.
-- **Voice and text together:** the coach speaks every instruction and tip (the music dips while it talks), and the same words appear in large text. Turn the voice off with **Coach voice** (key **V**). **Next move** (key **N**) skips a move.
+- **Voice and text together:** the coach speaks every instruction and tip (the music dips while it talks), and the same words appear in large text. The voice is a natural recorded one, free to use, and works on TVs that have no voice of their own. In a class with friends it says 1,080 common first names; any other name is left out of the spoken cheer but stays on the screen. Turn the voice off with **Coach voice** (key **V**). **Next move** (key **N**) skips a move.
 
 This is a fitness and fun product, not a medical one. A real launch should say so and suggest that people check with their care team.
 
