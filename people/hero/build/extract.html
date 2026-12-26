@@ -1,0 +1,29 @@
+<!-- finds the face points and body regions on each person; driven by extract.js -->
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/","@mediapipe/tasks-vision":"/node_modules/@mediapipe/tasks-vision/vision_bundle.mjs"}}</script>
+<body style="margin:0;background:#888"><script type="module">
+import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {FilesetResolver,FaceLandmarker} from '@mediapipe/tasks-vision';
+const S=768,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(S,S);document.body.append(r.domElement);
+const fs=await FilesetResolver.forVisionTasks('/node_modules/@mediapipe/tasks-vision/wasm');
+const fl=await FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'/face_landmarker.task',delegate:'CPU'},runningMode:'IMAGE',numFaces:1});
+window.tess=FaceLandmarker.FACE_LANDMARKS_TESSELATION.map(c=>[c.start,c.end]);
+window.landmarks=async(name,save)=>{const g=await new GLTFLoader().loadAsync('/people/'+name+'.glb');const sc=new T.Scene();sc.background=new T.Color(0x9aa5a5);sc.add(g.scene);
+ sc.add(new T.HemisphereLight(0xffffff,0xbbbbbb,3));const d=new T.DirectionalLight(0xffffff,.8);d.position.set(0,1,3);sc.add(d);
+ g.scene.updateMatrixWorld(true);const mats=[];let headM=[];g.scene.traverse(o=>{if(o.isMesh){mats.push([o.name,o.material.name,o.geometry.attributes.position.count,o.isSkinnedMesh]);if(o.material.name==='head')headM.push(o)}});
+ const by={};g.scene.traverse(o=>by[o.name]=o);const a=new T.Vector3(),b=new T.Vector3();by.LeftEye.getWorldPosition(a);by.RightEye.getWorldPosition(b);const c=a.clone().add(b).multiplyScalar(.5);
+ const cam=new T.OrthographicCamera(-.16,.16,.16,-.16,.01,5);cam.position.set(c.x,c.y-.025,c.z+1);cam.lookAt(c.x,c.y-.025,c.z);cam.updateMatrixWorld();r.render(sc,cam);
+ const res=fl.detect(r.domElement);const L=res.faceLandmarks[0];if(!L)return {name,mats,none:1};
+ const hits=L.map(()=>null);const ray=new T.Raycaster();headM.forEach(m=>{m.computeBoundingSphere();m.computeBoundingBox?.()});
+ L.forEach((p,i)=>{ray.setFromCamera(new T.Vector2(p.x*2-1,1-p.y*2),cam);const h=ray.intersectObjects(headM)[0];if(h)hits[i]=[h.uv.x,h.uv.y,h.point.x-c.x,h.point.y-c.y,h.point.z-c.z]});
+ return {name,mats,hits,L:L.map(p=>[p.x,p.y,p.z])}};
+// body UV islands painted by dominant bone group
+window.regions=async n=>{const g=await new GLTFLoader().loadAsync('/people/'+n+'.glb');let m;g.scene.traverse(o=>{if(o.isMesh&&o.material.name==='body')m=o});
+ const G=m.geometry,uv=G.attributes.uv,ix=G.index,si=G.attributes.skinIndex,sw=G.attributes.skinWeight,N=uv.count;const par=[...Array(N).keys()];const f=x=>{while(par[x]!==x)x=par[x]=par[par[x]];return x};
+ const key={};for(let i=0;i<N;i++){const k=uv.getX(i).toFixed(4)+','+uv.getY(i).toFixed(4);if(k in key)par[f(i)]=f(key[k]);else key[k]=i}
+ for(let i=0;i<ix.count;i+=3){par[f(ix.getX(i))]=f(ix.getX(i+1));par[f(ix.getX(i+1))]=f(ix.getX(i+2))}
+ const grp=b=>/Toe|Foot/.test(b)?'foot':/Leg/.test(b)?'leg':/Hand|Finger|Thumb|Index|Middle|Ring|Pinky/.test(b)?'hand':/Arm/.test(b)?'arm':'torso';const c={};
+ for(let i=0;i<N;i++){const r=f(i);c[r]=c[r]||{};for(let k=0;k<4;k++){const w=sw.getComponent(i,k);if(w){const q=grp(m.skeleton.bones[si.getComponent(i,k)].name);c[r][q]=(c[r][q]||0)+w}}}
+ const cv=document.createElement('canvas');cv.width=cv.height=512;const x=cv.getContext('2d');const col={foot:'#ffff00',leg:'#0000ff',hand:'#ff0000',arm:'#ff00ff',torso:'#00ff00'};
+ const isl=Object.values(c).length;for(let i=0;i<ix.count;i+=3){const r=c[f(ix.getX(i))];const top=Object.entries(r).sort((a,b)=>b[1]-a[1])[0][0];x.fillStyle=x.strokeStyle=col[top];x.lineWidth=2;x.beginPath();for(let k=0;k<3;k++){const v=ix.getX(i+k);x[k?'lineTo':'moveTo'](uv.getX(v)*512,uv.getY(v)*512)}x.closePath();x.fill();x.stroke()}
+ return [isl,cv.toDataURL(),[...new Set(m.skeleton.bones.map(b=>b.name))].join(' ')]};window.ready=1;
+</script>

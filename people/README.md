@@ -24,3 +24,5 @@ npx @gltf-transform/cli weld out.glb w.glb && npx @gltf-transform/cli quantize w
 ```
 
 Run it again with 512 for `name-small.glb`, add a square `name.jpg` portrait, and list the person in `PEOPLE` in `index.html`.
+
+`hero/` holds what `hero.js` needs to put someone's own face on each person. A new person needs one too: see `hero/build/`.

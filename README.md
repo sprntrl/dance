@@ -190,6 +190,18 @@ Smart TV browsers vary a lot (some lack WebGL or WebRTC). If yours struggles, us
 
 Tested in Chromium 85 on a computer, with a second browser as the phone and a self-run PeerJS server. Not tested: a real Samsung TV, its remote, its drawing speed, or an iPhone linked to it.
 
+## Put yourself in (your face on a dancer)
+
+**Put yourself in**, on the home page and under **Settings → Your dancer**, takes one camera picture and puts the person's own face on one of the realistic people. It guides them ("Come a little closer", "Face a window or a lamp") and takes the picture by itself after a 3 second countdown, so nobody has to reach for the screen. A photo works too. Then they choose an outfit colour, hair colour and build.
+
+**The makeover** is gentle: even studio light instead of the room's, softer shadows under the eyes, a balanced face, and a hero outfit with a gold star. It doesn't slim anyone or make them younger. It keeps their skin colour, correcting only for coloured lamps, and they can adjust it.
+
+**Privacy:** the picture is worked on in the browser and isn't uploaded. A small face picture, 478 face points and a few colours stay in that browser until they press **Delete my hero**. When a phone is the camera for a big screen, a small face picture goes to that screen, through the room server, which doesn't store it. Friends in a class or a room see the person whose build was chosen, not the face.
+
+How it works is explained at the top of `hero.js`. `people/hero/` holds the face map for each person; to make one for a new person, run `people/hero/build/extract.js`, then `masks.py`, and look at the resulting picture.
+
+**Limits:** the hairstyle, body shape, hats and head coverings come from the chosen person, not the picture. Pale hair looks rough on the people with short dark hair. Tested with computer-made faces in a computer browser, including phone to big screen. Not tested: a real person's face, an iPhone, or a TV.
+
 ## Make a dancer from a photo
 
 People can turn a full-body photo of themselves into a dancer that copies their moves. The button is on the home page and under **Settings → Your dancer**. It takes a few minutes, carries on if the panel is closed, and survives a reload. A friend in the same room sees the made dancer, and so does the big screen when a phone connects.
