@@ -107,7 +107,8 @@ Earlier versions turned each tracked limb to point the same way as yours (forwar
 - **Natural joint ranges:** the head can turn about 57° from the chest and the spine can twist about 45°. Tracking glitches can no longer snap the neck or spin the torso.
 - **Weight shift and groove:** when your legs aren't in view, the hips shift under your shoulders as you lean and sway gently side to side on the beat, with a small bounce. The feet stay where they are.
 - **Inverse kinematics (rigged avatars):**
-  - **Hands:** two-bone arm IK puts the avatar's hands where yours are, relative to your shoulders and scaled to the avatar's arm length. Claps, hands on hips and touching your head line up even when the avatar's proportions differ from yours. In a test clap the hands went from 16 cm apart to 9 cm.
+  - **Hands:** two-bone arm IK puts the avatar's hands where yours are, relative to your shoulders and scaled to the avatar's arm length. Claps, hands on hips and touching your head line up even when the avatar's proportions differ from yours. In a test clap the hands went from 16 cm apart to 9 cm. A hand near your face goes to the same place on the avatar's face, and arms rest on the body and face instead of going through them.
+  - **Fingers:** a second model (MediaPipe Hand Landmarker) looks at a small picture cut out around each hand, one hand at a time, and gives how bent each finger is and which way the palm faces. The avatar makes a fist, points or opens its hand with you. On a slow device it looks less often, then stops, before the body tracking suffers. Tap the camera view to see its cost and the finger lines. Friends and the big screen get the fingers too (`f` in the packet; older pages ignore it).
   - **Feet:** leg IK plants the feet. They can't sink into the floor, they stay put while you dance and only take a step when your body moves away. The knees bend naturally when your hips dip.
   - The **IK** button switches this on and off so you can compare.
 
@@ -233,7 +234,7 @@ How retargeting works: each frame it turns the tracked hips and shoulders into h
 
 - Depth (toward and away from the camera) is estimated, so spins and arms crossing the body can wobble.
 - If your legs leave the frame, the avatar's legs ease into a standing pose instead of flailing.
-- Fingers, facial expressions and jumps aren't tracked yet. Squats and side-to-side moves are.
+- Facial expressions and jumps aren't tracked yet. Fingers are, when the camera has a clear view of the hand; fast punches blur and keep the last hand shape for a moment. Squats and side-to-side moves are.
 - Move boost scales arms and torso lean only. Head and leg movements aren't boosted yet.
 - In seated mode the legs are posed, not tracked, so leg movements from the chair won't show yet.
 - One dancer per camera. **Move with a friend** holds two homes; **Class with friends** holds six.
