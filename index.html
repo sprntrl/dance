@@ -1291,13 +1291,37 @@ function rigFromGLB(gltf, person = false) {
   const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), v = new THREE.Vector3(), mtx = new THREE.Matrix4();
   const basis = (x, up) => { const X = x.clone().normalize(), Z = new THREE.Vector3().crossVectors(X, up).normalize(), Yv = new THREE.Vector3().crossVectors(Z, X); return new THREE.Quaternion().setFromRotationMatrix(mtx.makeBasis(X, Yv, Z)); };
   const setWorld = (b, Rq) => { b.parent.getWorldQuaternion(q1); b.quaternion.copy(q1.invert()).multiply(Rq.clone().multiply(restW.get(b))); b.updateMatrixWorld(true); };
+  const fromChest = new Map(); // upper arms swing from where the chest holds them, so a raised shoulder doesn't also roll the hand over
   const aim = (b, child, dir) => {
     if (!b || !child || dir.lengthSq() < 1e-8) return;
-    b.parent.getWorldQuaternion(q1); const restNow = q1.clone().multiply(rest.get(b));
+    b.parent.getWorldQuaternion(q1); const restNow = fromChest.get(b)?.clone() || q1.clone().multiply(rest.get(b));
     v.copy(child.position).normalize().applyQuaternion(restNow);
     q2.setFromUnitVectors(v, dir.clone().normalize());
     b.quaternion.copy(q1.invert()).multiply(q2.multiply(restNow)); b.updateMatrixWorld(true);
   };
+  // ---- shoulders ----
+  // Skin between the chest and a raised arm is a straight mix of the two, which cuts the corner and caves in. A helper bone at
+  // each shoulder that turns half as far as the arm carries that skin round the corner instead
+  const halves = [by.lArm, by.rArm].map(arm => { const h = new THREE.Bone(); h.position.copy(arm.position); h.quaternion.copy(arm.quaternion); h.scale.copy(arm.scale); arm.parent.add(h); return [h, arm]; });
+  inner.traverse(o => {
+    if (!o.isSkinnedMesh) return; const { bones, boneInverses } = o.skeleton, g = o.geometry, I = g.attributes.skinIndex, W = g.attributes.skinWeight; if (!I || !W || g.userData.halves) return;
+    const own = halves.map(([, arm]) => { const set = new Set(); arm.traverse(b => { const i = bones.indexOf(b); if (i >= 0) set.add(i); }); return set; }), at = halves.map(([h, arm]) => { const i = bones.indexOf(arm); if (i < 0) return -1; bones.push(h); boneInverses.push(boneInverses[i].clone()); return bones.length - 1; });
+    const ni = new Uint16Array(I.count * 4), nw = new Float32Array(I.count * 4);
+    for (let v = 0; v < I.count; v++) {
+      let list = [0, 1, 2, 3].map(k => [I.getComponent(v, k), W.getComponent(v, k)]).filter(e => e[1] > 0);
+      halves.forEach((_, k) => { if (at[k] < 0) return; const a = list.reduce((t, e) => t + (own[k].has(e[0]) ? e[1] : 0), 0); if (a < 0.02 || a > 0.98) return; const m = 2 * Math.min(a, 1 - a) * 0.9, ka = 1 - m / 2 / a, kb = 1 - m / 2 / (1 - a); list = list.map(e => [e[0], e[1] * (own[k].has(e[0]) ? ka : kb)]); list.push([at[k], m]); });
+      list.sort((a, b) => b[1] - a[1]); list.length = Math.min(4, list.length); const sum = list.reduce((t, e) => t + e[1], 0) || 1; list.forEach((e, k) => { ni[v * 4 + k] = e[0]; nw[v * 4 + k] = e[1] / sum; });
+    }
+    g.setAttribute('skinIndex', new THREE.BufferAttribute(ni, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(nw, 4)); g.userData.halves = true; o.skeleton.init(); // a bigger list of bones
+  });
+  // a real shoulder blade rides up as the arm goes over the head, and forward as it reaches forward; without it the arm bends from too low
+  const local = new THREE.Vector3(), lift = new THREE.Quaternion(), reach = new THREE.Quaternion(), ease01 = (a, b, x) => { x = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+  function shrug(b, sx, dir, Rc) {
+    if (!b || dir.lengthSq() < 1e-8) return; local.copy(dir).normalize().applyQuaternion(q2.copy(Rc).invert());
+    const up = Math.acos(THREE.MathUtils.clamp(-local.y, -1, 1)); // 0 = hanging down, pi = straight up
+    lift.setFromAxisAngle(new THREE.Vector3(0, 0, 1), sx * 0.46 * ease01(0.9, 2.9, up)); reach.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -sx * 0.25 * Math.max(0, local.z));
+    setWorld(b, Rc.clone().multiply(lift).multiply(reach)); fromChest.set(sx > 0 ? by.lArm : by.rArm, Rc.clone().multiply(restW.get(sx > 0 ? by.lArm : by.rArm)));
+  }
   let standHip = null;
   // ---- small signs of life: a blink every few seconds, and fingers that hang a little curled (or close into fists) ----
   const lids = [], fingers = []; let blinkAt = 0, grip = 0.16;
@@ -1386,6 +1410,7 @@ function rigFromGLB(gltf, person = false) {
     if (by.neck) setWorld(by.neck, Rc.clone().slerp(Rhead, 0.4));
     if (by.head) setWorld(by.head, Rhead);
     const d = (i, j) => P[j].clone().sub(P[i]);
+    shrug(by.lShoulder, 1, d(11, 13), Rc); shrug(by.rShoulder, -1, d(12, 14), Rc);
     aim(by.lArm, kid.lArm, d(11, 13)); aim(by.lFore, kid.lFore, d(13, 15));
     aim(by.rArm, kid.rArm, d(12, 14)); aim(by.rFore, kid.rFore, d(14, 16));
     aim(by.lHand, kid.lHand, handDir(P, 13, 15, 17, 19));
@@ -1401,6 +1426,7 @@ function rigFromGLB(gltf, person = false) {
       const ang = pq.angleTo(b.quaternion), a = Math.min(1, base + ang * k, ang > 0.5 ? 0.5 / ang : 1); // no joint turns more than ~30° a frame, so a bad frame can't flip a limb
       b.quaternion.copy(pq.slerp(b.quaternion, a)); 
     }
+    for (const [h, arm] of halves) h.quaternion.copy(rest.get(arm)).slerp(arm.quaternion, 0.5);
     inner.updateMatrixWorld(true);
   }
   const prevQ = new Map(), steady = new Set([by.hips, ...spine, by.neck, by.head, by.lHand, by.rHand].filter(Boolean));
