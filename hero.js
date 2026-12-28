@@ -1,18 +1,29 @@
-/* GoGoGo "Hero me": your own face, from one camera picture, on one of the realistic people, with a kind makeover.
-   Everything here runs on this device. The picture is never uploaded: only a small crop of the face, 478 face points and
-   a few colours are kept (see makeRecipe), in this browser, until you delete them.
+/* GoGoGo "Hero me": a dancer with your own face and hair, made from one camera picture.
+   Everything here runs on this device. The picture is never uploaded: only a small crop of the face, the face points, a coarse
+   map of where your hair is and a few colours are kept (see makeRecipe), in this browser, until you delete them.
 
-   The makeover: even studio light instead of whatever the room did, softer shadows under the eyes, a level and balanced
-   face, and a hero outfit. It does not lighten, slim or make anyone younger.
+   The head is built new, in the shape of yours: its outline and depth come from the face points, your features are painted on
+   from the picture in soft brush strokes, and the hair is modelled from the hair in the picture. It stands on a simple
+   ready-made body (woman or man, and an age) in plain colours.
 
-   people/hero/faces.json: where each of the 478 face points sits on each person's head texture (uv) and head (at, in mm from
-   between the eyes), plus the triangles that join them. people/hero/<id>.png: left half marks the head's skin (red) and hair (green),
-   right half the body's bare skin (red), top (green) and trousers (blue). Both are made by people/hero/build/. */
+   The makeover: even studio light instead of whatever the room did, a level and balanced face, and a hero outfit. It does not
+   lighten, slim or make anyone younger.
 
-const OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
-const EYES = [[33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246], [263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466]];
+   Lengths are in metres and the head's own space has its middle between the eyes: x to the dancer's left, y up, z forward.
+
+   people/hero/faces.json: the triangles that join the face points, and where the points sit on a head, to find each point's twin
+   on the other side. people/hero/<id>.png: the right half marks the body's bare skin (red), top (green) and trousers (blue).
+   Both are made by people/hero/build/. */
+
 const SKIN = [50, 280, 205, 425, 101, 330, 151, 108, 337, 195]; // cheeks, forehead, nose: rarely covered by hair, beard or glasses
-const PTS = 478;
+// the outline of the face, top to chin: a point on the left and its twin on the right
+const OUTLINE = [[10, 10], [338, 109], [297, 67], [332, 103], [284, 54], [251, 21], [389, 162], [356, 127], [454, 234], [323, 93], [361, 132], [288, 58], [397, 172], [365, 136], [379, 150], [378, 149], [400, 176], [377, 148], [152, 152]];
+const LID = [263, 466, 388, 387, 386, 385, 384, 398, 362, 382, 381, 380, 374, 373, 390, 249]; // round the left eye: corner, over the top, corner, under
+const LID2 = [33, 246, 161, 160, 159, 158, 157, 173, 133, 155, 154, 153, 145, 144, 163, 7], MOUTH = [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308, 324, 318, 402, 317, 14, 87, 178, 88, 95];
+const HOLES = [LID, LID2, MOUTH].flatMap(q => { const n = q.length / 2, t = []; for (let i = 0; i < n; i++) for (const [a, b, c] of [[i, i + 1, q.length - i], [i + 1, q.length - i - 1, q.length - i]]) t.push(q[a], q[b % q.length], q[c % q.length]); return t; }); // the triangles of the face leave the eyes and the mouth open: these close them
+const PTS = 468, TALL = 0.178; // every face is brought to this height, forehead to chin
+const FACE = { half: 0.1, top: 0.084 }; // the kept picture: 20 cm square, from 8.4 cm above the eyes
+const MAP = { w: 64, h: 100, half: 0.16, top: 0.2, tall: 0.5 }; // the hair map: 32 x 50 cm
 
 const lin = v => (v /= 255) > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92;
 const LIN = Float32Array.from({ length: 256 }, (_, i) => lin(i));
@@ -21,6 +32,7 @@ const gam = v => GAM[v <= 0 ? 0 : v >= 1 ? 4096 : (v * 4096) | 0];
 const lum = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const mid = a => { a = a.slice().sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
+const mix = (a, b, t) => a + (b - a) * t, step = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, bump = (d, s) => Math.exp(-d * d / (2 * s * s));
 const midRGB = px => [0, 1, 2].map(k => mid(px.map(p => p[k])));
 export const hex = c => '#' + c.map(v => gam(v).toString(16).padStart(2, '0')).join('');
 export const unhex = h => [1, 3, 5].map(i => LIN[parseInt(h.slice(i, i + 2), 16)]);
@@ -44,105 +56,275 @@ export function faceAdvice(L, w, h, light) {
 }
 
 /* ---------- the picture becomes a recipe ---------- */
-// frame: a canvas with the picture (not mirrored). L: its 478 points (0..1). hair: optional { w, h, at(x, y) 0..1 } over the whole frame
+// frame: a canvas with the picture (not mirrored). L: its face points (0..1). hair: optional { at(x, y) 0..1 } over the whole frame
 export function makeRecipe(frame, L, hair) {
-  const W = frame.width, H = frame.height, P = L.slice(0, PTS).map(p => [p.x * W, p.y * H]);
-  const xs = P.map(p => p[0]), ys = P.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const size = Math.max(x1 - x0, y1 - y0) * 1.16, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, left = cx - size / 2, top = cy - size / 2;
-  const N = 384, face = canvas(N, N), c = face.getContext('2d'); c.fillStyle = '#777'; c.fillRect(0, 0, N, N);
-  c.imageSmoothingQuality = 'high'; c.drawImage(frame, left, top, size, size, 0, 0, N, N);
-  const pts = P.map(p => [(p[0] - left) / size, (p[1] - top) / size]);
-  const all = frame.getContext('2d').getImageData(0, 0, W, H).data;
-  const at = (x, y) => { x = clamp(x | 0, 0, W - 1); y = clamp(y | 0, 0, H - 1); const i = (y * W + x) * 4; return [LIN[all[i]], LIN[all[i + 1]], LIN[all[i + 2]]]; };
-  const hairAt = (x, y) => hair ? hair.at(x / W, y / H) : 0;
-  const spot = (x, y, r) => { const px = []; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) px.push(at(x + i * r / 3, y + j * r / 3)); return midRGB(px); };
-  const wide = x1 - x0, tall = y1 - y0, skins = SKIN.filter(i => hairAt(...P[i]) < 0.3).map(i => spot(P[i][0], P[i][1], wide * 0.03));
-  const seen = midRGB(skins.length > 2 ? skins : SKIN.map(i => spot(P[i][0], P[i][1], wide * 0.03)));
+  const W = frame.width, H = frame.height, P = L.map(p => [p.x * W, p.y * H, p.z * W]), far = (a, b) => Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]);
+  // level the head, put the eyes in the middle, and bring it to size
+  const ox = (P[33][0] + P[133][0] + P[263][0] + P[362][0]) / 4, oy = (P[33][1] + P[133][1] + P[263][1] + P[362][1]) / 4;
+  const tilt = Math.atan2(P[263][1] + P[362][1] - P[33][1] - P[133][1], P[263][0] + P[362][0] - P[33][0] - P[133][0]), c = Math.cos(tilt), s = Math.sin(tilt), k = TALL / far(10, 152);
+  const to = p => [(c * (p[0] - ox) + s * (p[1] - oy)) * k, (s * (p[0] - ox) - c * (p[1] - oy)) * k, -p[2] * k];
+  const from = (x, y) => [(c * x + s * y) / k + ox, (s * x - c * y) / k + oy];
+  const N = 384, face = canvas(N, N), g = face.getContext('2d'), z = k * N / (FACE.half * 2); g.fillStyle = '#777'; g.fillRect(0, 0, N, N); g.imageSmoothingQuality = 'high';
+  g.setTransform(z * c, -z * s, z * s, z * c, N / 2 - z * (c * ox + s * oy), FACE.top / (FACE.half * 2) * N - z * (c * oy - s * ox)); g.drawImage(frame, 0, 0);
+
+  const all = frame.getContext('2d').getImageData(0, 0, W, H).data, at = (x, y) => { const i = (clamp(y | 0, 0, H - 1) * W + clamp(x | 0, 0, W - 1)) * 4; return [LIN[all[i]], LIN[all[i + 1]], LIN[all[i + 2]]]; };
+  const hairAt = (x, y) => hair && x >= 0 && y >= 0 && x < W && y < H ? hair.at(x / W, y / H) : 0;
+  const wide = far(454, 234), tall = far(10, 152), r = wide * 0.03, spot = i => { const px = []; for (let j = -3; j <= 3; j++) for (let q = -3; q <= 3; q++) px.push(at(P[i][0] + q * r / 3, P[i][1] + j * r / 3)); return midRGB(px); };
+  const bare = SKIN.filter(i => hairAt(...P[i]) < 0.3), seen = midRGB((bare.length > 2 ? bare : SKIN).map(spot));
   // orange lamps and blue screens push skin outside the colours skin comes in; the push back is the lamp's colour, so hair and eyes get it too
-  const real = [clamp(seen[0] / Math.max(seen[1], 0.004), 1.25, 2.45), 1, clamp(seen[2] / Math.max(seen[1], 0.004), 0.47, 0.88)], fix = real.map((v, k) => v * seen[1] / Math.max(seen[k], 0.004)), keep = lum(...seen) / lum(...seen.map((v, k) => v * fix[k]));
-  const wb = c => c.map((v, k) => clamp(v * fix[k] * keep, 0, 1)), skin = wb(seen);
-  // hair colour, from the hair around the face
-  const hp = []; for (let y = y0 - tall * 0.5; y < y1; y += tall / 60) for (let x = x0 - wide * 0.35; x < x1 + wide * 0.35; x += wide / 60) if (x > 0 && y > 0 && x < W && y < H && hairAt(x, y) > 0.8) hp.push(at(x, y));
-  // eye colour: the ring of the iris, without the pupil and the shine
-  const ep = []; for (const [c, e] of [[468, 469], [473, 474]]) if (P[e]) { const q = Math.hypot(P[e][0] - P[c][0], P[e][1] - P[c][1]); for (let a = 0; a < 40; a++) for (const k of [0.55, 0.7, 0.8]) { const t = a / 40 * Math.PI * 2; if (Math.abs(Math.sin(t)) < 0.7) ep.push(at(P[c][0] + Math.cos(t) * q * k, P[c][1] + Math.sin(t) * q * k)); } }
+  const real = [clamp(seen[0] / Math.max(seen[1], 0.004), 1.25, 2.45), 1, clamp(seen[2] / Math.max(seen[1], 0.004), 0.47, 0.88)], fix = real.map((v, i) => v * seen[1] / Math.max(seen[i], 0.004)), keep = lum(...seen) / lum(...seen.map((v, i) => v * fix[i]));
+  const wb = q => q.map((v, i) => clamp(v * fix[i] * keep, 0, 1));
+  // hair colour: beside the head, where hair is thick. What looks most like skin is scalp showing through, so that part is dropped
+  const locks = min => { const l = []; for (let y = oy - tall * 1.1; y < P[2][1]; y += tall / 70) for (let x = ox - wide; x < ox + wide; x += wide / 70) if (Math.abs(x - ox) > min * wide && hairAt(x, y) > 0.8) l.push(at(x, y)); return l; };
+  let l = locks(0.44); if (l.length < 60) l = locks(0);
+  const tint = q => { const t = q[0] + q[1] + q[2] + 0.02; return [q[0] / t, q[1] / t, q[2] / t]; }, st = tint(seen), off = q => { const t = tint(q); return Math.hypot(t[0] - st[0], t[1] - st[1], t[2] - st[2]) + Math.abs(lum(...q) - lum(...seen)) * 0.1; };
+  l = l.map(q => [off(q), q]).sort((a, b) => b[0] - a[0]).slice(0, Math.ceil(l.length * 0.8)).map(q => q[1]);
+  const lit = [0, 1, 2].map(i => { const a = l.map(q => q[i]).sort((x, y) => x - y); return a.length ? a[(a.length * 0.8) | 0] : 0; });
   // the top you're wearing, just under the neck
-  const tp = []; for (let y = y1 + tall * 0.45; y < Math.min(H - 2, y1 + tall * 0.9); y += tall / 40) for (let x = cx - wide * 0.55; x < cx + wide * 0.55; x += wide / 40) if (x > 0 && x < W && hairAt(x, y) < 0.3) tp.push(at(x, y));
-  // where hair falls over the face, so it isn't painted on as skin
-  let cover = ''; for (let j = 0; j < 24; j++) for (let i = 0; i < 24; i++) cover += Math.round(9 * clamp(hairAt(left + (i + 0.5) / 24 * size, top + (j + 0.5) / 24 * size), 0, 1));
-  return { v: 1, face: face.toDataURL('image/jpeg', 0.88), pts: pts.flat().map(v => Math.round(v * 1e4)), cover, skin: hex(skin), hair: hp.length > 60 ? hex(wb(midRGB(hp))) : null, eyes: ep.length ? hex(wb(midRGB(ep))) : null, top: tp.length > 200 ? hex(wb(midRGB(tp))) : null };
+  const tp = []; for (let y = P[152][1] + tall * 0.45; y < Math.min(H - 2, P[152][1] + tall * 0.9); y += tall / 40) for (let x = ox - wide * 0.55; x < ox + wide * 0.55; x += wide / 40) if (x > 0 && x < W && hairAt(x, y) < 0.3) tp.push(at(x, y));
+  let map = ''; for (let j = 0; j < MAP.h; j++) for (let i = 0; i < MAP.w; i++) map += Math.round(9 * clamp(hairAt(...from(((i + 0.5) / MAP.w - 0.5) * 2 * MAP.half, MAP.top - (j + 0.5) / MAP.h * MAP.tall)), 0, 1));
+  const out = { v: 2, face: face.toDataURL('image/jpeg', 0.88), pts: P.slice(0, PTS).flatMap(p => to(p).map(v => Math.round(v * 1e4))), map, skin: hex(wb(seen)), hair: l.length > 60 ? hex(wb(lit)) : null, top: tp.length > 200 ? hex(wb(midRGB(tp))) : null };
+  out.style = guessStyle(out); return out;
 }
+const hairIn = r => (x, y) => { // how much hair the picture has at a spot of the head
+  const u = clamp((x / MAP.half / 2 + 0.5) * MAP.w - 0.5, 0, MAP.w - 1.001), v = clamp((MAP.top - y) / MAP.tall * MAP.h - 0.5, 0, MAP.h - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, q = (p, o) => +r.map[o * MAP.w + p] / 9;
+  return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b;
+};
+const hangs = hair => { let y0 = 0; for (let y = -0.05; y > -0.29; y -= 0.004) { let n = 0; for (const s of [-1, 1]) for (let x = 0.05; x < 0.13; x += 0.005) n += hair(s * x, y) > 0.5; if (n >= 4) y0 = y; } return y0; }; // how far down hair hangs beside the face
+function guessStyle(r) { if (!r.hair) return 'none'; return hangs(hairIn(r)) < -0.1 ? 'long' : 'short'; }
 // a lighter copy, for sending from the phone to its big screen
 export async function packRecipe(r) {
-  const c = canvas(288, 288); c.getContext('2d').drawImage(await loadImage(r.face), 0, 0, 288, 288);
-  const { v, pts, cover, skin, hair, eyes, build, outfit, tone, id } = r; return { v, pts, cover, skin, hair, eyes, build, outfit, tone, id, face: c.toDataURL('image/jpeg', 0.8) };
+  const c = canvas(320, 320); c.getContext('2d').drawImage(await loadImage(r.face), 0, 0, 320, 320);
+  const { v, pts, map, skin, hair, style, glasses, build, outfit, tone, id } = r; return { v, pts, map, skin, hair, style, glasses, build, outfit, tone, id, face: c.toDataURL('image/jpeg', 0.8) };
 }
-export const goodRecipe = r => !!r && r.v === 1 && typeof r.face === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(r.face) && r.face.length < 200000 &&
-  Array.isArray(r.pts) && r.pts.length === PTS * 2 && r.pts.every(Number.isFinite) && /^\d{576}$/.test(r.cover) && ['skin', 'hair', 'eyes', 'top', 'outfit'].every(k => r[k] == null && k !== 'skin' || /^#[0-9a-f]{6}$/.test(r[k]));
+const STYLES = [['short', 'Short'], ['curly', 'Short curls'], ['long', 'Long'], ['waves', 'Long curls'], ['up', 'Tied up'], ['none', 'No hair']];
+export const goodRecipe = r => !!r && r.v === 2 && typeof r.face === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(r.face) && r.face.length < 200000 &&
+  Array.isArray(r.pts) && r.pts.length === PTS * 3 && r.pts.every(Number.isFinite) && typeof r.map === 'string' && r.map.length === MAP.w * MAP.h && /^\d+$/.test(r.map) && STYLES.some(s => s[0] === r.style) && ['skin', 'hair', 'top', 'outfit'].every(k => r[k] == null && k !== 'skin' || /^#[0-9a-f]{6}$/.test(r[k]));
 
-/* ---------- small image helpers ---------- */
-// three box blurs, close to a Gaussian. a: Float32Array w*h, r: radius
-function blur(a, w, h, r) {
-  const t = new Float32Array(a.length); r = Math.max(1, Math.round(r));
-  for (let pass = 0; pass < 3; pass++) {
-    for (let y = 0; y < h; y++) { let s = 0; const o = y * w; for (let i = -r; i <= r; i++) s += a[o + clamp(i, 0, w - 1)]; for (let x = 0; x < w; x++) { t[o + x] = s / (2 * r + 1); s += a[o + Math.min(w - 1, x + r + 1)] - a[o + Math.max(0, x - r)]; } }
-    for (let x = 0; x < w; x++) { let s = 0; for (let i = -r; i <= r; i++) s += t[clamp(i, 0, h - 1) * w + x]; for (let y = 0; y < h; y++) { a[y * w + x] = s / (2 * r + 1); s += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x]; } }
-  }
+/* ---------- the shape of the head ---------- */
+// one smooth surface: the outline comes from the face points, the front from their depth, and the back of the head is a usual one
+function shapeOf(r, A) {
+  const raw = i => [r.pts[i * 3] / 1e4, r.pts[i * 3 + 1] / 1e4, r.pts[i * 3 + 2] / 1e4], twin = twins(A);
+  // left and right are mostly averaged, so a slightly turned head or an uneven moment doesn't show
+  const P = Array.from({ length: PTS }, (_, i) => { const p = raw(i), q = raw(twin[i]); return [mix(p[0], (p[0] - q[0]) / 2, 0.8), mix(p[1], (p[1] + q[1]) / 2, 0.8), (p[2] + q[2]) / 2]; });
+  const chin = P[152][1], crown = -chin * 1.06, brow = P[10][1], nose = P[4][1], eyeX = (P[263][0] + P[362][0] - P[33][0] - P[133][0]) / 4;
+  const side = OUTLINE.map(([a, b]) => [(P[a][1] + P[b][1]) / 2, Math.abs(P[a][0] - P[b][0]) / 2]), wide = Math.max(...side.map(p => p[1])) * 1.05, N = 140;
+  const rough = y => {
+    if (y > 0.02) return wide * Math.sqrt(clamp(1 - Math.pow(clamp((y - 0.02) / (crown - 0.02), 0, 1), 2.3), 0, 1));
+    for (let i = 1; i < side.length; i++) if (y <= side[i - 1][0] && y >= side[i][0]) return Math.min(wide, mix(side[i][1], side[i - 1][1], (y - side[i][0]) / Math.max(1e-5, side[i - 1][0] - side[i][0])));
+    return y > 0 ? wide : 0;
+  };
+  const rows = Array.from({ length: N + 1 }, (_, i) => rough(mix(chin, crown, i / N))), half = rows.map((_, i) => { let s = 0, n = 0; for (let j = Math.max(0, i - 5); j <= Math.min(N, i + 5); j++) { const w = bump(j - i, 2.6); s += rows[j] * w; n += w; } return s / n; });
+  half[0] = 0; for (let i = 1; i < 6; i++) half[i] = Math.min(half[i], half[6] * Math.sqrt(i / 6));
+  const W = y => { const f = clamp((y - chin) / (crown - chin), 0, 1) * N, i = Math.min(N - 1, f | 0); return mix(half[i], half[i + 1], f - i); };
+  // depth of the face at a spot: a small tilted plane fitted to the points around it. The eyes always sit 83 mm in front of the ears
+  const z0 = (P[33][2] + P[263][2] + P[133][2] + P[362][2]) / 4, pt = P.map(p => [p[0], p[1], p[2] - z0 + 0.083]).filter(p => p[2] > 0);
+  const depth = (x, y) => {
+    let n = 0, mx = 0, my = 0, mz = 0, xx = 0, xy = 0, yy = 0, xz = 0, yz = 0;
+    for (const p of pt) { const dx = p[0] - x, dy = p[1] - y, e = dx * dx + dy * dy; if (e > 0.0022) continue; const w = Math.exp(-e / 5.4e-5) + 0.012 * Math.exp(-e / 3.4e-4); n += w; mx += w * dx; my += w * dy; mz += w * p[2]; xx += w * dx * dx; xy += w * dx * dy; yy += w * dy * dy; xz += w * dx * p[2]; yz += w * dy * p[2]; }
+    if (n < 1e-9) return null; mx /= n; my /= n; mz /= n;
+    const a = xx / n - mx * mx + 8e-6, b = xy / n - mx * my, c = yy / n - my * my + 8e-6, d = xz / n - mx * mz, e = yz / n - my * mz, det = a * c - b * b;
+    return mz + clamp(-((d * c - e * b) * mx + (e * a - d * b) * my) / det, -0.005, 0.005);
+  };
+  // u: the way round, 0 in front. t: 0 at the chin, 1 at the crown. Gives [x, y, z, height on the picture]
+  const at = (u, t) => {
+    const y = mix(chin, crown, 0.5 - 0.5 * Math.cos(Math.PI * t)), w = W(y), q = (y - chin) / (crown - chin), s = Math.sin(u), c = Math.cos(u);
+    const front = mix(0.062, 0.092, step(0, 0.35, q)) * Math.sqrt(1 - Math.pow(clamp((q - 0.55) / 0.45, 0, 1), 2.6)) * mix(0.62, 1, Math.min(1, Math.sqrt(q / 0.09)));
+    const back = mix(0.035, 0.112, step(0.02, 0.5, q)) * Math.sqrt(1 - Math.pow(clamp((q - 0.5) / 0.5, 0, 1), 2.2)) * Math.min(1, Math.sqrt(q / 0.06));
+    const x = w * Math.sign(s) * Math.pow(Math.abs(s), 0.86); let z = c > 0 ? front * Math.pow(c, 0.8) : -back * Math.pow(-c, 0.85);
+    if (c > 0) {
+      const ax = Math.abs(x), k = step(0.99, 0.72, ax / Math.max(w, 1e-4)) * step(brow + 0.002, brow - 0.045, y), d = k > 0 ? depth(x, y) : null, under = 1 - clamp((y - chin) / 0.02, 0, 1);
+      if (d !== null) z = mix(z, d - (1 - Math.sqrt(1 - under * under * 0.98)) * 0.034, k);
+      z -= 0.003 * bump(ax - eyeX, 0.014) * bump(y, 0.011);
+    }
+    return [x, y + clamp(0.062 - z, 0, 0.075) * 0.36 * step(0.2, 0, q), z, y]; // under the chin the jaw rises towards the ears
+  };
+  return { P, raw, at, W, chin, crown, brow, nose, eyeX, wide, depth };
+}
+let pairs = null;
+function twins(A) { return pairs || (pairs = Array.from({ length: PTS }, (_, i) => { let best = i, d0 = 1e9; for (let j = 0; j < PTS; j++) { const d = Math.hypot(2 * A.at[12] - A.at[i * 3] - A.at[j * 3], A.at[i * 3 + 1] - A.at[j * 3 + 1]); if (d < d0) { d0 = d; best = j; } } return best; })); }
+
+const NU = 160, NT = 120; // the net all round the head: the skin and the hair share it
+function net(T, f, uv) {
+  const p = new Float32Array((NU + 1) * (NT + 1) * 3), ix = []; let n = 0;
+  for (let j = 0; j <= NT; j++) for (let i = 0; i <= NU; i++) { const v = f(i, j); p[n++] = v[0]; p[n++] = v[1]; p[n++] = v[2]; }
+  for (let j = 0; j < NT; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + NU + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); if (uv) g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
+  const m = g.attributes.normal, v = new T.Vector3(); // no seam down the back
+  for (let j = 0; j <= NT; j++) { const a = j * (NU + 1), b = a + NU; v.set(m.getX(a) + m.getX(b), m.getY(a) + m.getY(b), m.getZ(a) + m.getZ(b)).normalize(); m.setXYZ(a, v.x, v.y, v.z); m.setXYZ(b, v.x, v.y, v.z); }
+  return g;
+}
+
+/* ---------- your features, painted ---------- */
+// three box blurs, close to a Gaussian. a: Float32Array n*n, r: radius
+function blur(a, n, r) {
+  const t = new Float32Array(a.length), run = (from, to, o, d) => { let s = 0; for (let i = -r; i < n; i++) { if (i + r < n) s += from[o + (i + r) * d]; if (i - r > 0) s -= from[o + (i - r - 1) * d]; if (i >= 0) to[o + i * d] = s / (2 * r + 1); } };
+  for (let pass = 0; pass < 3; pass++) { for (let y = 0; y < n; y++) run(a, t, y * n, 1); for (let x = 0; x < n; x++) run(t, a, x, n); }
   return a;
 }
-// blur that ignores pixels outside m
-function blurIn(a, m, w, h, r) { const n = Float32Array.from(a, (v, i) => v * m[i]), d = Float32Array.from(m); blur(n, w, h, r); blur(d, w, h, r); return n.map((v, i) => v / Math.max(d[i], 1e-4)); }
-function fillPoly(ids, uv, x0, y0, w, h, S) { const c = canvas(w, h).getContext('2d'); c.fillStyle = '#fff'; c.beginPath(); ids.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](uv[p * 2] * S - x0, uv[p * 2 + 1] * S - y0)); c.fill(); const d = c.getImageData(0, 0, w, h).data, o = new Float32Array(w * h); for (let i = 0; i < o.length; i++) o[i] = d[i * 4 + 3] / 255; return o; }
-
-// recolour the masked part of a texture so its usual colour becomes `to`, keeping the folds and shading. detail < 1 calms the pattern
-function recolour(d, m, ch, to, detail, top = 4) {
-  const px = []; for (let i = 0; i < d.length; i += 4 * 37) if (m[i + ch] > 200) px.push([LIN[d[i]], LIN[d[i + 1]], LIN[d[i + 2]]]);
-  if (px.length < 20) return;
-  const Y0 = Math.max(0.004, lum(...midRGB(px)));
-  detail /= 1 + Math.max(0, Math.log2(lum(...to) / Y0)) * 0.45; // pale colours on a dark texture would turn its grain into blotches
-  for (let i = 0; i < d.length; i += 4) { const a = m[i + ch] / 255; if (a < 0.02) continue; const k = Math.pow(clamp(lum(LIN[d[i]], LIN[d[i + 1]], LIN[d[i + 2]]) / Y0, 0.05, top), detail);
-    for (let c = 0; c < 3; c++) d[i + c] += (gam(to[c] * k) - d[i + c]) * a; }
+function paintFace(T, S, A, photo, n, hair, skin) {
+  const px = v => (v / FACE.half / 2 + 0.5) * n, py = v => (FACE.top - v) / FACE.half / 2 * n, X = i => (i / n - 0.5) * 2 * FACE.half, Y = j => FACE.top - j / n * 2 * FACE.half;
+  // the picture, with every face point moved to its place on the evened-out head
+  const a = [0, 1, 2].map(() => new Float32Array(n * n)), on = new Uint8Array(n * n);
+  const tri = A.tri.concat(HOLES);
+  for (let t = 0; t < tri.length; t += 3) {
+    const v = [tri[t], tri[t + 1], tri[t + 2]]; if (v.some(i => i >= PTS)) continue;
+    const x = v.map(i => px(S.P[i][0])), y = v.map(i => py(S.P[i][1])), q = v.map(S.raw), u = q.map(p => px(p[0])), w = q.map(p => py(p[1])), D = (y[1] - y[2]) * (x[0] - x[2]) + (x[2] - x[1]) * (y[0] - y[2]); if (Math.abs(D) < 1e-6) continue;
+    for (let j = Math.max(0, Math.floor(Math.min(...y))); j <= Math.min(n - 1, Math.ceil(Math.max(...y))); j++) for (let i = Math.max(0, Math.floor(Math.min(...x))); i <= Math.min(n - 1, Math.ceil(Math.max(...x))); i++) {
+      const e = ((y[1] - y[2]) * (i - x[2]) + (x[2] - x[1]) * (j - y[2])) / D, f = ((y[2] - y[0]) * (i - x[2]) + (x[0] - x[2]) * (j - y[2])) / D, g = 1 - e - f; if (e < -0.02 || f < -0.02 || g < -0.02) continue;
+      const U = clamp(e * u[0] + f * u[1] + g * u[2], 0, n - 1.01), V = clamp(e * w[0] + f * w[1] + g * w[2], 0, n - 1.01), iu = U | 0, iv = V | 0, fu = U - iu, fv = V - iv, p = (iv * n + iu) * 4, o = j * n + i;
+      for (let c = 0; c < 3; c++) a[c][o] = (photo[p + c] * (1 - fu) + photo[p + 4 + c] * fu) * (1 - fv) + (photo[p + n * 4 + c] * (1 - fu) + photo[p + n * 4 + 4 + c] * fu) * fv; on[o] = 1;
+    }
+  }
+  const sk = skin.map(gam), beard = (x, y) => y < S.nose && Math.abs(x) < S.W(y) * 0.85, bangs = (x, y) => beard(x, y) ? 0 : hair(x, y); // a beard is part of the face, hair over the forehead isn't
+  // studio light: the broad light, shadow and tint of the room give way to the skin colour. Beards, brows and hair don't count as shadow
+  const cheek = i => clamp(py(S.P[i][1]) | 0, 0, n - 1) * n + clamp(px(S.P[i][0]) | 0, 0, n - 1);
+  const push = [0, 1, 2].map(c => clamp(sk[c] / Math.max(1, mid(SKIN.map(i => a[c][cheek(i)]))), 0.3, 3)); push.forEach((k, c) => { for (let i = 0; i < n * n; i++) a[c][i] *= k; });
+  const grey = i => a[0][i] * 0.3 + a[1][i] * 0.6 + a[2][i] * 0.1, usual = mid(SKIN.map(i => grey(cheek(i)))), inn = new Float32Array(n * n), R = Math.round(n * 0.062);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const o = j * n + i; inn[o] = on[o] && grey(o) > usual * 0.42 && hair(X(i), Y(j)) < 0.35 ? 1 : 0; }
+  const near = blur(inn.slice(), n, R);
+  for (let c = 0; c < 3; c++) { const b = blur(inn.map((v, i) => v * a[c][i]), n, R); for (let i = 0; i < n * n; i++) if (near[i] > 0.02) a[c][i] *= Math.pow(clamp(sk[c] / Math.max(1, b[i] / near[i]), 0.4, 2.5), 0.85); }
+  // an orange lamp leaves hardly any blue in a picture, so what little there is turns blotchy: tie it to the other two colours. The whites of the eyes must not turn blue
+  if (push[2] > push[0] * 1.1) for (let i = 0; i < n * n; i++) if (on[i]) {
+    if (Math.hypot((Math.abs(X(i % n)) - S.eyeX) / 0.019, Y((i / n) | 0) / 0.01) < 1) { a[2][i] = Math.min(a[2][i], a[1][i] * 1.08); continue; }
+    if (push[2] < push[0] * 1.4) continue; const l = (a[0][i] / sk[0] + a[1][i] / sk[1]) / 2 * sk[2]; a[2][i] = clamp(a[2][i], l * 0.88, l * 1.12);
+  }
+  // brush strokes: each spot takes the calmest of the four patches around it, which keeps edges and drops noise
+  const out = canvas(n, n), oc = out.getContext('2d'), im = oc.createImageData(n, n), B = 4;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const o = j * n + i, x = X(i), y = Y(j), al = on[o] ? step(1, 0.74, Math.abs(x) / (S.W(y) * 0.93 + 1e-5)) * step(S.chin - 0.003, S.chin + 0.006, y) * step(S.brow + 0.004, S.brow - 0.014, y) * (1 - step(0.25, 0.6, bangs(x, y))) : 0; if (!al) continue;
+    let calm = 1e9, r = 0, g = 0, b = 0;
+    for (let k = 0; k < 4; k++) {
+      const dx = k & 1 ? 1 : -1, dy = k & 2 ? 1 : -1; let s0 = 0, s1 = 0, s2 = 0, l1 = 0, l2 = 0, m = 0;
+      for (let v = 0; v <= B; v++) for (let u = 0; u <= B; u++) { const xx = i + dx * u, yy = j + dy * v; if (xx < 0 || yy < 0 || xx >= n || yy >= n) continue; const p = yy * n + xx; if (!on[p]) continue; const l = grey(p); s0 += a[0][p]; s1 += a[1][p]; s2 += a[2][p]; l1 += l; l2 += l * l; m++; }
+      const e = m > 5 ? l2 / m - (l1 / m) * (l1 / m) : 1e8; if (e < calm) { calm = e; r = s0 / m; g = s1 / m; b = s2 / m; }
+    }
+    im.data[o * 4] = r * 1.03; im.data[o * 4 + 1] = g * 1.03; im.data[o * 4 + 2] = b * 1.03; im.data[o * 4 + 3] = al * 255;
+  }
+  oc.putImageData(im, 0, 0);
+  const C = 1024, c = canvas(C, C), g = c.getContext('2d'); g.fillStyle = hex(skin); g.fillRect(0, 0, C, C); g.imageSmoothingQuality = 'high'; g.drawImage(out, 8, 8, C - 16, C - 16);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+  return { map: t, uv: (x, y) => [(8 + px(x) / n * (C - 16)) / C, 1 - (8 + py(y) / n * (C - 16)) / C] };
 }
-// skin keeps its own variety (redder cheeks, darker creases): each colour is scaled, not replaced
-function reskin(d, m, from, to) {
-  const g = [0, 1, 2].map(c => to[c] / Math.max(0.004, from[c])), p = Math.min(1, 1 / Math.sqrt(Math.max(1, g[1]))); // lifting dark textures would also lift their noise
-  for (let i = 0; i < d.length; i += 4) { const a = m[i] / 255; if (a < 0.02) continue; for (let c = 0; c < 3; c++) { const v = to[c] * Math.pow(LIN[d[i + c]] / Math.max(0.004, from[c]), p); d[i + c] += (gam(v) - d[i + c]) * a; } }
+
+/* ---------- the head: skin, ears, eyelids, hair and glasses ---------- */
+function makeHead(T, r, A, photo, n, skin) {
+  const S = shapeOf(r, A), g = new T.Group(), hair = hairIn(r), shade = (c, k) => new T.Color().setRGB(...c.map(v => clamp(v * k, 0, 1))), mat = o => new T.MeshStandardMaterial({ roughness: 0.62, ...o });
+  const add = (geo, m, x = 0, y = 0, z = 0) => { const q = new T.Mesh(geo, m); q.position.set(x, y, z); g.add(q); return q; };
+  const at = []; for (let j = 0; j <= NT; j++) for (let i = 0; i <= NU; i++) at.push(S.at(i / NU * Math.PI * 2 - Math.PI, j / NT));
+  const paint = paintFace(T, S, A, photo, n, hair, skin), uv = at.flatMap((p, k) => { const i = k % (NU + 1); return paint.uv(i > NU / 4 && i < NU * 3 / 4 ? p[0] : i < NU / 2 ? -0.099 : 0.099, p[3]); }); // the back of the head uses the plain edge of the painting
+  const face = add(net(T, (i, j) => at[j * (NU + 1) + i], uv), mat({ map: paint.map })), flesh = mat({ color: shade(skin, 1) }), fold = mat({ color: shade(skin, 0.62) });
+  for (const s of [-1, 1]) for (const [m, w, x, y, z, a, b, c] of [[flesh, 0.0035, 0, -0.012, -0.006, 0.008, 0.0265, 0.0165], [fold, 0.0075, 0, -0.0105, -0.001, 0.0055, 0.0165, 0.0095]]) { const e = add(new T.SphereGeometry(1, 24, 18), m, s * (S.W(-0.012) + w), y, z); e.scale.set(a, b, c); e.rotation.set(-0.12, s * 0.45, -s * 0.1); }
+  lids(T, g, S, face, flesh);
+  if (r.style !== 'none') makeHair(T, S, hair, r, at, add);
+  if (r.glasses) {
+    const m = mat({ color: 0x2b2522, roughness: 0.35 }), z = S.depth(S.eyeX, 0) + 0.016;
+    for (const s of [-1, 1]) { const t = add(new T.TorusGeometry(0.0235, 0.0016, 10, 40), m, s * S.eyeX * 1.05, -0.003, z); t.scale.set(1.1, 0.86, 1); t.rotation.y = s * 0.14; const a = add(new T.CylinderGeometry(0.0016, 0.0016, z, 8), m, s * (S.W(0) + 0.001), 0.002, z / 2 - 0.004); a.rotation.x = Math.PI / 2; const b = add(new T.CylinderGeometry(0.0016, 0.0016, Math.max(0.004, S.W(0) - S.eyeX * 1.05 - 0.024), 8), m, s * (S.W(0) + S.eyeX * 1.05 + 0.025) / 2, 0.002, z - 0.004); b.rotation.z = Math.PI / 2; }
+    add(new T.TorusGeometry(0.008, 0.0015, 8, 20, Math.PI), m, 0, 0, z + 0.004).scale.set(Math.max(0.4, (S.eyeX * 1.05 - 0.025) / 0.008), 0.6, 1);
+  }
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.userData = { chin: S.chin }; return g;
+}
+// eyelids: a patch of skin over each eye, rolled down when the person's own (now unused) eyelid bones blink
+function lids(T, g, S, face, flesh) {
+  const E = LID.map(i => S.P[i]), top = E.slice(0, 9), low = [E[0], ...E.slice(9).reverse(), E[8]], N = 6, pair = [];
+  const along = (l, t) => { const f = t * (l.length - 1), i = Math.min(l.length - 2, f | 0); return [mix(l[i][0], l[i + 1][0], f - i), mix(l[i][1], l[i + 1][1], f - i)]; }, y0 = Math.max(...top.map(p => p[1])) + 0.002;
+  for (const s of [1, -1]) {
+    const p = [], ix = [];
+    for (let i = 0; i <= 12; i++) { const a = along(top, i / 12), b = along(low, i / 12); for (let j = 0; j <= N; j++) { const x = mix(a[0], b[0], j / N), y = mix(a[1] + 0.002, b[1] - 0.001, j / N); p.push(s * x, y - y0, S.depth(x, y) - 0.003 * bump(y, 0.011) + 0.0018); if (i < 12 && j < N) { const k = i * (N + 1) + j, m = k + N + 1; s > 0 ? ix.push(k, m, k + 1, m, m + 1, k + 1) : ix.push(k, k + 1, m, m, k + 1, m + 1); } } }
+    const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setIndex(ix); q.computeVertexNormals(); const m = flesh.clone(); m.color.multiplyScalar(0.8); m.side = T.DoubleSide;
+    const lid = new T.Mesh(q, m); lid.position.y = y0; lid.visible = false; g.add(lid); pair.push(lid);
+  }
+  const v = new T.Vector3(); let bone = null, rest = null, way = 0;
+  face.onBeforeRender = () => {
+    if (!bone) { let o = g; while (o.parent) o = o.parent; bone = o.getObjectByName('LeftLid'); if (!bone) { face.onBeforeRender = () => {}; return; } rest = g.userData.lid; way = 0.0127 / bone.parent.getWorldScale(v).x; }
+    const shut = clamp(v.copy(bone.position).sub(rest).length() / way, 0, 1); for (const l of pair) { l.visible = shut > 0.05; l.scale.y = Math.max(0.05, shut); }
+  };
+}
+// hair: a shell over the head whose front edge, height and width come from the picture, and a band that hangs down for long hair
+function makeHair(T, S, photoHair, r, at, add) {
+  // on a turned head one side is seen better: that side then stands for both
+  const L = S.raw(454)[0], Rt = -S.raw(234)[0], turn = (L - Rt) / (L + Rt), good = turn > 0 ? L : Rt, hair = Math.abs(turn) < 0.05 ? photoHair : (x, y) => photoHair(Math.sign(turn) * Math.abs(x) * good * 2 / (L + Rt), y);
+  const long = r.style === 'long' || r.style === 'waves', curl = r.style === 'curly' || r.style === 'waves', has = (x, y) => hair(x, y) > 0.5, c0 = unhex(r.hair || '#3b2618'), mine = !!r.map.match(/[5-9]/);
+  const col = new T.Color().setRGB(...c0.map(v => clamp(v * 1.25, 0, 1))), m = new T.MeshStandardMaterial({ color: col, vertexColors: true, roughness: curl ? 0.9 : 0.66 });
+  // how far the hair stands out from the head at each height, and on top
+  const wide = Array.from({ length: 21 }, (_, i) => { const y = mix(S.chin, S.crown, i / 20), w = S.W(y); let s = 0; for (const k of [-1, 1]) { let e = 0; for (let d = 0; d < 0.12; d += 0.002) if (has(k * (w * 0.9 + d), y)) e = d; s += e / 2; } return clamp(s - w * 0.1, 0.005, long ? 0.03 : 0.07); });
+  let up = 0; for (let d = -0.05; d < 0.09; d += 0.002) if (has(0, S.crown + d)) up = d; const high = clamp(up + 0.004, 0.007, 0.08);
+  let full = 0, k = 0; for (let y = S.crown - 0.055; y < S.crown - 0.01; y += 0.006) for (let x = -0.03; x <= 0.03; x += 0.01) { full += has(x, y); k++; } const thin = mine && full / k < 0.25; // a bare crown stays bare
+  const ears = !long && !(has(S.wide * 1.02, -0.02) && has(-S.wide * 1.02, -0.02)), M = new Float32Array(at.length), H = M.slice();
+  at.forEach(([x, y, z], n) => {
+    const a = Math.abs((n % (NU + 1)) / NU * Math.PI * 2 - Math.PI), q = clamp((y - S.chin) / (S.crown - S.chin), 0, 1), low = mix(-0.022, -0.07, step(1.75, 2.5, a)); // behind the ear the edge slopes down to the nape
+    const seen = (hair(x * 0.985, y - 0.004) + hair(x * 0.985, y) + hair(x * 0.985, y + 0.004)) / 3, front = !mine ? step(S.brow - 0.012, S.brow - 0.002, y) : y > S.crown - 0.034 ? 1 : step(0.3, 0.62, seen);
+    let on = mix(step(low - 0.008, low + 0.008, y), front, step(1.62, 1.2, a)); if (thin) on *= step(S.crown - 0.025, S.crown - 0.06, y);
+    if (a < 1.3 && y < S.nose) on = 0; // that is a beard, and it's painted on
+    if (ears && a > 1) on *= 1 - step(1.15, 0.85, Math.hypot((z + 0.006) / 0.024, (y + 0.014) / 0.034));
+    if (long && a < 1.7) on *= step(-0.035, -0.01, y);
+    M[n] = on; H[n] = mix(wide[Math.round(q * 20)], high, step(0.55, 0.98, q)) * (0.75 + 0.25 * step(0.8, 2.2, a));
+  });
+  // calm the edge and the height, so the hairline is a clean curve
+  const calm = (A, times) => { for (let t = 0; t < times; t++) { const c = A.slice(); for (let j = 1; j < NT; j++) for (let i = 0; i <= NU; i++) { const o = j * (NU + 1), w = q => c[o + (q + NU) % NU]; A[o + i] = (c[o + i] * 2 + w(i - 1) + w(i + 1) + c[o + i - NU - 1] + c[o + i + NU + 1]) / 6; } } }; calm(M, 3); calm(H, 10);
+  const tone = [], geo = net(T, (i, j) => {
+    const n = j * (NU + 1) + i, [x, y, z] = at[n], on = step(0.38, 0.72, M[n]), ly = (y - 0.02) * 0.9, l = Math.hypot(x, ly, z) || 1, flow = Math.atan2(x - 0.022, Math.abs(z) + 0.03) * 13 + y * 30;
+    const lock = curl ? Math.sin(x * 330) * Math.sin(y * 330) * Math.sin(z * 330) * 0.0024 : (Math.sin(flow) + 0.5 * Math.sin(flow * 2.3 + 1)) * 0.0011, d = mix(-0.004, H[n] + lock, on) / l;
+    const v = curl ? 1 : 0.95 + 0.17 * Math.sin(flow * 0.85) * Math.sin(flow * 2.05 + 2) + 0.07 * Math.sin(flow * 5.5); tone.push(v, v, v); return [x + x * d, y + ly * d, z + z * d];
+  }); geo.setAttribute('color', new T.Float32BufferAttribute(tone, 3)); add(geo, m);
+  if (long) {
+    const end = Math.min(-0.11, hangs(hair) || -0.15), A = 80, B = 44, p = [], c = [], ix = [], open = 1.18; // a closed band round the back, from ear to ear, as long as in the picture
+    for (let j = 0; j <= B; j++) {
+      const t = j / B, y = mix(0.05, end, t), w = S.W(Math.max(y, -0.045)), tip = Math.sqrt(1 - Math.pow(t, 9)), grow = step(-0.02, 0.3, t);
+      for (let i = 0; i <= A * 2; i++) {
+        const f = i <= A ? i / A : 2 - i / A, u = mix(open, Math.PI * 2 - open, f), thick = Math.pow(Math.sin(Math.PI * clamp(f * 0.985 + 0.0075, 0, 1)), 0.175) * tip;
+        const d = ((i <= A ? 0.0215 : 0.0215 - 0.02 * thick) + 0.004 * Math.sin(t * 2.6)) * grow + (1 - grow) * 0.004 + 0.0014 * Math.sin(f * 120 + t * 3) + (curl ? 0.004 * Math.sin(t * 34 + f * 9) * grow : 0.003 * Math.sin(t * 9 + f * 7) * t);
+        p.push(Math.sin(u) * (w + d), y, Math.cos(u) * ((Math.cos(u) > 0 ? 0.055 : mix(0.112, 0.098, t)) + d)); const v = 0.95 + 0.12 * Math.sin(f * 47) + 0.06 * Math.sin(f * 131); c.push(v, v, v);
+      }
+    }
+    const n = A * 2 + 1; for (let j = 0; j < B; j++) for (let i = 0; i < A * 2; i++) { const a = j * n + i, b = a + n; ix.push(a, b, a + 1, b, b + 1, a + 1); } for (let i = 0; i < A; i++) { const a = B * n + i, b = B * n + A * 2 - i; ix.push(a, b, a + 1, a + 1, b, b - 1); }
+    const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setAttribute('color', new T.Float32BufferAttribute(c, 3)); q.setIndex(ix); q.computeVertexNormals(); const both = m.clone(); both.side = T.DoubleSide; add(q, both);
+  }
+  if (r.style === 'up') add(new T.SphereGeometry(0.034, 28, 20), new T.MeshStandardMaterial({ color: col, roughness: 0.66 }), 0, S.crown * 0.93, -0.085).scale.set(1, 0.85, 0.9);
 }
 
-/* ---------- paint the recipe onto a loaded person ---------- */
+/* ---------- the whole dancer ---------- */
 let atlas = null; const masks = {};
 export const FACES_URL = new URL('people/hero/', import.meta.url).href;
 export async function heroAssets(id) {
   if (!atlas) atlas = fetch(FACES_URL + 'faces.json').then(r => { if (!r.ok) throw new Error('faces.json ' + r.status); return r.json(); }).catch(e => { atlas = null; throw e; });
   if (!masks[id]) masks[id] = loadImage(FACES_URL + id + '.png').catch(e => { delete masks[id]; throw e; });
   const [a, mask] = await Promise.all([atlas, masks[id]]); if (!a.faces[id]) throw new Error('no face map for ' + id);
-  return { tri: a.tri, uv: a.faces[id].uv, at: a.faces[id].at, mask };
+  return { tri: a.tri, at: a.faces[id].at, mask };
 }
 
-// T: three.js. gltf: the loaded person. id: which person. r: recipe, with r.outfit (hero colour) and r.tone (-1..1, skin a little deeper or lighter) from the panel
+// T: three.js. gltf: the loaded person whose body it is. id: which person. r: recipe, with r.outfit (hero colour) and r.tone (-1..1, skin a little deeper or lighter) from the panel
 export async function paintHero(T, gltf, id, r) {
-  const A = await heroAssets(id), photo = pixels(await loadImage(r.face), 384, 384).data, mats = {};
-  gltf.scene.traverse(o => { if (o.isMesh) mats[o.material.name] = o.material; });
-  const skin = unhex(r.skin).map(v => clamp(v * Math.pow(1.35, r.tone || 0), 0, 0.95));
-  const S = mats.head.map.image.width, head = pixels(mats.head.map.image, S, S), hd = head.data;
-  const side = (x, n) => { const c = canvas(n, n).getContext('2d'); c.drawImage(A.mask, x, 0, 256, 256, 0, 0, n, n); return c.getImageData(0, 0, n, n).data; };
-  const hm = side(0, S);
-  const base = midRGB(SKIN.map(i => { const p = (Math.round(A.uv[i * 2 + 1] * S) * S + Math.round(A.uv[i * 2] * S)) * 4; return [LIN[hd[p]], LIN[hd[p + 1]], LIN[hd[p + 2]]]; }));
-  reskin(hd, hm, base, skin);
-  if (r.hair) recolour(hd, hm, 1, unhex(r.hair), 0.9, 2);
-  if (r.eyes) paintEyes(hd, S, unhex(r.eyes));
-  paintFace(hd, S, A, photo, r);
-  put(T, mats.head, head);
-  if (mats.head.normalScale) mats.head.normalScale.multiplyScalar(0.5); // the bumps are this person's wrinkles, not yours
+  const A = await heroAssets(id), img = await loadImage(r.face), n = img.naturalWidth, photo = pixels(img, n, n).data, mesh = {}, v = new T.Vector3();
+  const raw = unhex(r.skin), grey = lum(...raw), skin = raw.map(c => clamp(mix(c, grey, 0.06) * 1.1 * Math.pow(1.35, r.tone || 0), 0, 0.95)); // colours read a little stronger on a plain surface than on real skin
+  gltf.scene.updateMatrixWorld(true); gltf.scene.traverse(o => { if (o.isMesh) mesh[o.material.name] = o; });
+  const spot = b => gltf.scene.getObjectByName(b).getWorldPosition(new T.Vector3()), eye = spot('LeftEye').add(spot('RightEye')).multiplyScalar(0.5), nz = spot('Neck').z;
+  const where = m => { m.skeleton.update(); return Array.from({ length: m.geometry.attributes.position.count }, (_, i) => m.localToWorld(m.getVertexPosition(i, v)).toArray()); };
+  for (const k of ['opacity', 'glasses']) if (mesh[k]) { const m = mesh[k]; m.removeFromParent(); m.geometry.dispose(); for (const t of ['map', 'normalMap']) if (m.material[t]) m.material[t].dispose(); m.material.dispose(); }
 
-  const B = mats.body.map.image.width, body = pixels(mats.body.map.image, B, B), bm = side(256, B);
-  reskin(body.data, bm, base, skin); // same change as the head, so the neck meets the chest without a line
-  recolour(body.data, bm, 1, unhex(r.outfit || '#1f6f6b'), 0.7);
-  recolour(body.data, bm, 2, unhex('#232c3d'), 0.7);
-  put(T, mats.body, body, c => emblem(T, gltf, c, B, r.outfit));
-  if (mats.glasses) mats.glasses.visible = false; // your own glasses are in your picture
-  if (r.hair && mats.opacity) { const im = mats.opacity.map.image, o = pixels(im, im.width, im.height), m = new Uint8ClampedArray(o.data.length); for (let i = 0; i < m.length; i += 4) m[i + 1] = o.data[i + 3] > 40 ? 255 : 0; recolour(o.data, m, 1, unhex(r.hair), 0.9); put(T, mats.opacity, o); }
-  shapeHead(T, gltf, A, r);
+  // of the ready-made head only the foot of the neck stays; a plain neck of the same width goes up from there
+  const head = mesh.head, p = where(head), ix = head.geometry.index, keep = [], neck = ([x, y, z]) => { const d = eye.y - y, a = Math.abs(x - eye.x); return d > (z > nz + 0.055 ? 0.137 : 0.115) && (z > nz ? d > 0.145 || a < 0.068 : d > 0.22 || Math.hypot(a, z - nz - 0.01) < 0.075); };
+  const thick = clamp(Math.max(...p.filter(([x, y, z]) => eye.y - y > 0.11 && eye.y - y < 0.14 && Math.abs(z - nz) < 0.03 && Math.abs(x - eye.x) < 0.068).map(([x]) => Math.abs(x - eye.x))), 0.049, 0.061);
+  for (let i = 0; i < ix.count; i += 3) { const t = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)]; if (t.every(j => neck(p[j]))) keep.push(...t); }
+  head.geometry.setIndex(keep); for (const t of ['map', 'normalMap']) if (head.material[t]) head.material[t].dispose();
+  const flesh = new T.MeshStandardMaterial({ color: new T.Color().setRGB(...skin), roughness: 0.62 }); head.material.dispose(); head.material = flesh; head.receiveShadow = true;
+  dress(T, gltf, mesh.body, where(mesh.body), nz, A, skin, r.outfit || '#1f6f6b');
+
+  const h = makeHead(T, r, A, photo, n, skin), size = 1.16, stem = new T.Mesh(new T.CylinderGeometry(thick * 0.96, thick * 1.02, 0.17, 40), flesh); stem.castShadow = true;
+  h.scale.setScalar(size); h.position.set(eye.x, eye.y - 0.124 - h.userData.chin * size, eye.z - 0.082 * size + 0.004); stem.position.set(eye.x, eye.y - 0.13, nz + 0.064 - thick * 0.9); stem.rotation.x = 0.2;
+  gltf.scene.add(h, stem); gltf.scene.updateMatrixWorld(true); gltf.scene.getObjectByName('Head').attach(h); gltf.scene.getObjectByName('Neck').attach(stem);
+  const lid = gltf.scene.getObjectByName('LeftLid'); if (lid) h.userData.lid = lid.position.clone();
   return gltf;
+}
+// the body in plain colours, like the head: skin, hero top, dark trousers, white shoes
+function dress(T, gltf, mesh, p, nz, A, skin, outfit) {
+  const B = 1024, n = 256, uv = mesh.geometry.attributes.uv, ix = mesh.geometry.index, c = canvas(n, n).getContext('2d'); c.lineWidth = 2;
+  // which parts of the texture are above the hips: what the mask leaves open there is skin inside a collar in front (red) and cloth behind (green), not a shoe
+  for (let i = 0; i < ix.count; i += 3) { const t = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)]; if (t.every(j => p[j][1] > 1.1)) { c.fillStyle = c.strokeStyle = t.every(j => p[j][2] > nz - 0.04) ? '#f00' : '#0f0'; c.beginPath(); t.forEach((j, k) => c[k ? 'lineTo' : 'moveTo'](uv.getX(j) * n, uv.getY(j) * n)); c.closePath(); c.fill(); c.stroke(); } }
+  const high = c.getImageData(0, 0, n, n).data, g = canvas(B, B).getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(A.mask, 256, 0, 256, 256, 0, 0, B, B);
+  const im = g.getImageData(0, 0, B, B), d = im.data, col = [skin.map(gam), ...[outfit, '#2b3650', '#f1ece2'].map(h => unhex(h).map(gam))];
+  for (let i = 0; i < d.length; i += 4) { const [a, b, e] = [d[i], d[i + 1], d[i + 2]], o = i / 4, h = ((((o / B) | 0) >> 2) * n + ((o % B) >> 2)) * 4, k = a > b && a > e && a > 70 ? 0 : b > e && b > 70 ? 1 : e > 70 ? 2 : high[h + 3] < 60 ? 3 : high[h] > high[h + 1] ? 0 : 1; for (let q = 0; q < 3; q++) d[i + q] = col[k][q]; d[i + 3] = 255; }
+  put(T, mesh.material, im, c => emblem(T, gltf, c, B, outfit)); mesh.material.roughness = 0.8; if (mesh.material.normalScale) mesh.material.normalScale.multiplyScalar(0.35); mesh.receiveShadow = true;
 }
 function put(T, mat, data, draw) {
   const c = canvas(data.width, data.height), old = mat.map; c.getContext('2d').putImageData(data, 0, 0); if (draw) draw(c.getContext('2d'));
@@ -150,14 +332,6 @@ function put(T, mat, data, draw) {
   mat.map = t; mat.needsUpdate = true; old.dispose();
 }
 
-// every person's eye sits at the same place on the head texture
-function paintEyes(hd, S, eye) {
-  const X = 0.264 * S, Y = 0.932 * S, R = 0.0215 * S, px = [];
-  const each = f => { for (let y = Math.floor(Y - R); y <= Y + R; y++) for (let x = Math.floor(X - R); x <= X + R; x++) { const d = Math.hypot(x - X, y - Y) / R; if (d < 1) f((y * S + x) * 4, d); } };
-  each((p, d) => { if (d > 0.5 && d < 0.85) px.push(lum(LIN[hd[p]], LIN[hd[p + 1]], LIN[hd[p + 2]])); });
-  const Y0 = Math.max(0.01, mid(px)), l = lum(...eye), up = clamp(l, 0.03, 0.2) / Math.max(l, 0.004); // a tiny picture of an eye reads darker than it is
-  each((p, d) => { const k = clamp(lum(LIN[hd[p]], LIN[hd[p + 1]], LIN[hd[p + 2]]) / Y0, 0, 2.5), a = clamp((1 - d) * 6, 0, 1); for (let c = 0; c < 3; c++) hd[p + c] += (gam(eye[c] * up * k) - hd[p + c]) * a; });
-}
 
 // a small gold star on the left of the chest. Finds the patch of cloth there and lays the star flat on it, whatever the texture layout
 function emblem(T, gltf, c, B, outfit) {
@@ -179,80 +353,22 @@ function emblem(T, gltf, c, B, outfit) {
   c.lineJoin = 'round'; c.lineWidth = 0.007; c.strokeStyle = '#fff8ea'; c.stroke(); c.fillStyle = outfit === '#e0a526' ? '#1f6f6b' : '#f2b632'; c.fill(); c.restore();
 }
 
-function paintFace(hd, S, A, photo, r) {
-  const uv = A.uv; let x0 = S, y0 = S, x1 = 0, y1 = 0; for (const p of OVAL) { x0 = Math.min(x0, uv[p * 2] * S); x1 = Math.max(x1, uv[p * 2] * S); y0 = Math.min(y0, uv[p * 2 + 1] * S); y1 = Math.max(y1, uv[p * 2 + 1] * S); }
-  x0 = Math.floor(x0) - 4; y0 = Math.floor(y0) - 4; const w = Math.ceil(x1) + 5 - x0, h = Math.ceil(y1) + 5 - y0, n = w * h, N = 384;
-  const ch = [new Float32Array(n), new Float32Array(n), new Float32Array(n)], on = new Float32Array(n), free = new Float32Array(n);
-  // warp: every triangle of face points in the picture onto the same triangle of the texture
-  for (let t = 0; t < A.tri.length; t += 3) {
-    const v = [A.tri[t], A.tri[t + 1], A.tri[t + 2]], X = v.map(i => uv[i * 2] * S - x0), Y = v.map(i => uv[i * 2 + 1] * S - y0), U = v.map(i => r.pts[i * 2] / 1e4 * N), V = v.map(i => r.pts[i * 2 + 1] / 1e4 * N);
-    const D = (Y[1] - Y[2]) * (X[0] - X[2]) + (X[2] - X[1]) * (Y[0] - Y[2]); if (Math.abs(D) < 1e-6) continue;
-    for (let y = Math.max(0, Math.floor(Math.min(...Y))); y <= Math.min(h - 1, Math.ceil(Math.max(...Y))); y++) for (let x = Math.max(0, Math.floor(Math.min(...X))); x <= Math.min(w - 1, Math.ceil(Math.max(...X))); x++) {
-      const a = ((Y[1] - Y[2]) * (x - X[2]) + (X[2] - X[1]) * (y - Y[2])) / D, b = ((Y[2] - Y[0]) * (x - X[2]) + (X[0] - X[2]) * (y - Y[2])) / D, c = 1 - a - b; if (a < -0.02 || b < -0.02 || c < -0.02) continue;
-      const u = clamp(a * U[0] + b * U[1] + c * U[2], 0, N - 1.01), q = clamp(a * V[0] + b * V[1] + c * V[2], 0, N - 1.01), iu = u | 0, iv = q | 0, fu = u - iu, fv = q - iv, i = y * w + x, p = (iv * N + iu) * 4;
-      for (let k = 0; k < 3; k++) ch[k][i] = (LIN[photo[p + k]] * (1 - fu) + LIN[photo[p + 4 + k]] * fu) * (1 - fv) + (LIN[photo[p + N * 4 + k]] * (1 - fu) + LIN[photo[p + N * 4 + 4 + k]] * fu) * fv;
-      on[i] = 1; const g = 24 / N, ci = clamp(u * g - 0.5, 0, 22.99), cj = clamp(q * g - 0.5, 0, 22.99), i0 = ci | 0, j0 = cj | 0, fi = ci - i0, fj = cj - j0, cv = (a2, b2) => +r.cover[b2 * 24 + a2] / 9;
-      free[i] = 1 - ((cv(i0, j0) * (1 - fi) + cv(i0 + 1, j0) * fi) * (1 - fj) + (cv(i0, j0 + 1) * (1 - fi) + cv(i0 + 1, j0 + 1) * fi) * fj);
-    }
-  }
-  const at = i => (((i / w) | 0) + y0) * S * 4 + (i % w + x0) * 4;
-  // studio light: the broad light and shadow in the picture gives way to the even light of the texture underneath
-  const R = w * 0.13, inn = on.map((v, i) => v * (free[i] > 0.5 ? 1 : 0.02));
-  for (let k = 0; k < 3; k++) {
-    const under = Float32Array.from({ length: n }, (_, i) => LIN[hd[at(i) + k]]), mine = blurIn(ch[k], inn, w, h, R), theirs = blurIn(under, inn, w, h, R);
-    for (let i = 0; i < n; i++) if (on[i]) ch[k][i] *= Math.pow(clamp(theirs[i] / Math.max(mine[i], 0.003), 0.3, 3.5), 0.8);
-  }
-  // soften tired shadows (dark patches the size of an eye bag) by a third; lines, freckles, beards and brows stay
-  const Y = Float32Array.from({ length: n }, (_, i) => lum(ch[0][i], ch[1][i], ch[2][i])), small = blurIn(Y, on, w, h, w * 0.012), big = blurIn(Y, on, w, h, w * 0.05);
-  for (let i = 0; i < n; i++) if (on[i]) { const q = small[i] / Math.max(big[i], 0.002); if (q < 1 && q > 0.72) for (let k = 0; k < 3; k++) ch[k][i] *= 1 + (1 - q) * 0.35; }
-  // blend: full strength inside, fading out before the edge of the face; the eyes themselves are the model's, and hair over the face is left out
-  const m = fillPoly(OVAL, uv, x0, y0, w, h, S), soft = w * 0.045; blur(m, w, h, soft); const eye = EYES.map(e => fillPoly(e, uv, x0, y0, w, h, S)); eye.forEach(e => blur(e, w, h, S / 1024)); blur(free, w, h, w * 0.01);
-  for (let i = 0; i < n; i++) { if (!on[i]) continue; const a = clamp((m[i] - 0.6) * 2.7, 0, 1) * clamp(free[i] * 1.5 - 0.4, 0, 1) * (1 - Math.max(eye[0][i], eye[1][i])); if (a <= 0) continue; const p = at(i); for (let k = 0; k < 3; k++) hd[p + k] += (gam(ch[k][i]) - hd[p + k]) * a; }
-}
 
-// nudge the head towards your proportions (face width, jaw, nose, mouth, eyes). Left and right are averaged, so a turned head or an
-// uneven moment doesn't show, and no point moves more than 7 mm
-function shapeHead(T, gltf, A, r) {
-  const at = A.at, use = []; for (let i = 0; i < 468; i += 1) use.push(i);
-  const P = use.map(i => [r.pts[i * 2], -r.pts[i * 2 + 1]]), Q = use.map(i => [at[i * 3], at[i * 3 + 1]]);
-  const mean = a => [0, 1].map(k => a.reduce((s, p) => s + p[k], 0) / a.length), mp = mean(P), mq = mean(Q); let sc = 0, ss = 0, d = 0;
-  P.forEach((p, i) => { const a = p[0] - mp[0], b = p[1] - mp[1], c = Q[i][0] - mq[0], e = Q[i][1] - mq[1]; sc += a * c + b * e; ss += a * e - b * c; d += a * a + b * b; });
-  const c = sc / d, s = ss / d; let D = P.map((p, i) => { const a = p[0] - mp[0], b = p[1] - mp[1]; return [c * a - s * b + mq[0] - Q[i][0], s * a + c * b + mq[1] - Q[i][1]]; });
-  const axis = Q[4][0], twin = Q.map(q => { let best = 0, bd = 1e9; Q.forEach((o, j) => { const e = Math.hypot(2 * axis - q[0] - o[0], q[1] - o[1]); if (e < bd) { bd = e; best = j; } }); return best; });
-  D = D.map((v, i) => { const o = D[twin[i]], x = (v[0] - o[0]) / 2 * 0.65, y = (v[1] + o[1]) / 2 * 0.65, k = Math.min(1, 7 / Math.max(0.01, Math.hypot(x, y))); return [x * k, y * k]; });
-  gltf.scene.updateMatrixWorld(true);
-  const eyeL = new T.Vector3(), eyeR = new T.Vector3(); let bone = null; gltf.scene.traverse(o => { if (o.name === 'LeftEye') o.getWorldPosition(eyeL); if (o.name === 'RightEye') o.getWorldPosition(eyeR); if (o.name === 'Head') bone = o; });
-  const mid0 = eyeL.add(eyeR).multiplyScalar(0.5), v = new T.Vector3(), minY = Math.min(...Q.map(q => q[1]));
-  gltf.scene.traverse(o => {
-    if (!o.isSkinnedMesh || o.material.name === 'body') return;
-    o.skeleton.update(); const k = o.skeleton.bones.indexOf(bone); if (k < 0) return;
-    // in the resting pose every bone carries the head the same way, so one matrix takes a vertex to the world and back
-    const M = o.matrixWorld.clone().multiply(o.bindMatrixInverse).multiply(new T.Matrix4().multiplyMatrices(bone.matrixWorld, o.skeleton.boneInverses[k])).multiply(o.bindMatrix), back = M.clone().invert();
-    const g = o.geometry, pos = g.attributes.position, out = new Float32Array(pos.count * 3);
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i).applyMatrix4(M); const x = (v.x - mid0.x) * 1000, y = (v.y - mid0.y) * 1000, z = (v.z - mid0.z) * 1000;
-      const fade = clamp((z + 95) / 70, 0, 1) * clamp((y - minY + 45) / 45, 0, 1); // the back of the head and the neck stay put
-      if (fade > 0) { let sx = 0, sy = 0, sw = 0; for (let j = 0; j < Q.length; j += 2) { const e = (x - Q[j][0]) * (x - Q[j][0]) + (y - Q[j][1]) * (y - Q[j][1]), wt = 1 / ((e + 30) * (e + 30)); sx += D[j][0] * wt; sy += D[j][1] * wt; sw += wt; } v.x += sx / sw * fade / 1000; v.y += sy / sw * fade / 1000; }
-      v.applyMatrix4(back).toArray(out, i * 3);
-    }
-    g.setAttribute('position', new T.BufferAttribute(out, 3)); g.computeBoundingSphere();
-  });
-}
-
-/* ---------- the panel: pick a build, take a picture, see yourself ---------- */
+/* ---------- the panel: pick a body, take a picture, see yourself ---------- */
 const MODELS = 'https://storage.googleapis.com/mediapipe-models/';
 const OUTFITS = [['#1f6f6b', 'Teal'], ['#24407a', 'Blue'], ['#a8322b', 'Red'], ['#6b2f7a', 'Purple'], ['#e0a526', 'Gold'], ['#2f7a43', 'Green']];
 const HAIRS = [['#15110e', 'Black'], ['#3b2618', 'Dark brown'], ['#6d4a2f', 'Brown'], ['#b08a55', 'Blonde'], ['#8a3f1d', 'Red'], ['#8d8a86', 'Grey'], ['#d9d5cf', 'White']];
+// the ready-made bodies, youngest first
+const WHO = [['woman', 'Woman', ['anna', 'maya', 'ruth']], ['man', 'Man', ['james', 'george', 'frank']]], AGES = ['Under 40', '40 to 60', 'Over 60'];
+const bodyOf = id => { const w = WHO.find(w => w[2].includes(id)); return w ? { who: w[0], age: w[2].indexOf(id) } : { who: null, age: null }; };
+const bodyId = b => b.who === null || b.age === null ? null : WHO.find(w => w[0] === b.who)[2][b.age];
 const CSS = `
 #hero{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9;overflow:auto;padding:clamp(20px,4vw,48px) max(5vw,16px) calc(28px + env(safe-area-inset-bottom));background:var(--grain),var(--bg)}
 #hero .hbox{width:min(960px,100%);margin:0 auto}
 #hero h2{margin-bottom:14px;font-size:clamp(28px,4.4vw,46px);line-height:1.1;text-wrap:balance}
 #hero p{font-size:18px;color:var(--dim);margin:10px 0 18px;max-width:62ch}
 #hero .err{color:var(--warn);font-weight:600}#hero .err:empty{display:none}
-#hero .builds{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin:0 0 20px}
-#hero .builds button{padding:8px 8px 10px;border-radius:18px;border:3px solid transparent;font-size:18px;display:block}
-#hero .builds img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;margin-bottom:6px;background:var(--line)}
-#hero [aria-pressed=true]{border-color:var(--teal)}
+#hero [aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
 #hero .cam{position:relative;width:min(640px,100%);aspect-ratio:4/3;max-height:62vh;border-radius:22px;overflow:hidden;background:#2e2a25}
 #hero .cam video{position:absolute;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 #hero .cam i{position:absolute;left:50%;top:47%;height:72%;aspect-ratio:3/4;transform:translate(-50%,-50%);border:5px dashed #fff8ea;border-radius:50%;box-shadow:0 0 0 999px rgba(30,26,22,.35)}
@@ -268,16 +384,17 @@ const CSS = `
 #hero .sw{width:48px;height:48px;padding:0;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--edge)}
 #hero .sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--teal)}
 #hero .sw.txt{width:auto;padding:0 16px;border-radius:999px}
+#hero .pick button{font-size:20px;min-height:56px;padding:10px 24px;border-width:3px}
 #hero .bigbtn:disabled{opacity:.35}
-@media(max-width:760px){#hero .two{grid-template-columns:1fr}#hero .view{aspect-ratio:1;max-height:46vh}#hero .builds{grid-template-columns:repeat(3,1fr)}}`;
+@media(max-width:760px){#hero .two{grid-template-columns:1fr}#hero .view{aspect-ratio:1;max-height:46vh}}`;
 
-/* o: { T, GLTFLoader, vision: () => import of tasks-vision, wasm, people: [{ id, name }], url: id => model address, pic: id => portrait address,
-        recipe (the saved one or null), build (id to start with), live (a playing camera <video> to share, or null), save(recipe), remove(), closed() } */
+/* o: { T, GLTFLoader, vision: () => import of tasks-vision, wasm, url: id => model address,
+        recipe (the saved one or null), live (a playing camera <video> to share, or null), save(recipe), remove(), closed() } */
 export function openHero(o) {
   if (!document.getElementById('heroCss')) document.head.append(Object.assign(document.createElement('style'), { id: 'heroCss', textContent: CSS }));
   const el = document.createElement('section'), from = document.activeElement; el.id = 'hero'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'heroTitle'); document.body.append(el);
-  let r = o.recipe ? { ...o.recipe } : null, build = (r && r.build) || o.build, step = 0, stop = () => {}, tools = null, over = false;
-  const $ = q => el.querySelector(q), page = html => { stop(); stop = () => {}; step++; el.innerHTML = `<div class="hbox">${html}</div>`; el.scrollTop = 0; const h = $('h2'); h.id = 'heroTitle'; h.tabIndex = -1; h.style.outline = 'none'; h.focus(); return step; };
+  let r = o.recipe ? { ...o.recipe } : null, body = bodyOf(r && r.build), page0 = 0, stop = () => {}, tools = null, over = false;
+  const $ = q => el.querySelector(q), page = html => { stop(); stop = () => {}; page0++; el.innerHTML = `<div class="hbox">${html}</div>`; el.scrollTop = 0; const h = $('h2'); h.id = 'heroTitle'; h.tabIndex = -1; h.style.outline = 'none'; h.focus(); return page0; };
   const close = () => { if (over) return; over = true; stop(); removeEventListener('keydown', esc, true); el.remove(); if (tools) tools.then(t => { t.face.close(); if (t.hair) t.hair.close(); }, () => {}); if (from && from.focus) from.focus(); o.closed(); };
   const esc = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } }; addEventListener('keydown', esc, true);
   const press = (box, b) => { box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
@@ -292,26 +409,29 @@ export function openHero(o) {
   function use(frame, L, t) {
     let hair = null;
     if (t.hair) try { t.hair.segment(frame, res => { const m = res.confidenceMasks[res.confidenceMasks.length - 1], a = m.getAsFloat32Array().slice(), w = m.width, h = m.height; hair = { at: (x, y) => x < 0 || y < 0 || x >= 1 || y >= 1 ? 0 : a[((y * h) | 0) * w + ((x * w) | 0)] }; }); } catch (e) { console.warn(e); }
-    const old = r || {}; r = { ...makeRecipe(frame, L, hair), build, outfit: old.outfit || OUTFITS[0][0], tone: 0 }; r.found = r.hair; reveal();
+    const old = r || {}; r = { ...makeRecipe(frame, L, hair), build: bodyId(body), outfit: old.outfit || OUTFITS[0][0], glasses: !!old.glasses, tone: 0 }; r.found = r.hair; reveal();
   }
 
+  const bodyRows = () => `<fieldset><legend>Body</legend><div class="row pick" id="hWho">${WHO.map(([k, name]) => `<button data-who="${k}" aria-pressed="${k === body.who}">${name}</button>`).join('')}</div></fieldset>
+      <fieldset><legend>Age</legend><div class="row pick" id="hAge">${AGES.map((name, i) => `<button data-age="${i}" aria-pressed="${i === body.age}">${name}</button>`).join('')}</div></fieldset>`;
+  const pickBody = f => { for (const id of ['#hWho', '#hAge']) { const box = $(id); box.onclick = e => { const b = e.target.closest('button'); if (!b) return; press(box, b); if (b.dataset.who) body.who = b.dataset.who; else body.age = +b.dataset.age; f(); }; } };
+
   function choose() {
-    page(`<h2>Become the hero of your dance</h2><p>One picture from your camera puts your own face on a dancer, with good lighting and a hero outfit. First, whose build is closest to yours? You can change it later.</p>
-      <div class="builds">${o.people.map(p => `<button data-id="${p.id}" aria-pressed="${p.id === build}"><img src="${o.pic(p.id)}" alt="">${p.name}</button>`).join('')}</div>
+    page(`<h2>Become the hero of your dance</h2><p>One picture from your camera makes a dancer with your own face and hair, in a hero outfit. First, choose a body for your dancer. You can change it later.</p>
+      ${bodyRows()}
       <p>Your picture is used on this device only. It isn't uploaded. A small picture of your face stays in this browser until you delete it. If you dance with this phone as the camera for a big screen, it's also sent to that screen.</p>
       <p class="err" role="alert"></p><div class="row"><button class="bigbtn" id="hCam">Turn on the camera</button><button id="hFile">Use a photo instead</button><button id="hX">Close</button></div><input type="file" accept="image/*" hidden>`);
-    const box = $('.builds'); $('#hCam').disabled = $('#hFile').disabled = !build;
-    box.onclick = e => { const b = e.target.closest('button'); if (!b) return; build = b.dataset.id; press(box, b); $('#hCam').disabled = $('#hFile').disabled = false; };
+    const ready = () => { $('#hCam').disabled = $('#hFile').disabled = !bodyId(body); }; ready(); pickBody(ready);
     getTools().catch(() => {}); // start loading while they choose
     $('#hCam').onclick = camera; $('#hX').onclick = close; $('#hFile').onclick = () => $('input').click();
     $('input').onchange = async e => {
-      const f = e.target.files[0]; if (!f) return; const me = step, err = $('.err'); err.textContent = ''; $('#hFile').textContent = 'Looking at your photo…';
+      const f = e.target.files[0]; if (!f) return; const me = page0, err = $('.err'); err.textContent = ''; $('#hFile').textContent = 'Looking at your photo…';
       try {
         const url = URL.createObjectURL(f), img = await loadImage(url).finally(() => URL.revokeObjectURL(url)), k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = canvas(Math.round(img.naturalWidth * k), Math.round(img.naturalHeight * k)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        const t = await getTools(), L = t.face.detect(c).faceLandmarks[0]; if (me !== step || over) return;
+        const t = await getTools(), L = t.face.detect(c).faceLandmarks[0]; if (me !== page0 || over) return;
         if (L) return use(c, L, t); err.textContent = 'We couldn\'t find a face in that photo. Try one where you face the camera.';
-      } catch (x) { console.error(x); if (me === step) err.textContent = 'That photo could not be used. Check your connection, or try another one.'; }
-      if (me === step) { $('#hFile').textContent = 'Use a photo instead'; e.target.value = ''; }
+      } catch (x) { console.error(x); if (me === page0) err.textContent = 'That photo could not be used. Check your connection, or try another one.'; }
+      if (me === page0) { $('#hFile').textContent = 'Use a photo instead'; e.target.value = ''; }
     };
   }
 
@@ -323,15 +443,15 @@ export function openHero(o) {
     $('#hBack').onclick = choose;
     try {
       stream = own ? await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } } }) : o.live.srcObject;
-      if (me !== step || over) { if (own) stream.getTracks().forEach(t => t.stop()); return; }
+      if (me !== page0 || over) { if (own) stream.getTracks().forEach(t => t.stop()); return; }
       video.srcObject = stream; video.play().catch(() => {});
       var t = await getTools();
-    } catch (e) { console.error(e); if (me === step) say.textContent = /NotAllowed|Security/.test(e.name) ? 'The camera is blocked. Allow it in your browser\'s settings, or go back and use a photo.' : 'The camera or the face finder didn\'t start. Check your connection, or go back and use a photo.'; return; }
-    if (me !== step || over) return;
+    } catch (e) { console.error(e); if (me === page0) say.textContent = /NotAllowed|Security/.test(e.name) ? 'The camera is blocked. Allow it in your browser\'s settings, or go back and use a photo.' : 'The camera or the face finder didn\'t start. Check your connection, or go back and use a photo.'; return; }
+    if (me !== page0 || over) return;
     const take = () => { if (L && frame) use(frame, L, t); }; $('#hNow').onclick = take;
     const small = canvas(8, 8).getContext('2d', { willReadFrequently: true });
     const look = () => {
-      if (me !== step || over) return; const w = video.videoWidth, h = video.videoHeight;
+      if (me !== page0 || over) return; const w = video.videoWidth, h = video.videoHeight;
       if (w) {
         const c = canvas(w, h); c.getContext('2d').drawImage(video, 0, 0); const f = t.face.detect(c).faceLandmarks[0] || null; let light = 255;
         if (f) { L = f; frame = c; small.drawImage(c, f[234].x * w, f[10].y * h, Math.max(1, (f[454].x - f[234].x) * w), Math.max(1, (f[152].y - f[10].y) * h), 0, 0, 8, 8); const d = small.getImageData(0, 0, 8, 8).data; light = 0; for (let i = 0; i < 256; i += 4) light += (d[i] * 0.3 + d[i + 1] * 0.6 + d[i + 2] * 0.1) / 64; $('#hNow').disabled = false; }
@@ -349,30 +469,32 @@ export function openHero(o) {
     const sw = (list, on, first) => first + list.map(([c, name]) => `<button class="sw" style="background:${c}" data-c="${c}" title="${name}" aria-label="${name}" aria-pressed="${c === on}"></button>`).join('');
     const me = page(`<h2>Here you are</h2><div class="two"><div class="view"><span role="status">Dressing your hero…</span></div><div>
       <fieldset><legend>Hero outfit</legend><div class="row" id="hOut">${sw(OUTFITS, r.outfit, r.top ? `<button class="sw txt" data-c="${r.top}" aria-pressed="${r.top === r.outfit}">Like mine</button>` : '')}</div></fieldset>
+      <fieldset><legend>Hairstyle</legend><div class="row" id="hStyle">${STYLES.map(([k, name]) => `<button data-s="${k}" aria-pressed="${k === r.style}">${name}</button>`).join('')}</div></fieldset>
       <fieldset><legend>Hair colour</legend><div class="row" id="hHair">${sw(HAIRS, r.hair, r.found ? `<button class="sw txt" data-c="${r.found}" aria-pressed="${r.found === r.hair}">From my picture</button>` : '')}</div></fieldset>
+      <fieldset><legend>Glasses</legend><div class="row" id="hGlass"><button data-g="" aria-pressed="${!r.glasses}">No glasses</button><button data-g="1" aria-pressed="${!!r.glasses}">Glasses</button></div></fieldset>
       <fieldset><legend>If the light changed your skin colour</legend><div class="row"><button id="hDeep">Deeper</button><button id="hLight">Lighter</button></div></fieldset>
-      <fieldset><legend>Build and hairstyle</legend><div class="row" id="hBuild">${o.people.map(p => `<button data-id="${p.id}" aria-pressed="${p.id === r.build}">${p.name}</button>`).join('')}</div></fieldset>
+      ${bodyRows()}
       <p class="err" role="alert"></p><div class="row"><button class="bigbtn" id="hOk" disabled>This is me</button><button id="hAgain">Take another picture</button>${o.recipe ? '<button id="hDel">Delete my hero</button>' : ''}<button id="hX">Close</button></div></div></div>`);
-    const T = o.T, view = $('.view'), note = $('.view span'), scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.05, 20); let gl = null, body = null, raf = 0, job = 0, busy = false;
+    const T = o.T, view = $('.view'), note = $('.view span'), scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.05, 20); let gl = null, model = null, raf = 0, job = 0, busy = false;
     const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
     try { gl = new T.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { note.textContent = 'This browser can\'t show 3D.'; return; }
     gl.setPixelRatio(Math.min(2, devicePixelRatio)); view.prepend(gl.domElement); scene.add(new T.HemisphereLight(0xffffff, 0xcdbb9f, 2.3)); const key = new T.DirectionalLight(0xfff4e2, 1.5), rim = new T.DirectionalLight(0xffe2a8, 1.6); key.position.set(1, 1.6, 2.4); rim.position.set(-1.6, 1.4, -1.8); scene.add(key, rim);
     const drop = g => { if (!g) return; scene.remove(g); g.traverse(x => { if (x.isMesh) { x.geometry.dispose(); for (const k of ['map', 'normalMap']) if (x.material[k]) x.material[k].dispose(); x.material.dispose(); } }); };
-    stop = () => { cancelAnimationFrame(raf); job++; drop(body); gl.dispose(); gl.forceContextLoss(); };
-    const draw = ms => { raf = requestAnimationFrame(draw); const w = view.clientWidth, h = view.clientHeight; if (!w || !body) return; const s = gl.getSize(new T.Vector2()); if (s.x !== w || s.y !== h) { gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } body.rotation.y = calm ? 0.25 : Math.sin(ms / 1900) * 0.5; gl.render(scene, cam); };
+    stop = () => { cancelAnimationFrame(raf); job++; drop(model); gl.dispose(); gl.forceContextLoss(); };
+    const draw = ms => { raf = requestAnimationFrame(draw); const w = view.clientWidth, h = view.clientHeight; if (!w || !model) return; const s = gl.getSize(new T.Vector2()); if (s.x !== w || s.y !== h) { gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } model.rotation.y = calm ? 0.25 : Math.sin(ms / 1900) * 0.5; gl.render(scene, cam); };
     raf = requestAnimationFrame(draw);
     const dress = async () => {
       if (busy) { job++; return; } busy = true; let mine;
       do {
         mine = job; const want = { ...r };
         try {
-          const g = await new o.GLTFLoader().loadAsync(o.url(want.build)); await paintHero(T, g, want.build, want); if (me !== step || over) { drop(g.scene); return; }
-          drop(body); body = g.scene; scene.add(body); body.updateMatrixWorld(true); const e = body.getObjectByName('LeftEye').getWorldPosition(new T.Vector3()); cam.position.set(0, e.y - 0.05, e.z + 1.4); cam.lookAt(0, e.y - 0.13, 0); note.textContent = ''; $('#hOk').disabled = false; $('.err').textContent = '';
-        } catch (x) { console.error(x); if (me === step) $('.err').textContent = 'Your hero did not load. Check your connection and pick a build again.'; }
-      } while (mine !== job && me === step); busy = false;
+          const g = await new o.GLTFLoader().loadAsync(o.url(want.build)); await paintHero(T, g, want.build, want); if (me !== page0 || over) { drop(g.scene); return; }
+          drop(model); model = g.scene; scene.add(model); model.updateMatrixWorld(true); const e = model.getObjectByName('LeftEye').getWorldPosition(new T.Vector3()); cam.position.set(0, e.y - 0.03, e.z + 1.5); cam.lookAt(0, e.y - 0.1, 0); note.textContent = ''; $('#hOk').disabled = false; $('.err').textContent = '';
+        } catch (x) { console.error(x); if (me === page0) $('.err').textContent = 'Your hero did not load. Check your connection and try another choice.'; }
+      } while (mine !== job && me === page0); busy = false;
     };
     const pick = (id, f) => { const box = $(id); box.onclick = e => { const b = e.target.closest('button'); if (!b) return; press(box, b); f(b.dataset); dress(); }; };
-    pick('#hOut', d => { r.outfit = d.c; }); pick('#hHair', d => { r.hair = d.c; }); pick('#hBuild', d => { build = r.build = d.id; });
+    pick('#hOut', d => { r.outfit = d.c; }); pick('#hStyle', d => { r.style = d.s; }); pick('#hHair', d => { r.hair = d.c; }); pick('#hGlass', d => { r.glasses = !!d.g; }); pickBody(() => { r.build = bodyId(body); dress(); });
     const tone = k => () => { r.tone = clamp(Math.round((r.tone + k) * 100) / 100, -1.5, 1.5); dress(); }; $('#hDeep').onclick = tone(-0.25); $('#hLight').onclick = tone(0.25);
     $('#hAgain').onclick = choose; $('#hX').onclick = close; $('#hOk').onclick = () => { if (o.save(r)) close(); else $('.err').textContent = 'This browser would not save your hero. Private browsing or full storage can cause that.'; };
     let sure = false; if ($('#hDel')) $('#hDel').onclick = e => { if (!sure) { sure = true; e.target.textContent = 'Tap again to delete'; return; } o.remove(); close(); };
