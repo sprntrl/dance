@@ -6,7 +6,7 @@ The page has six ways in:
 
 | Mode | Runs on | What it does |
 |---|---|---|
-| **Start a class** | Mac / PC / TV | A coach shows a move, watches you copy it, corrects and praises you, and awards points and martial-arts belts. Built for people with Parkinson's. |
+| **Start a class** | Mac / PC / TV | A coach shows a move, you move along right away, and it corrects and praises you, and awards points and martial-arts belts. Built for people with Parkinson's. |
 | **Class with friends** | Up to 6 homes | The same coach and class for everyone at once. Join by link or a 6-character code. Tips, grades and points stay on each person's own screen; now and then the coach cheers one person by name for all to see. |
 | **Move on this screen** | Mac / PC | Camera and avatar on the same machine. Plug the computer into the TV for the big-screen version. |
 | **Move with a friend** | Two computers (or phones) in different homes | Each person's avatar dances side by side on one shared floor, to the same music. Join by link or a 5-letter code. |
@@ -17,9 +17,9 @@ The page has six ways in:
 
 The new first door, **Dance class**, is the start of a product for people with Parkinson's. A **Coach** (a realistic person) stands beside your dancer. For each move it:
 
-1. **Shows you:** the coach takes the pose and the card (and the coach's voice) explains it, e.g. "Open wings: stretch both arms wide to the sides at shoulder height. Open your chest."
-2. **Watches you:** you get about 10 seconds. A bar shows how close you are. The clock pauses while the camera can't see you.
-3. **Coaches you like a teacher**, every couple of seconds, about the one thing that's most off: "Raise your left arm up to shoulder height", "Straighten your right elbow", "Keep your left hand up by your chin", "Turn your chest further to the right". When you're close it says "Nearly!" or "Think big!". When it's right: "Yes! Hold it there", "Lovely shape, stay there".
+1. **Moves with you:** the coach takes the pose and explains it on the card and out loud, and you join in straight away. There is no separate turn: the coach keeps the pose while you do it. E.g. "Open wings: stretch both arms wide to the sides at shoulder height. Open your chest."
+2. **Watches you from the start:** a bar shows how close you are. Being a little behind the coach costs nothing, because only your best stretch is graded. If you match it while the coach is still explaining, it counts, and the class moves on when the sentence ends. After that you have about 10 more seconds. The clock pauses while the camera can't see you.
+3. **Coaches you like a teacher**, once it has finished explaining, every couple of seconds, about the one thing that's most off: "Raise your left arm up to shoulder height", "Straighten your right elbow", "Keep your left hand up by your chin", "Turn your chest further to the right". When you're close it says "Nearly!" or "Think big!". When it's right: "Yes! Hold it there", "Lovely shape, stay there".
 4. **Grades the move:** hold the shape for the hold time and you get **Perfect** (+100). Otherwise your best stretch counts as **Great** (+50), **Good** (+20) or **Nice try** (+5, effort always earns something). Perfects in a row add a streak bonus (+25, +50, up to +100). The result is shown, spoken, and given with one tip for next time.
 
 **Class screen layout:** the dancers stay in full view. Instructions run across the top in a full-width banner: a small label with the move name and "2 of 6", then the coach's instruction or tip in large text, always in full (it wraps to a second line instead of being cut off). The bottom strip only has the countdown and progress bar, **Pause** and **Settings**. There are no progress dots or beat dots during a class. The small camera view sits in the bottom-right corner, and the 3D camera frames both dancers in the space that's left: above the camera view on an upright phone, beside it on a sideways phone. On a sideways phone the camera also moves closer so the dancers stay big.
@@ -32,7 +32,7 @@ The new first door, **Dance class**, is the start of a product for people with P
 
 **Pause:** the **Pause** button (key **P**) sits next to Settings throughout a class. The move, the clock and the coach's voice wait until you tap **Continue**.
 
-A class is 6 moves (about 1½ to 2 minutes). At the end you see each move's grade, the points earned, and your progress to the next belt.
+A class is 6 moves (about 1 to 2 minutes). At the end you see each move's grade, the points earned, and your progress to the next belt.
 
 **Belts:** points add up across classes (saved in that browser only). White 0 → Yellow 400 → Orange 1,000 → Green 2,000 → Blue 3,500 → Purple 5,500 → Brown 8,000 → Black 11,000. Earning a belt gets a ceremony screen. Each belt unlocks new moves and makes the coach a little stricter: a smaller margin for "perfect", a longer hold (1 s at white up to 2.4 s at black) and a shorter time to get there. At a steady pace, black belt takes roughly 30 to 50 classes.
 
@@ -49,14 +49,14 @@ A class is 6 moves (about 1½ to 2 minutes). At the end you see each move's grad
 - **Big movement:** the moves are large, open and upright (reaching tall, opening the chest, straight arms), and the coaching keeps asking for more range ("Bigger!", "Think big!"). That follows the "move big" approach physiotherapists use for Parkinson's.
 - **Scores your real movement:** Move boost still makes the avatar's moves look bigger, but the coach scores what you really did, so it keeps encouraging bigger movement. People who chose "small and gentle" movements in the check-in get a bit more leeway.
 - **Seated or standing:** every move is upper body only. The intro says "If your balance feels unsteady, dance sitting down", and with Seated mode on, the coach sits on a chair too.
-- **Unhurried:** about 4 seconds to watch each move, about 10 seconds to try, and the clock waits for you. Small tremors don't count against you, because the score is averaged over the hold.
+- **Unhurried:** join in as soon as you're ready while the coach explains (about 5 seconds), then about 10 more seconds, and the clock waits for you. Small tremors don't count against you, because the score is averaged over the hold.
 - **Voice and text together:** the coach speaks every instruction and tip (the music dips while it talks), and the same words appear in large text. The voice is a natural recorded one, free to use, and works on TVs that have no voice of their own. In a class with friends it says 1,080 common first names; any other name is left out of the spoken cheer but stays on the screen. Turn the voice off with **Coach voice** (key **V**). **Next move** (key **N**) skips a move.
 
 This is a fitness and fun product, not a medical one. A real launch should say so and suggest that people check with their care team.
 
 **Limits:** the coach judges shapes you hold, not rhythm or flow yet. Depth is estimated, so the punch and twist moves (which depend on forward/back) are judged more loosely. Points live in one browser. Accounts would be needed to carry belts between devices or show progress to a class leader or therapist.
 
-**Testing hooks:** `?mode=class&test=mimic` makes the test dancer copy the coach, so every move should score Perfect. `&test=fake` uses a random dancer and shows the critiques. `&moves=reach,jabR` picks the moves. `&pts=380` starts with that many points. `window.__class.selfTest()` checks that each coach pose passes its own move, and `window.__class.cross()` shows how each pose scores against every other move (nothing scores Perfect on the wrong move; the closest is 0.87).
+**Testing hooks:** `?mode=class&test=mimic` makes the test dancer copy the coach, so every move should score Perfect. Add `&lag=3` to start each move 3 seconds behind the coach. `&test=fake` uses a random dancer and shows the critiques. `&moves=reach,jabR` picks the moves. `&pts=380` starts with that many points. `window.__class.selfTest()` checks that each coach pose passes its own move, and `window.__class.cross()` shows how each pose scores against every other move (nothing scores Perfect on the wrong move; the closest is 0.87).
 
 ## Class with friends (up to 6 homes, one coach)
 
@@ -80,7 +80,7 @@ This is a fitness and fun product, not a medical one. A real launch should say s
 
 A shared cheer comes after every second move, or after every move with 4 or more people. Whoever has been named least comes next, and it is always kind: a great move gets a cheer for the move, anyone else gets one for being there. The cheers are in `SHOUTS` in `index.html`.
 
-**Keeping together:** everyone does the same move at the same time. The class moves on when everybody has finished, or after 17 seconds. **Pause** becomes **Rest**: the class carries on and you rejoin when you're ready. The moves are ones that everyone's belt has unlocked, and each person is still scored at their own belt's level. Music speed follows whoever has been there longest. If that person leaves, the next one takes over and the class continues.
+**Keeping together:** everyone does the same move at the same time. The class moves on when everybody has finished, or after 22 seconds. **Pause** becomes **Rest**: the class carries on and you rejoin when you're ready. The moves are ones that everyone's belt has unlocked, and each person is still scored at their own belt's level. Music speed follows whoever has been there longest. If that person leaves, the next one takes over and the class continues.
 
 **How it works:** every screen connects to the [room server](room-server/README.md) and scores its own dancer. Besides body points (12 times a second), it shares the name, whether you are seated or resting, your belt level, and whether you have finished the move and earned a star. The belt level is used only to pick the moves and isn't shown to anyone.
 
