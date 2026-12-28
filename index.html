@@ -1687,7 +1687,7 @@ const clipKey = text => text.toLowerCase().replace(/['’]/g, '').replace(/[^a-z
 const nameKey = name => (name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/([a-z])([A-Z])/g, '$1 $2').match(/[A-Za-z]+/) || [''])[0].toLowerCase();
 const coachVoice = (() => {
   const DIR = 'voice/', clips = new Map(), log = [];
-  let list = null, turn = 0, until = 0, now = [], next = null;
+  let list = null, turn = 0, until = 0, now = [];
   const getList = () => list || (list = fetch(DIR + 'list.json').then(r => { if (!r.ok) throw r.status; return r.json(); })
     .then(l => ({ lines: new Set(l.lines), names: new Set(l.names) })).catch(() => { list = null; return { lines: new Set(), names: new Set() }; }));
   function clip(path) { // the file as it is, turned into sound only when it is needed (sound takes much more memory)
@@ -1696,9 +1696,9 @@ const coachVoice = (() => {
   }
   const quiet = () => { until = 0; music.volume(S.musicVol); };
   const loud = secs => { until = performance.now() + secs * 1000; music.volume(S.musicVol * 0.35); }; // music dips while the coach talks
-  function finished(id) { if (id !== turn) return; quiet(); now = []; const n = next; next = null; if (n) say(n); }
+  function finished(id) { if (id !== turn) return; quiet(); now = []; }
   function stop() {
-    turn++; next = null; window.speechSynthesis?.cancel();
+    turn++; window.speechSynthesis?.cancel();
     for (const { src, g } of now) try { g.gain.setTargetAtTime(0, music.ctx.currentTime, 0.015); src.stop(music.ctx.currentTime + 0.08); } catch (e) {}
     now = []; if (until) quiet();
   }
@@ -1728,7 +1728,6 @@ const coachVoice = (() => {
   return {
     say, stop, log,
     get busy() { return performance.now() < until; },
-    after(line) { if (this.busy) next = line; else say(line); }, // wait for the sentence being said
     async prepare(texts) { // fetch what this class will need, in order and a few at a time
       const l = await getList(), q = [...new Set(texts.map(clipKey))].filter(k => l.lines.has(k));
       await Promise.all([1, 2, 3, 4].map(async () => { while (q.length) await clip(q.shift()).catch(() => {}); }));
@@ -1866,8 +1865,8 @@ function fakeDancer(onPacket) {
   sourceLabel = '(test dancer)'; startStage();
   const phase = Math.random() * 4;
   setInterval(() => {
-    // ?test=mimic: in a dance class, copy the coach's pose exactly (should score Perfect every time)
-    const mimic = params.get('test') === 'mimic' && lesson.active && lesson.phase === 'try';
+    // ?test=mimic: in a dance class, copy the coach's pose exactly (should score Perfect every time). &lag=3 starts each move 3 seconds late
+    const mimic = params.get('test') === 'mimic' && lesson.active && lesson.phase === 'try' && lesson.pt >= (+params.get('lag') || 0);
     const b = mimic ? { P: coachPose(lesson.moves[lesson.i]) } : demoBody(stageBeat * 0.5 + phase), w = [];
     b.P.forEach(p => w.push(+p.x.toFixed(4), +(-p.y).toFixed(4), +(-p.z).toFixed(4), 1));
     const pkt = { w, h: [0.5 + 0.08 * Math.sin(stageBeat), 0.55], s: [0.5, 0.3, 0.2] };
@@ -2112,7 +2111,7 @@ async function goDuo(code) {
   duo.start(code);
 }
 
-/* ---------- dance class: a coach shows a move, watches you, corrects and praises, and awards points and belts ----------
+/* ---------- dance class: a coach shows a move while you move along, corrects and praises, and awards points and belts ----------
    Built first for people with Parkinson's: big, open, upper-body moves (they work seated or standing), slow pacing,
    steady rhythm, and coaching that keeps asking for bigger movement. Scores use your real tracked movement
    (before Move boost), so the coach keeps nudging you to move big even when the avatar is boosted. */
@@ -2242,9 +2241,10 @@ const lc = s => s ? s[0].toLowerCase() + s.slice(1) : s;
 const nearly = (lead, tip) => tip.includes('!') ? tip : lead + lc(tip), moveSay = mv => `${mv.name}. ${mv.say}`;
 // everything the coach can say. Each line has a clip in voice/, recorded from __class.lines(): record again after changing any wording
 const moveLines = mv => [moveSay(mv), ...mv.checks.flatMap(c => [c.lo, c.hi]).filter(Boolean).flatMap(t => [t, ...NEAR.map(n => nearly(n, t))])];
-const classLines = () => [WELCOME, 'Your turn!', ...LIVE_PRAISE, ...UNSEEN, MISSED, ...Object.values(DONE_SAY).flat(), 'Match the coach', ...NEAR.map(n => nearly(n, 'Match the coach')), 'Class complete.'];
+const classLines = () => [WELCOME, ...LIVE_PRAISE, ...UNSEEN, MISSED, ...Object.values(DONE_SAY).flat(), 'Match the coach', ...NEAR.map(n => nearly(n, 'Match the coach')), 'Class complete.'];
 const allLines = () => [...new Set([...classLines(), ...MOVES.flatMap(moveLines), ...BELTS.slice(1).map((_, i) => beltSay(i + 1)), ...Array.from({ length: 191 }, (_, i) => pointsSay(i * 5)), EVERYONE, ...Object.values(SHOUT_SAY).flat()])];
 
+const JOIN_SECS = 1; // about how long the coach takes to get into a pose
 const lesson = {
   active: false, held: false, voice: true,
   get paused() { return this.active && (this.held || ['sheet', 'maker'].some(id => !$(id).classList.contains('hidden'))); }, // Pause button, or a panel is open
@@ -2265,7 +2265,7 @@ const lesson = {
     if (params.has('moves')) this.moves = params.get('moves').split(',').map(id => MOVES.find(m => m.id === id)).filter(Boolean); // testing
     this.begin();
     this.go('intro');
-    this.tip(b ? `Welcome back, ${BELTS[b].name} belt` : 'Copy the coach. Move big.', 'say');
+    this.tip(b ? `Welcome back, ${BELTS[b].name} belt` : 'Move along with the coach. Move big.', 'say');
     this.say(WELCOME, true);
   },
   begin() { // fresh scores and the class screen, for this.moves
@@ -2277,8 +2277,10 @@ const lesson = {
   },
   go(ph) {
     this.phase = ph; this.pt = 0; const mv = this.moves[this.i];
-    if (ph === 'watch') { this.tip(mv.cue, 'say'); this.say(moveSay(mv), true); }
-    if (ph === 'try') { Object.assign(this, { tt: 0, holdRun: 0, best: 0, samples: [], lastTalk: 0, cur: null }); this.tip('Your turn!', 'good'); if (this.voice) coachVoice.after({ text: 'Your turn!' }); }
+    if (ph === 'try') { // the coach takes the pose and explains it while you move along: there is no separate turn
+      Object.assign(this, { tt: 0, clock: 0, told: false, nailed: false, holdRun: 0, best: 0, samples: [], lastTalk: 0, cur: null });
+      this.tip(mv.cue, 'say'); this.say(moveSay(mv), true);
+    }
     this.render(true);
   },
   tip(text, kind) { // one line only: long text shrinks a little to fit rather than wrapping over the dancers
@@ -2291,7 +2293,7 @@ const lesson = {
     const now = performance.now(); if (!force && (coachVoice.busy || text === this.lastSaid && now - this.saidAt < 6000 || now - this.saidAt < 3000)) return; // tips never cut the coach off
     this.lastSaid = text; this.saidAt = now; coachVoice.say({ text, ...more });
   },
-  get posing() { return !!this.moves[this.i] && (this.phase === 'watch' || this.phase === 'try'); },
+  get posing() { return !!this.moves[this.i] && this.phase === 'try'; },
   coachBody(beat, t) {
     const posing = this.posing, rest = posing ? null : restBody(t + 71, S.seated), P = posing ? coachPose(this.moves[this.i]) : rest.P; // between moves the coach waits quietly
     if (posing) { const lift = 0.012 * Math.sin(Math.PI * beat); for (const i of UPPER) P[i].y += lift; } // a small breath on the beat so the coach looks alive
@@ -2309,27 +2311,29 @@ const lesson = {
       return this.render();
     }
     const said = !coachVoice.busy || this.pt > 14; // let the coach finish explaining
-    if (this.phase === 'intro' && this.pt > 4 && said) return this.go('watch');
-    if (this.phase === 'watch' && this.pt > 4 && said) return this.go('try');
-    if (this.phase === 'result' && this.pt > 3.2) { this.i++; return this.i < this.moves.length ? this.go('watch') : this.end(); }
+    if (this.phase === 'intro' && this.pt > 4 && said) return this.go('try');
+    if (this.phase === 'result' && this.pt > 3.2) { this.i++; return this.i < this.moves.length ? this.go('try') : this.end(); }
     if (this.phase !== 'try') return this.render();
     const r = pkt ? scoreMove(mv, pkt, d.K) : { s: null, tip: UNSEEN[0] };
     this.cur = r.s;
-    if (r.s != null) { // the clock only runs while you are in view
-      this.tt += dt;
+    if (!this.told && this.pt > 3 && said) { this.told = true; this.toldAt = this.pt; this.lastTalk = this.pt - 0.8; }
+    // you are always a little behind the coach, so the first moments don't count, and the best stretch is what's graded
+    if (r.s != null && this.pt > JOIN_SECS) { // the clock only runs while you are in view, and once the coach has finished explaining
+      this.tt += dt; if (this.told) this.clock += dt;
       this.holdRun = r.s >= 0.9 ? this.holdRun + dt : 0;
       this.samples.push([this.tt, r.s]); while (this.samples.length && this.samples[0][0] < this.tt - d.hold) this.samples.shift();
       if (this.samples.length > 3 && this.tt > d.hold * 0.8) this.best = Math.max(this.best, this.samples.reduce((a, x) => a + x[1], 0) / this.samples.length);
     }
-    if (this.pt - this.lastTalk > 1.8) {
+    if (!this.nailed && this.holdRun >= d.hold) { this.nailed = true; if (!this.told) this.tip(pickOne(LIVE_PRAISE), 'good'); }
+    if (this.nailed && this.told) return this.finish(Math.max(this.best, 0.9)); // never cuts off the explanation
+    if (this.told && this.pt - this.lastTalk > 1.8) { // no corrections while the coach is still explaining
       this.lastTalk = this.pt;
       if (r.s == null) { this.tip(r.tip, 'warn'); this.say(r.tip); }
       else if (r.s >= 0.9) { const p = pickOne(LIVE_PRAISE); this.tip(p, 'good'); this.say(p); }
       else { const tp = r.tip || 'Match the coach', p = r.s >= 0.7 ? nearly(pickOne(NEAR), tp) : tp; this.tip(p, 'fix'); this.say(p); }
     }
-    if (this.holdRun >= d.hold) return this.finish(Math.max(this.best, 0.9));
-    if (this.tt >= d.win) return this.finish(this.best, r.tip);
-    if (cls.active && this.pt >= d.win + 3) return this.finish(this.tt > 1 ? this.best : null); // the others can't wait for ever
+    if (this.clock >= d.win) return this.finish(this.best, r.tip);
+    if (cls.active && this.told && this.pt >= this.toldAt + d.win + 3) return this.finish(this.tt > 1 ? this.best : null); // the others can't wait for ever
     this.render();
   },
   finish(score, lastTip) {
@@ -2345,7 +2349,7 @@ const lesson = {
     toast(`${g.name}${pts ? ` +${pts}` : ''}${bonus ? ` (streak ×${this.streak})` : ''}`);
     this.go('result');
   },
-  skip() { if (this.held) this.hold(false); if (this.phase === 'try') { this.skipping = true; this.finish(null); this.skipping = false; } else if (!cls.active && (this.phase === 'watch' || this.phase === 'intro')) this.go('try'); },
+  skip() { if (this.held) this.hold(false); if (this.phase === 'try') { this.skipping = true; this.finish(null); this.skipping = false; } else if (!cls.active && this.phase === 'intro') this.go('try'); },
   end() {
     this.phase = 'done'; prog.classes++; saveProg(); show($('coach'), false); show($('cTop'), false); frameStage();
     const before = beltOf(this.startPts), after = beltOf(prog.pts), bl = beltLine(prog.pts), up = after > before;
@@ -2363,12 +2367,12 @@ const lesson = {
     const now = performance.now(); if (!force && now - (this.drawn || 0) < 100) return; this.drawn = now;
     const mv = this.moves[this.i]; if (!mv) return; // no class yet
     $('cName').textContent = this.phase === 'cheer' ? 'To the whole class' : this.phase === 'intro' ? `${BELTS[beltOf(prog.pts)].name} belt` : `${mv.name} · ${Math.min(this.i + 1, this.moves.length)} of ${this.moves.length}`;
-    const trying = this.phase === 'try', watching = this.phase === 'watch' || this.phase === 'intro', bar = $('cScore');
-    bar.style.width = trying && this.cur != null ? Math.round(this.cur * 100) + '%' : watching ? Math.min(100, Math.round(this.pt / (cls.active ? STEP_SECS[this.phase] : 4) * 100)) + '%' : this.phase === 'result' ? '100%' : '0%';
-    bar.classList.toggle('time', watching); bar.classList.toggle('hit', (trying && this.cur >= 0.9) || (this.phase === 'result' && this.results.at(-1)?.g === 'Perfect'));
-    $('cPhase').textContent = cls.active && this.phase === 'intro' ? `Starts in ${Math.max(1, Math.ceil(STEP_SECS.intro - cls.pt))}` : this.paused ? (cls.active ? 'Resting' : 'Paused') : this.phase === 'cheer' ? '' : this.phase === 'watch' || this.phase === 'intro' ? 'Watch'
-      : this.phase === 'result' ? `+${this.results.at(-1)?.pts ?? 0}` : this.holdRun > 0 ? `Hold ${Math.max(0, this.d.hold - this.holdRun).toFixed(1)}`
-      : this.cur == null ? '' : `${Math.ceil(Math.max(0, this.d.win - this.tt))}s`;
+    const trying = this.phase === 'try', starting = this.phase === 'intro', bar = $('cScore');
+    bar.style.width = trying && this.cur != null ? Math.round(this.cur * 100) + '%' : starting ? Math.min(100, Math.round(this.pt / (cls.active ? STEP_SECS.intro : 4) * 100)) + '%' : this.phase === 'result' ? '100%' : '0%';
+    bar.classList.toggle('time', starting); bar.classList.toggle('hit', (trying && this.cur >= 0.9) || (this.phase === 'result' && this.results.at(-1)?.g === 'Perfect'));
+    $('cPhase').textContent = cls.active && this.phase === 'intro' ? `Starts in ${Math.max(1, Math.ceil(STEP_SECS.intro - cls.pt))}` : this.paused ? (cls.active ? 'Resting' : 'Paused') : this.phase === 'cheer' ? '' : starting ? 'Get ready'
+      : this.phase === 'result' ? `+${this.results.at(-1)?.pts ?? 0}` : this.nailed ? 'Got it' : this.holdRun > 0 ? `Hold ${Math.max(0, this.d.hold - this.holdRun).toFixed(1)}`
+      : !this.told ? 'Join in' : this.cur == null ? '' : `${Math.ceil(Math.max(0, this.d.win - this.clock))}s`;
   },
   state() { return { phase: this.phase, i: this.i, move: this.moves[this.i]?.id, cur: this.cur, best: this.best, results: this.results.map(r => [r.mv.id, r.g, r.pts]), pts: prog.pts, belt: BELTS[beltOf(prog.pts)].name }; },
 };
@@ -2420,7 +2424,7 @@ $('sheet').onclick = e => { if (e.target === $('sheet')) openSheet(false); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').classList.contains('hidden')) openSheet(false); });
 $('back2').onclick = $('exitBtn').onclick = () => { location.href = location.pathname; };
 function setCoach() {
-  R || buildStudio(); if (lesson.voice) coachVoice.prepare([WELCOME, 'Your turn!']);
+  R || buildStudio(); if (lesson.voice) coachVoice.prepare([WELCOME]);
   if (!lesson.av) {
     const fig = lesson.av = makeFigure(FIGURE_COACH), done = standIn(fig); R.slots[1].add(fig.group);
     loadPerson('coach').then(rig => { done(); R.slots[1].remove(fig.group); dispose(fig.group); R.slots[1].add(rig.group); lesson.av = rig; })
@@ -2468,7 +2472,7 @@ const SHOUT_SAY = {
   star: ['You held that beautifully!', 'Look at you, big and strong!', 'What a brilliant move!', 'Everyone, give them a cheer!'],
   go: ['Lovely to have you here!', 'Keep it up!', 'Great energy!', 'You keep us moving!'],
 }, EVERYONE = 'Lovely work, everyone!';
-const STEP_SECS = { intro: 12, watch: 4, cheer: 3.8 }, TRY_MAX = 17;
+const STEP_SECS = { intro: 12, cheer: 3.8 }, TRY_MAX = 22; // explaining a move (up to 8 seconds) and doing it
 const cls = {
   active: false, code: '', me: null, list: [], link: null, friends: new Map(), st: null, mine: { fin: '', k: '' }, applied: '', lastPose: 0,
   fresh: () => ({ run: 0, step: 0, ph: 'lobby', i: 0, moves: [], shout: null, named: [] }),
@@ -2548,12 +2552,13 @@ const cls = {
   },
   // the class state from someone else: newer always wins
   take(m, from) {
+    // 'watch' comes from copies of the page opened before the coach and class moved together
     const st = this.st, ok = [m.run, m.step, m.i, m.pt].every(v => Number.isFinite(v) && v >= 0) && ['lobby', 'intro', 'watch', 'try', 'cheer', 'done'].includes(m.ph) && Array.isArray(m.moves);
     if (!ok) return;
     if (m.run > st.run || (m.run === st.run && m.step > st.step)) {
       const moves = m.moves.filter(id => MOVES.some(x => x.id === id)).slice(0, 12); if (m.ph !== 'lobby' && !(m.i < moves.length)) return;
       const sh = m.shout, shout = sh && ['star', 'go'].includes(sh.k) && Number.isInteger(sh.n) && SHOUTS[sh.k][sh.n] ? { id: String(sh.id), k: sh.k, n: sh.n } : null;
-      this.st = { run: m.run, step: m.step, ph: m.ph, i: m.i, moves, shout, named: Array.isArray(m.named) ? m.named.map(String).slice(-60) : [] };
+      this.st = { run: m.run, step: m.step, ph: m.ph === 'watch' ? 'try' : m.ph, i: m.i, moves, shout, named: Array.isArray(m.named) ? m.named.map(String).slice(-60) : [] };
       this.t0 = performance.now() - m.pt * 1000; this.allDone = 0;
     }
     if (from === this.lead?.id && !this.leading && [80, 110, 128, 140].includes(m.bpm) && Number.isFinite(m.beat)) { // everyone moves to the leader's music
@@ -2594,9 +2599,9 @@ const cls = {
       const all = this.everyone(), done = all.every(p => p.rest || p.fin === this.key);
       this.allDone = done ? this.allDone || now : 0;
       if (this.allDone && now - this.allDone > 3000 && all.some(p => !p.rest) || this.pt > TRY_MAX) { const sh = this.pickShout(all); if (sh) this.move('cheer', i, sh); else this.next(); }
-    } else if (this.pt > STEP_SECS[ph]) { if (ph === 'cheer') this.next(); else this.move(ph === 'intro' ? 'watch' : 'try'); }
+    } else if (this.pt > STEP_SECS[ph]) { if (ph === 'cheer') this.next(); else this.move('try'); }
   },
-  next() { if (this.st.i + 1 < this.st.moves.length) this.move('watch', this.st.i + 1); else this.move('done'); },
+  next() { if (this.st.i + 1 < this.st.moves.length) this.move('try', this.st.i + 1); else this.move('done'); },
   everyone() { return this.list.map(p => ({ id: p.id, ...(p.id === this.me ? this.myStatus : this.friends.get(p.id)?.me) })); },
   waiting() { return this.st.ph === 'try' && this.everyone().some(p => !p.rest && p.fin !== this.key); },
   // now and then, one person gets a cheer everyone sees: after every second move, or every move in a bigger class. Turns go
@@ -2613,6 +2618,7 @@ const cls = {
     const { run, step, ph, i, moves, shout } = this.st, at = run + ':' + step; if (at === this.applied) return;
     if (lesson.paused && ph !== 'lobby' && this.run === run) return; // resting: catch up afterwards
     this.applied = at; if (ph === 'lobby') return;
+    if (ph === 'try' && this.run === run && lesson.active && lesson.i === i && ['try', 'result'].includes(lesson.phase)) return; // already on this move
     if (this.run !== run || !lesson.active) {
       if (ph === 'done') return; // came in after the end
       this.run = run; lesson.moves = moves.map(id => MOVES.find(m => m.id === id)); lesson.begin(); this.lobby();
