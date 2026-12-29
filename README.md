@@ -117,7 +117,8 @@ Earlier versions turned each tracked limb to point the same way as yours (forwar
 - **Weight shift and groove:** when your legs aren't in view, the hips shift under your shoulders as you lean and sway gently side to side on the beat, with a small bounce. The feet stay where they are.
 - **Inverse kinematics (rigged avatars):**
   - **Hands:** two-bone arm IK puts the avatar's hands where yours are, relative to your shoulders and scaled to the avatar's arm length. Claps, hands on hips and touching your head line up even when the avatar's proportions differ from yours. In a test clap the hands went from 16 cm apart to 9 cm. A hand near your face goes to the same place on the avatar's face, and arms rest on the body and face instead of going through them.
-  - **Fingers:** a second model (MediaPipe Hand Landmarker) looks at a small picture cut out around each hand, one hand at a time, and gives how bent each finger is and which way the palm faces. The avatar makes a fist, points or opens its hand with you. On a slow device it looks less often, then stops, before the body tracking suffers. Tap the camera view to see its cost and the finger lines. Friends and the big screen get the fingers too (`f` in the packet; older pages ignore it).
+  - **Reaching forward and across:** one camera guesses depth badly. `armDepth` corrects it from the length of the arm: an arm that looks short is pointing at the camera (a punch), and a hand seen over the chest or by the chin of a folded arm rests there. Scoring uses the corrected arm too.
+  - **Fingers:** a second model (MediaPipe Hand Landmarker) looks at a small picture cut out around each hand, one hand at a time, and tells an open hand from a fist or a pointing finger. A change counts only when two looks agree, and only an open palm's tilt is followed, slowly: single looks are too rough and made the hands shake. On a slow device it looks less often, then stops, before the body tracking suffers. Tap the camera view to see its cost and the finger lines. Friends and the big screen get the fingers too (`f` in the packet; older pages ignore it).
   - **Feet:** leg IK plants the feet. They can't sink into the floor, they stay put while you dance and only take a step when your body moves away. The knees bend naturally when your hips dip.
   - The **IK** button switches this on and off so you can compare.
 
@@ -206,7 +207,7 @@ Tested in Chromium 85 on a computer, with a second browser as the phone and a se
 
 ![Test faces and the dancers made from them](preview-hero.jpg)
 
-**Put yourself in**, on the home page and under **Settings → Your dancer**, takes one camera picture and makes a dancer with the person's own face and hair. They choose a body (woman or man, and an age), then it guides them ("Come a little closer", "Face a window or a lamp") and takes the picture by itself after a 3 second countdown, so nobody has to reach for the screen. A photo works too. Then they can change the outfit colour, hairstyle, hair colour, glasses and body.
+**Put yourself in**, on the home page and under **Settings → Your dancer**, takes one camera picture and makes a dancer with the person's own face and hair. They choose a body (woman or man, and an age), then it guides them ("Come a little closer", "Face a window or a lamp") and takes the picture by itself after a 3 second countdown, so nobody has to reach for the screen. A photo works too. Then they can change the outfit colour, hair, hair colour, glasses and body. Hair is one of three: like the picture, short and neat, or none.
 
 **The head** is built new, in the shape of the person's own: outline and depth come from the face points, the features are painted on from the picture in soft strokes, and the hair's edge, height, width, length and colour come from the hair in the picture. The body is one of the realistic people in plain colours.
 
@@ -216,7 +217,7 @@ Tested in Chromium 85 on a computer, with a second browser as the phone and a se
 
 How it works is explained at the top of `hero.js`. When the saved recipe changes shape, raise `v` in `hero.js` and in the two places `index.html` checks it. `people/hero/` holds the face map for each person; to make one for a new person, run `people/hero/build/extract.js`, then `masks.py`, and look at the resulting picture.
 
-**Limits:** curls and tied-up hair aren't recognised, so the person picks those. Hats and head coverings aren't modelled. Strongly coloured light can still tint the hair colour, which can be changed by hand. Not yet tried on a wide range of real faces.
+**Limits:** curls and tied-up hair aren't recognised and come out as plain short hair. Long hair is only made when the picture shows long hair. Hats and head coverings aren't modelled. Strongly coloured light can still tint the hair colour, which can be changed by hand. Not yet tried on a wide range of real faces.
 
 ## Make a dancer from a photo
 
