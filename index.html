@@ -709,7 +709,7 @@ if (S.look === 'mine' && !(AVATAR_SERVER && mine.av)) S.look = DEFAULT_LOOK;
 let hero = null;
 try { const h = JSON.parse(localStorage.getItem('gogogo-hero') || 'null'); if (h && h.v === 2 && isPerson(h.build)) hero = h; else if (h) localStorage.removeItem('gogogo-hero'); } catch (e) {}
 if (S.look === 'hero' && !hero) S.look = DEFAULT_LOOK;
-const heroKit = () => import('./hero.js?v=2'); // the number goes up when recipes change, so a stored old copy isn't used with a new page
+const heroKit = () => import('./hero.js?v=3'); // the number goes up when recipes change, so a stored old copy isn't used with a new page
 if (params.has('seated')) S.seated = params.get('seated') === '1';
 // Move boost (making small moves bigger on screen) is switched off for now: accuracy first. An old saved boost becomes the
 // class's "move size", which only makes scoring kinder. ?boost=2.5 still turns it on for testing

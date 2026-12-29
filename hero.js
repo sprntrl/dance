@@ -84,22 +84,23 @@ export function makeRecipe(frame, L, hair) {
   const tp = []; for (let y = P[152][1] + tall * 0.45; y < Math.min(H - 2, P[152][1] + tall * 0.9); y += tall / 40) for (let x = ox - wide * 0.55; x < ox + wide * 0.55; x += wide / 40) if (x > 0 && x < W && hairAt(x, y) < 0.3) tp.push(at(x, y));
   let map = ''; for (let j = 0; j < MAP.h; j++) for (let i = 0; i < MAP.w; i++) map += Math.round(9 * clamp(hairAt(...from(((i + 0.5) / MAP.w - 0.5) * 2 * MAP.half, MAP.top - (j + 0.5) / MAP.h * MAP.tall)), 0, 1));
   const out = { v: 2, face: face.toDataURL('image/jpeg', 0.88), pts: P.slice(0, PTS).flatMap(p => to(p).map(v => Math.round(v * 1e4))), map, skin: hex(wb(seen)), hair: l.length > 60 ? hex(wb(lit)) : null, top: tp.length > 200 ? hex(wb(midRGB(tp))) : null };
-  out.style = guessStyle(out); return out;
+  out.style = 'mine'; return out;
 }
 const hairIn = r => (x, y) => { // how much hair the picture has at a spot of the head
   const u = clamp((x / MAP.half / 2 + 0.5) * MAP.w - 0.5, 0, MAP.w - 1.001), v = clamp((MAP.top - y) / MAP.tall * MAP.h - 0.5, 0, MAP.h - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, q = (p, o) => +r.map[o * MAP.w + p] / 9;
   return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b;
 };
 const hangs = hair => { let y0 = 0; for (let y = -0.05; y > -0.29; y -= 0.004) { let n = 0; for (const s of [-1, 1]) for (let x = 0.05; x < 0.13; x += 0.005) n += hair(s * x, y) > 0.5; if (n >= 4) y0 = y; } return y0; }; // how far down hair hangs beside the face
-function guessStyle(r) { if (!r.hair) return 'none'; return hangs(hairIn(r)) < -0.1 ? 'long' : 'short'; }
+// the cut to build: the person's own, a plain short one, or none. Length is never picked by hand: long hair added to a short cut looks like a wig
+function cutOf(r) { return r.style === 'none' || r.style === 'neat' ? r.style : !r.hair ? 'none' : hangs(hairIn(r)) < -0.1 ? 'long' : 'short'; }
 // a lighter copy, for sending from the phone to its big screen
 export async function packRecipe(r) {
   const c = canvas(320, 320); c.getContext('2d').drawImage(await loadImage(r.face), 0, 0, 320, 320);
   const { v, pts, map, skin, hair, style, glasses, build, outfit, tone, id } = r; return { v, pts, map, skin, hair, style, glasses, build, outfit, tone, id, face: c.toDataURL('image/jpeg', 0.8) };
 }
-const STYLES = [['short', 'Short'], ['curly', 'Short curls'], ['long', 'Long'], ['waves', 'Long curls'], ['up', 'Tied up'], ['none', 'No hair']];
+const STYLES = [['mine', 'Like my picture'], ['neat', 'Short and neat'], ['none', 'No hair']], OLD_STYLES = ['short', 'curly', 'long', 'waves', 'up']; // heroes saved with an old style now get 'mine'
 export const goodRecipe = r => !!r && r.v === 2 && typeof r.face === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(r.face) && r.face.length < 200000 &&
-  Array.isArray(r.pts) && r.pts.length === PTS * 3 && r.pts.every(Number.isFinite) && typeof r.map === 'string' && r.map.length === MAP.w * MAP.h && /^\d+$/.test(r.map) && STYLES.some(s => s[0] === r.style) && ['skin', 'hair', 'top', 'outfit'].every(k => r[k] == null && k !== 'skin' || /^#[0-9a-f]{6}$/.test(r[k]));
+  Array.isArray(r.pts) && r.pts.length === PTS * 3 && r.pts.every(Number.isFinite) && typeof r.map === 'string' && r.map.length === MAP.w * MAP.h && /^\d+$/.test(r.map) && (STYLES.some(s => s[0] === r.style) || OLD_STYLES.includes(r.style)) && ['skin', 'hair', 'top', 'outfit'].every(k => r[k] == null && k !== 'skin' || /^#[0-9a-f]{6}$/.test(r[k]));
 
 /* ---------- the shape of the head ---------- */
 // one smooth surface: the outline comes from the face points, the front from their depth, and the back of the head is a usual one
@@ -216,7 +217,7 @@ function makeHead(T, r, A, photo, n, skin) {
   const face = add(net(T, (i, j) => at[j * (NU + 1) + i], uv), mat({ map: paint.map })), flesh = mat({ color: shade(skin, 1) }), fold = mat({ color: shade(skin, 0.62) });
   for (const s of [-1, 1]) for (const [m, w, x, y, z, a, b, c] of [[flesh, 0.0035, 0, -0.012, -0.006, 0.008, 0.0265, 0.0165], [fold, 0.0075, 0, -0.0105, -0.001, 0.0055, 0.0165, 0.0095]]) { const e = add(new T.SphereGeometry(1, 24, 18), m, s * (S.W(-0.012) + w), y, z); e.scale.set(a, b, c); e.rotation.set(-0.12, s * 0.45, -s * 0.1); }
   lids(T, g, S, face, flesh);
-  if (r.style !== 'none') makeHair(T, S, hair, r, at, add);
+  const cut = cutOf(r); if (cut !== 'none') makeHair(T, S, hair, r, cut, at, add);
   if (r.glasses) {
     const m = mat({ color: 0x2b2522, roughness: 0.35 }), z = S.depth(S.eyeX, 0) + 0.016;
     for (const s of [-1, 1]) { const t = add(new T.TorusGeometry(0.0235, 0.0016, 10, 40), m, s * S.eyeX * 1.05, -0.003, z); t.scale.set(1.1, 0.86, 1); t.rotation.y = s * 0.14; const a = add(new T.CylinderGeometry(0.0016, 0.0016, z, 8), m, s * (S.W(0) + 0.001), 0.002, z / 2 - 0.004); a.rotation.x = Math.PI / 2; const b = add(new T.CylinderGeometry(0.0016, 0.0016, Math.max(0.004, S.W(0) - S.eyeX * 1.05 - 0.024), 8), m, s * (S.W(0) + S.eyeX * 1.05 + 0.025) / 2, 0.002, z - 0.004); b.rotation.z = Math.PI / 2; }
@@ -241,19 +242,19 @@ function lids(T, g, S, face, flesh) {
   };
 }
 // hair: a shell over the head whose front edge, height and width come from the picture, and a band that hangs down for long hair
-function makeHair(T, S, photoHair, r, at, add) {
+function makeHair(T, S, photoHair, r, cut, at, add) {
   // on a turned head one side is seen better: that side then stands for both
   const L = S.raw(454)[0], Rt = -S.raw(234)[0], turn = (L - Rt) / (L + Rt), good = turn > 0 ? L : Rt, hair = Math.abs(turn) < 0.05 ? photoHair : (x, y) => photoHair(Math.sign(turn) * Math.abs(x) * good * 2 / (L + Rt), y);
-  const long = r.style === 'long' || r.style === 'waves', curl = r.style === 'curly' || r.style === 'waves', has = (x, y) => hair(x, y) > 0.5, c0 = unhex(r.hair || '#3b2618'), mine = !!r.map.match(/[5-9]/);
-  const col = new T.Color().setRGB(...c0.map(v => clamp(v * 1.25, 0, 1))), m = new T.MeshStandardMaterial({ color: col, vertexColors: true, roughness: curl ? 0.9 : 0.66 });
+  const long = cut === 'long', has = (x, y) => hair(x, y) > 0.5, c0 = unhex(r.hair || '#3b2618'), mine = cut !== 'neat' && /[5-9]/.test(r.map);
+  const col = new T.Color().setRGB(...c0.map(v => clamp(v * 1.25, 0, 1))), m = new T.MeshStandardMaterial({ color: col, vertexColors: true, roughness: 0.72 });
   // how far the hair stands out from the head at each height, and on top
-  const wide = Array.from({ length: 21 }, (_, i) => { const y = mix(S.chin, S.crown, i / 20), w = S.W(y); let s = 0; for (const k of [-1, 1]) { let e = 0; for (let d = 0; d < 0.12; d += 0.002) if (has(k * (w * 0.9 + d), y)) e = d; s += e / 2; } return clamp(s - w * 0.1, 0.005, long ? 0.03 : 0.07); });
-  let up = 0; for (let d = -0.05; d < 0.09; d += 0.002) if (has(0, S.crown + d)) up = d; const high = clamp(up + 0.004, 0.007, 0.08);
+  const wide = Array.from({ length: 21 }, (_, i) => { const y = mix(S.chin, S.crown, i / 20), w = S.W(y); let s = 0; for (const k of [-1, 1]) { let e = 0; for (let d = 0; d < 0.12; d += 0.002) if (has(k * (w * 0.9 + d), y)) e = d; s += e / 2; } return mine ? clamp(s - w * 0.1, 0.005, long ? 0.03 : 0.07) : 0.011; });
+  let up = 0; for (let d = -0.05; d < 0.09; d += 0.002) if (has(0, S.crown + d)) up = d; const high = mine ? clamp(up + 0.004, 0.007, 0.08) : 0.017;
   let full = 0, k = 0; for (let y = S.crown - 0.055; y < S.crown - 0.01; y += 0.006) for (let x = -0.03; x <= 0.03; x += 0.01) { full += has(x, y); k++; } const thin = mine && full / k < 0.25; // a bare crown stays bare
   const ears = !long && !(has(S.wide * 1.02, -0.02) && has(-S.wide * 1.02, -0.02)), M = new Float32Array(at.length), H = M.slice();
   at.forEach(([x, y, z], n) => {
     const a = Math.abs((n % (NU + 1)) / NU * Math.PI * 2 - Math.PI), q = clamp((y - S.chin) / (S.crown - S.chin), 0, 1), low = mix(-0.022, -0.07, step(1.75, 2.5, a)); // behind the ear the edge slopes down to the nape
-    const seen = (hair(x * 0.985, y - 0.004) + hair(x * 0.985, y) + hair(x * 0.985, y + 0.004)) / 3, front = !mine ? step(S.brow - 0.012, S.brow - 0.002, y) : y > S.crown - 0.034 ? 1 : step(0.3, 0.62, seen);
+    const seen = (hair(x * 0.985, y - 0.004) + hair(x * 0.985, y) + hair(x * 0.985, y + 0.004)) / 3, line = mix(S.brow + 0.013 - 0.006 * bump(x, 0.02), 0.004, step(0.72, 1.3, a)), front = !mine ? step(line - 0.005, line + 0.005, y) : y > S.crown - 0.034 ? 1 : step(0.3, 0.62, seen);
     let on = mix(step(low - 0.008, low + 0.008, y), front, step(1.62, 1.2, a)); if (thin) on *= step(S.crown - 0.025, S.crown - 0.06, y);
     if (a < 1.3 && y < S.nose) on = 0; // that is a beard, and it's painted on
     if (ears && a > 1) on *= 1 - step(1.15, 0.85, Math.hypot((z + 0.006) / 0.024, (y + 0.014) / 0.034));
@@ -262,25 +263,25 @@ function makeHair(T, S, photoHair, r, at, add) {
   });
   // calm the edge and the height, so the hairline is a clean curve
   const calm = (A, times) => { for (let t = 0; t < times; t++) { const c = A.slice(); for (let j = 1; j < NT; j++) for (let i = 0; i <= NU; i++) { const o = j * (NU + 1), w = q => c[o + (q + NU) % NU]; A[o + i] = (c[o + i] * 2 + w(i - 1) + w(i + 1) + c[o + i - NU - 1] + c[o + i + NU + 1]) / 6; } } }; calm(M, 3); calm(H, 10);
+  const inside = M.slice(); calm(inside, 9); // thin at the edge and fuller further in, so it lies on the head instead of sitting there like a cap
   const tone = [], geo = net(T, (i, j) => {
     const n = j * (NU + 1) + i, [x, y, z] = at[n], on = step(0.38, 0.72, M[n]), ly = (y - 0.02) * 0.9, l = Math.hypot(x, ly, z) || 1, flow = Math.atan2(x - 0.022, Math.abs(z) + 0.03) * 13 + y * 30;
-    const lock = curl ? Math.sin(x * 330) * Math.sin(y * 330) * Math.sin(z * 330) * 0.0024 : (Math.sin(flow) + 0.5 * Math.sin(flow * 2.3 + 1)) * 0.0011, d = mix(-0.004, H[n] + lock, on) / l;
-    const v = curl ? 1 : 0.95 + 0.17 * Math.sin(flow * 0.85) * Math.sin(flow * 2.05 + 2) + 0.07 * Math.sin(flow * 5.5); tone.push(v, v, v); return [x + x * d, y + ly * d, z + z * d];
+    const lock = (Math.sin(flow) + 0.5 * Math.sin(flow * 2.3 + 1)) * 0.0011, d = mix(-0.004, H[n] * mix(0.3, 1, step(0.45, 0.95, inside[n])) + lock, on) / l;
+    const v = 0.95 + 0.17 * Math.sin(flow * 0.85) * Math.sin(flow * 2.05 + 2) + 0.07 * Math.sin(flow * 5.5); tone.push(v, v, v); return [x + x * d, y + ly * d, z + z * d];
   }); geo.setAttribute('color', new T.Float32BufferAttribute(tone, 3)); add(geo, m);
   if (long) {
     const end = Math.min(-0.11, hangs(hair) || -0.15), A = 80, B = 44, p = [], c = [], ix = [], open = 1.18; // a closed band round the back, from ear to ear, as long as in the picture
     for (let j = 0; j <= B; j++) {
-      const t = j / B, y = mix(0.05, end, t), w = S.W(Math.max(y, -0.045)), tip = Math.sqrt(1 - Math.pow(t, 9)), grow = step(-0.02, 0.3, t);
+      const t = j / B, w = S.W(Math.max(mix(0.05, end, t), -0.045)), tip = Math.sqrt(1 - Math.pow(t, 9)), grow = step(-0.02, 0.3, t);
       for (let i = 0; i <= A * 2; i++) {
-        const f = i <= A ? i / A : 2 - i / A, u = mix(open, Math.PI * 2 - open, f), thick = Math.pow(Math.sin(Math.PI * clamp(f * 0.985 + 0.0075, 0, 1)), 0.175) * tip;
-        const d = ((i <= A ? 0.0215 : 0.0215 - 0.02 * thick) + 0.004 * Math.sin(t * 2.6)) * grow + (1 - grow) * 0.004 + 0.0014 * Math.sin(f * 120 + t * 3) + (curl ? 0.004 * Math.sin(t * 34 + f * 9) * grow : 0.003 * Math.sin(t * 9 + f * 7) * t);
+        const f = i <= A ? i / A : 2 - i / A, y = mix(0.05, end + 0.04 * Math.pow(Math.abs(f * 2 - 1), 5), t), u = mix(open, Math.PI * 2 - open, f), thick = Math.pow(Math.sin(Math.PI * clamp(f * 0.985 + 0.0075, 0, 1)), 0.175) * tip;
+        const d = ((i <= A ? 0.0215 : 0.0215 - 0.02 * thick) + 0.004 * Math.sin(t * 2.6)) * grow + (1 - grow) * 0.004 + 0.0014 * Math.sin(f * 120 + t * 3) + 0.003 * Math.sin(t * 9 + f * 7) * t - 0.013 * step(0.72, 1, t);
         p.push(Math.sin(u) * (w + d), y, Math.cos(u) * ((Math.cos(u) > 0 ? 0.055 : mix(0.112, 0.098, t)) + d)); const v = 0.95 + 0.12 * Math.sin(f * 47) + 0.06 * Math.sin(f * 131); c.push(v, v, v);
       }
     }
     const n = A * 2 + 1; for (let j = 0; j < B; j++) for (let i = 0; i < A * 2; i++) { const a = j * n + i, b = a + n; ix.push(a, b, a + 1, b, b + 1, a + 1); } for (let i = 0; i < A; i++) { const a = B * n + i, b = B * n + A * 2 - i; ix.push(a, b, a + 1, a + 1, b, b - 1); }
     const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setAttribute('color', new T.Float32BufferAttribute(c, 3)); q.setIndex(ix); q.computeVertexNormals(); const both = m.clone(); both.side = T.DoubleSide; add(q, both);
   }
-  if (r.style === 'up') add(new T.SphereGeometry(0.034, 28, 20), new T.MeshStandardMaterial({ color: col, roughness: 0.66 }), 0, S.crown * 0.93, -0.085).scale.set(1, 0.85, 0.9);
 }
 
 /* ---------- the whole dancer ---------- */
@@ -469,7 +470,7 @@ export function openHero(o) {
     const sw = (list, on, first) => first + list.map(([c, name]) => `<button class="sw" style="background:${c}" data-c="${c}" title="${name}" aria-label="${name}" aria-pressed="${c === on}"></button>`).join('');
     const me = page(`<h2>Here you are</h2><div class="two"><div class="view"><span role="status">Dressing your hero…</span></div><div>
       <fieldset><legend>Hero outfit</legend><div class="row" id="hOut">${sw(OUTFITS, r.outfit, r.top ? `<button class="sw txt" data-c="${r.top}" aria-pressed="${r.top === r.outfit}">Like mine</button>` : '')}</div></fieldset>
-      <fieldset><legend>Hairstyle</legend><div class="row" id="hStyle">${STYLES.map(([k, name]) => `<button data-s="${k}" aria-pressed="${k === r.style}">${name}</button>`).join('')}</div></fieldset>
+      <fieldset><legend>Hair</legend><div class="row" id="hStyle">${STYLES.map(([k, name]) => `<button data-s="${k}" aria-pressed="${k === (OLD_STYLES.includes(r.style) ? 'mine' : r.style)}">${name}</button>`).join('')}</div></fieldset>
       <fieldset><legend>Hair colour</legend><div class="row" id="hHair">${sw(HAIRS, r.hair, r.found ? `<button class="sw txt" data-c="${r.found}" aria-pressed="${r.found === r.hair}">From my picture</button>` : '')}</div></fieldset>
       <fieldset><legend>Glasses</legend><div class="row" id="hGlass"><button data-g="" aria-pressed="${!r.glasses}">No glasses</button><button data-g="1" aria-pressed="${!!r.glasses}">Glasses</button></div></fieldset>
       <fieldset><legend>If the light changed your skin colour</legend><div class="row"><button id="hDeep">Deeper</button><button id="hLight">Lighter</button></div></fieldset>
