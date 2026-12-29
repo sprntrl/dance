@@ -203,7 +203,10 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #stage.classmode .chattab{top:calc(max(10px,env(safe-area-inset-top)) + 92px)}#stage.classmode .chatpop{top:calc(max(10px,env(safe-area-inset-top)) + 146px)}
 @media (max-width:600px){#stage.classmode .chattab{top:calc(max(10px,env(safe-area-inset-top)) + 106px)}#stage.classmode .chatpop{top:calc(max(10px,env(safe-area-inset-top)) + 158px)}}
 @media (max-height:500px){#stage.classmode .chattab{top:calc(max(10px,env(safe-area-inset-top)) + 64px)}#stage.classmode .chatpop{top:calc(max(10px,env(safe-area-inset-top)) + 116px)}}
-@media (max-width:900px),(max-height:500px){#chat .chatbox{top:auto;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));width:auto;height:min(460px,72%);z-index:5}}
+@media (max-width:900px),(max-height:500px){#stage .chatbox{top:auto;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));width:auto;height:min(460px,72%);z-index:5}
+  #stage.classmode .chatbox{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 92px)}} /* never over the Help button */
+@media (max-width:600px),(max-height:500px){#stage.classmode .chatbox{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 70px)}}
+@media (max-height:500px){#stage .chatquick{display:none}} /* sideways phones: leave room for the comments */
 #phChat{flex:1 1 100%;max-width:460px;padding:12px;border-radius:20px;background:var(--card);color:var(--ink)}
 #phSaid{font-size:17px;line-height:1.35;overflow-wrap:anywhere}#phSaid p{margin:0 0 6px}#phNote{margin:8px 0 0;font-size:16px;color:var(--dim)}#phNote:empty{display:none}
 #phQuick{display:flex;gap:8px;overflow-x:auto;margin-bottom:8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}#phQuick button{flex:0 0 auto;padding:6px 14px}
