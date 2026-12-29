@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>GoGoGo</title>
 <!-- what a shared link looks like in a message -->
-<meta name="description" content="Move together from your own homes. One coach, up to 6 friends, sitting or standing.">
+<meta name="description" content="Move together from your own homes. One coach, with friends near and far, sitting or standing.">
 <meta property="og:title" content="Join a GoGoGo class">
-<meta property="og:description" content="Move together from your own homes. One coach, up to 6 friends, sitting or standing.">
+<meta property="og:description" content="Move together from your own homes. One coach, with friends near and far, sitting or standing.">
 <meta property="og:image" content="https://sprntrl.github.io/dance/preview-class-friends.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -179,6 +179,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #lobby ul{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:19px;font-weight:600}
 #lobby li{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
 #lobby li i{width:14px;height:14px;border-radius:50%;flex:0 0 auto}
+#lobby #lbCount{font:600 24px 'Barlow Semi Condensed',sans-serif;color:inherit;margin:12px 0 0}#lobby li.more{grid-column:1/-1;font-weight:400;color:var(--dim)}
 #lobby li small{white-space:nowrap;font-weight:400;color:var(--dim);font-size:16px}
 #lbStart{width:100%;min-height:56px;background:var(--teal);color:#fff;border:0;font-weight:600;font-size:20px;margin-top:8px;position:sticky;bottom:0}
 #lbShare{width:100%}
@@ -545,6 +546,7 @@ if (window.__isTV) {
     <div class="bigcode" id="lbCode"></div>
     <p id="lbHelp"></p>
     <button id="lbShare">Copy the invite link</button>
+    <p id="lbCount" class="hidden" role="status"></p>
     <ul id="lbList" aria-live="polite"></ul>
     <p id="lbStatus" role="status"></p>
     <button id="lbStart" class="hidden">Start the class</button>
@@ -927,12 +929,12 @@ class Playback {
 // One avatar that waits quietly and follows a person when there is one. The person must be in view for a moment first, so the
 // tracker's first rough guesses and a brief false sighting don't show
 class Follower {
-  constructor(shift = 0, maxDelay) { Object.assign(this, { play: new Playback(maxDelay), restFilt: new BodyFilter(), glide: new Glide(), shift, seen: null, arms: {} }); }
+  constructor(shift = 0, maxDelay, light) { Object.assign(this, { light, play: new Playback(maxDelay), restFilt: new BodyFilter(), glide: new Glide(), shift, seen: null, arms: {} }); }
   run(live, pkt, body, t, o) {
-    const rest = this.restFilt.run(restBody(t + this.shift, o.seated), t, { seated: o.seated });
+    const waiting = () => this.restFilt.run(restBody(t + this.shift, o.seated), t, { seated: o.seated }), ready = this.light ? null : waiting();
     if (!live) this.seen = null; else if (this.seen == null) { this.seen = t; for (const k in this.arms) delete this.arms[k]; }
     const F = live ? this.play.run(pkt, body, t, o) : null, on = live && t - this.seen > 0.3;
-    return this.glide.run(on ? 'live' : 'rest', on ? F : rest, t, on ? 0.8 : 1.6);
+    return this.glide.run(on ? 'live' : 'rest', on ? F : ready || waiting(), t, on ? 0.8 : 1.6);
   }
 }
 
@@ -1164,6 +1166,8 @@ function buildStudio() {
   const leaf = matte(0x4e8a72), pot = put(new THREE.CylinderGeometry(0.2, 0.14, 0.36, 28), matte(0xc9743f), -3.75, 0.18, BACK + 0.55); pot.castShadow = true;
   for (let k = 0; k < 9; k++) { const a = k * 2.4, tilt = 0.16 + (k % 3) * 0.17, me = put(new THREE.SphereGeometry(1, 14, 10), leaf, -3.75 + Math.sin(a) * tilt * 0.5, 0.75 + (k % 4) * 0.09, BACK + 0.55 + Math.cos(a) * tilt * 0.4); me.scale.set(0.055, 0.42, 0.025); me.rotation.set(Math.cos(a) * tilt, a, -Math.sin(a) * tilt); me.castShadow = true; }
   put(new THREE.SphereGeometry(0.33, 36, 26), matte(0xe9a877, { roughness: 0.6 }), 1.95, 0.33, BACK + 0.75).castShadow = true;
+  // a big class gets a bigger room: k = how many times as wide and deep. The camera stays where it is, so the back wall moves away
+  let hall = room, roomy = 1; const setHall = k => { roomy = k; hall.scale.setScalar(k); };
   // the realistic studio takes the plain room's place
   const slow = setTimeout(() => { room.visible = true; }, 4000);
   loadStudio().then(([glb, floor, walls, things, light]) => {
@@ -1173,7 +1177,7 @@ function buildStudio() {
     const mats = { floor: baked(floor), shell: wallMat, garden: wallMat, props: baked(things, THREE.DoubleSide) };
     glb.scene.traverse(o => { if (o.isMesh) o.material = mats[o.name]; });
     scene.remove(room); room.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
-    scene.add(glb.scene);
+    scene.add(glb.scene); hall = glb.scene; setHall(roomy);
     const shade = new THREE.Mesh(new THREE.PlaneGeometry(W * 2, 11), new THREE.ShadowMaterial({ color: 0x3a2a1a, opacity: 0.3 })); // the dancers' shadows on the floor
     shade.position.set(0, 0.003, BACK + 5.5); shade.rotation.x = -Math.PI / 2; shade.receiveShadow = true; scene.add(shade);
     light.mapping = THREE.EquirectangularReflectionMapping; light.colorSpace = THREE.SRGBColorSpace;
@@ -1208,6 +1212,18 @@ function buildStudio() {
     const g = new THREE.Group(), ch = chair.clone(); ch.visible = false; g.add(ch);
     put(new THREE.CylinderGeometry(0.55, 0.55, 0.012, 48), matte(color), 0, 0.006, 0.05, g); scene.add(g); return { g, chair: ch };
   };
+  // the rows of a big class share one set of mats and one set of chairs, so forty of each cost no more to draw than one
+  let rows = null;
+  const crowdProps = places => { // places: [{ x, z, color, seated }], or none to put it all away
+    if (!rows) {
+      if (!places.length) return; const many = (geo, mat) => { const m = new THREE.InstancedMesh(geo, mat, CLASS_MAX); m.frustumCulled = false; scene.add(m); return m; };
+      rows = { mats: many(new THREE.CylinderGeometry(0.36, 0.36, 0.012, 28), matte(0xffffff)), chairs: chair.children.map(c => [many(c.geometry, c.material), c.position]) };
+    }
+    const m = new THREE.Matrix4(), c = new THREE.Color(), sit = places.filter(p => p.seated);
+    places.forEach((p, i) => { rows.mats.setMatrixAt(i, m.makeTranslation(p.x, 0.006, p.z + 0.04)); rows.mats.setColorAt(i, c.set(p.color)); });
+    rows.mats.count = places.length; rows.mats.instanceMatrix.needsUpdate = true; if (rows.mats.instanceColor) rows.mats.instanceColor.needsUpdate = true;
+    for (const [im, at] of rows.chairs) { sit.forEach((p, i) => im.setMatrixAt(i, m.makeTranslation(p.x + at.x, at.y, p.z + at.z))); im.count = sit.length; im.instanceMatrix.needsUpdate = true; }
+  };
   function animate(t, feet, cue) {
     chairs[0].visible = cue.seated; chairs[1].visible = !!cue.partnerSeated;
     tags.forEach((tg, i) => { tg.position.y = chairs[i].visible ? 1.66 : 2.08; }); // names sit just above the head
@@ -1223,6 +1239,7 @@ function buildStudio() {
     else if (R?.duo && R.tight) { if (seated) { camera.position.set(1.0, 1.3, 4.5); controls.target.set(0, 0.85, 0.1); } else { camera.position.set(0, 1.25, 4.9); controls.target.set(0, 0.95, 0); } }
     else if (R?.duo) { if (seated) { camera.position.set(1.4, 1.35, 5.0); controls.target.set(0, 0.85, 0.1); } else { camera.position.set(0, 1.3, 5.4); controls.target.set(0, 0.95, 0); } }
     else if (seated) { camera.position.set(1.9, 1.25, 3.7); controls.target.set(0, 0.8, 0.1); } else { camera.position.set(0, 1.25, 4.4); controls.target.set(0, 0.95, 0); }
+    camera.position.y += R?.raise || 0; // a big class is seen from a little higher, over the front row's heads
     controls.update();
   };
   // side by side: whoever opened the room first stands on the left on both screens
@@ -1231,7 +1248,7 @@ function buildStudio() {
     slots[0].position.x = left ? -x : x; slots[1].position.x = left ? x : -x;
     tags.forEach(tg => { tg.visible = on; }); setView(S.seated);
   };
-  R = { renderer, scene, camera, animate, addPlace, setView, setDuo, slots, tags, resize, insets: null, seatedView: S.seated, duo: false }; setView(S.seated);
+  R = { renderer, scene, camera, animate, addPlace, crowdProps, setHall, setView, setDuo, slots, tags, resize, insets: null, seatedView: S.seated, duo: false }; setView(S.seated);
 }
 
 function makeTag(text, back, ink) { // name above a dancer
@@ -1301,7 +1318,8 @@ const BONE_NAMES = {
 const norm = s => s.toLowerCase().replace(/^j_bip_l_/, 'left').replace(/^j_bip_r_/, 'right').replace(/^j_bip_c_/, '').replace(/^.*mixamorig\d*/, '').replace(/^(def|org)[-_]/, '').replace(/[\s_:.\-]/g, '');
 
 // person: one of the realistic people, whose eyelids are known to work, so they blink
-function rigFromGLB(gltf, person = false) {
+// light: a dancer in the rows of a big class. It moves the same way, without the finer touches (fingers, feet that grip the floor, hands resting on the body)
+function rigFromGLB(gltf, person = false, light = false) {
   const rig = { fist: false, expectFist: false }, root = new THREE.Group(), inner = gltf.scene; root.add(inner);
   const all = []; inner.traverse(o => { if (o.isBone) all.push(o); if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; if (person && o.material.alphaTest > 0) o.material.alphaToCoverage = true; } }); // soft hair edges
   const by = {};
@@ -1404,7 +1422,7 @@ const [toPalm, toLittle, turn] = [[1, 0, 0.5], [-0.3, -1, 1], [-0.5, -1, 0.9]][j
   // ---- the surface of the body and face, so a hand rests on them instead of going through ----
   // a map of how far forward the skin and clothes come, seen from the front: one for the body (moves with the chest), one for the head
   const CELL = 0.025, NX = 24, NY = 40, skin = { body: null, head: null, mouth: null };
-  {
+  if (!light) {
     const owner = new Map(), arms = new Set(), headSet = new Set();
     for (const a of [by.lArm, by.rArm]) a.traverse(b => arms.add(b)); by.head?.traverse(b => headSet.add(b));
     for (const b of all) owner.set(b, arms.has(b) ? 0 : headSet.has(b) ? 2 : 1);
@@ -1540,7 +1558,7 @@ const [toPalm, toLittle, turn] = [[1, 0, 0.5], [-0.3, -1, 1], [-0.5, -1, 0.9]][j
     aim(by.rHand, kid.rHand, handDir(P, 14, 16, 18, 20));
     aim(by.lUpLeg, kid.lUpLeg, d(23, 25)); aim(by.lLeg, kid.lLeg, d(25, 27)); aim(by.lFoot, kid.lFoot, d(27, 31));
     aim(by.rUpLeg, kid.rUpLeg, d(24, 26)); aim(by.rLeg, kid.rLeg, d(26, 28)); aim(by.rFoot, kid.rFoot, d(28, 32));
-    if (S.ik) solveIK(P, F.seated, sure);
+    if (S.ik && !light) solveIK(P, F.seated, sure);
     hands.forEach((H, i) => { // tilt the palm the way yours faces. The forearm takes part of the turn, as real forearms do
       const [hand, fore, w] = i ? [by.rHand, by.rFore, 16] : [by.lHand, by.lFore, 15]; if (!H.across) return;
       let want = 0;
@@ -1557,7 +1575,7 @@ const [toPalm, toLittle, turn] = [[1, 0, 0.5], [-0.3, -1, 1], [-0.5, -1, 0.9]][j
     });
     // smooth every joint: tiny wobbles are damped, big fast moves pass straight through
     // hips, spine, head and hands are steadied harder: a hip wobble shakes the whole body, and the hand points are the noisiest
-    for (const b of all) {
+    if (!light) for (const b of all) {
       const pq = prevQ.get(b); if (!pq) { prevQ.set(b, b.quaternion.clone()); continue; }
       const [base, k] = steady.has(b) ? [0.3, 1.5] : [0.75, 4];
       const ang = pq.angleTo(b.quaternion), a = Math.min(1, base + ang * k, ang > 0.5 ? 0.5 / ang : 1); // no joint turns more than ~30° a frame, so a bad frame can't flip a limb
@@ -1565,6 +1583,12 @@ const [toPalm, toLittle, turn] = [[1, 0, 0.5], [-0.3, -1, 1], [-0.5, -1, 0.9]][j
     }
     for (const [h, arm] of halves) h.quaternion.copy(rest.get(arm)).slerp(arm.quaternion, 0.5);
     inner.updateMatrixWorld(true);
+  }
+  // light dancers work out a new pose only now and then, and swing towards it on every frame, which costs far less
+  if (light) {
+    const joints = [...all, ...halves.map(([h]) => h)], now = joints.map(() => new THREE.Quaternion()), goal = joints.map(() => new THREE.Quaternion()), at = new THREE.Vector3(), to = new THREE.Vector3(); let begun = false;
+    rig.pose = F => { update(F); joints.forEach((b, i) => { goal[i].copy(b.quaternion); if (begun) b.quaternion.copy(now[i]); else now[i].copy(b.quaternion); }); to.copy(root.position); if (begun) root.position.copy(at); else at.copy(to); begun = true; };
+    rig.ease = k => { joints.forEach((b, i) => b.quaternion.copy(now[i].slerp(goal[i], k))); root.position.copy(at.lerp(to, k)); };
   }
   const prevQ = new Map(), steady = new Set([by.hips, ...spine, by.neck, by.head, by.lHand, by.rHand].filter(Boolean));
   return Object.assign(rig, { group: root, update, bones: by });
@@ -1577,6 +1601,19 @@ async function loadPerson(id, { small = false, paint } = {}) {
   const gltf = await new GLTFLoader().loadAsync(`people/${id}${small ? '-small' : ''}.glb`);
   if (paint) await paint(gltf);
   return rigFromGLB(gltf, true);
+}
+// the light copies for the rows of a big class: each file is fetched once, however many dancers use it. n: which colour of clothes (0 to 2)
+const farFiles = new Map(), once = (key, get) => { if (!farFiles.has(key)) farFiles.set(key, get().catch(e => { farFiles.delete(key); throw e; })); return farFiles.get(key); };
+async function loadFar(id, n) {
+  const [file, material] = await Promise.all([
+    once(id, async () => { const r = await fetch(`people/${id}-far.glb`); if (!r.ok) throw new Error('no light copy of ' + id); return r.arrayBuffer(); }),
+    once(id + n, async () => { const map = await new THREE.TextureLoader().loadAsync(`people/${id}-far-${n}.webp`); map.flipY = false; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; /* a little paler than life, so the coach stands out in front of a full room */ return new THREE.MeshStandardMaterial({ map, roughness: 0.8, alphaTest: 0.4, side: THREE.DoubleSide, emissive: 0xf0e4d2, emissiveIntensity: 0.16 }); }),
+  ]);
+  const gltf = await new GLTFLoader().parseAsync(file, '');
+  gltf.scene.traverse(o => { if (o.isMesh) { o.material.dispose(); o.material = material; } });
+  const rig = rigFromGLB(gltf, false, true); rig.group.traverse(o => { if (o.isMesh) o.castShadow = false; });
+  rig.free = () => rig.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.skeleton?.dispose(); } }); // the clothes are shared, so they stay
+  return rig;
 }
 const loadRig = async url => rigFromGLB(await new GLTFLoader().loadAsync(url));
 // the simple figure stands in while a dancer loads, but only if that takes a while, so it doesn't flash up every time
@@ -2101,12 +2138,12 @@ const camError = e => e?.name === 'NotAllowedError' ? 'Camera permission was blo
 /* ---------- room server link: both sides connect out to it, and it passes body points along ---------- */
 // calls back: room({ screen, phone }) when someone comes or goes, data(message), lost() when the server can't be reached (it keeps trying), closed(code) when it won't
 // as 'student' it joins a class instead: data() then gets { cls } when someone comes or goes, and { m, from } from the others
-function joinRoom(code, as, on, name) {
+function joinRoom(code, as, on, name, more) {
   const key = as !== 'phone' ? newCode(20) : '';
   let ws = null, stopped = false, delay = 1000, heard = 0, failTimer = null;
   const open = () => {
     if (stopped) return;
-    const mine = ws = new WebSocket(ROOM_SERVER.replace(/^http/, 'ws') + (as === 'student' ? '/classes/' : '/rooms/') + code + '?as=' + as + (key && '&key=' + key) + (name ? '&name=' + encodeURIComponent(name) : ''));
+    const mine = ws = new WebSocket(ROOM_SERVER.replace(/^http/, 'ws') + (as === 'student' ? '/classes/' : '/rooms/') + code + '?as=' + as + (as === 'student' ? '&v=2' : '') + (key && '&key=' + key) + (name ? '&name=' + encodeURIComponent(name) : '') + (more ? more() : ''));
     let over = false; heard = performance.now();
     const again = () => { if (over || stopped) return; over = true; clearTimeout(failTimer); try { mine.close(); } catch (e) {} on.lost?.(); setTimeout(open, delay); delay = Math.min(delay * 2, 10000); };
     mine.retry = again; failTimer = setTimeout(again, 10000); // no answer in 10 seconds: try again
@@ -2140,12 +2177,12 @@ function phoneAsks(h) {
   const code = isClassCode(h.code) ? h.code : null;
   if (h.pick === 'solo') { if (!lesson.active || cls.active) { cls.leave(); soloClass(); } }
   else if (h.pick === 'free') { cls.leave(); endClass(); }
-  else if ((h.pick === 'new' || (h.pick === 'join' && code)) && ROOM_SERVER) { if (cls.active && (!code || cls.code === code)) return cls.tellPhone(); cls.leave(); cls.open(code || newCode(6), String(h.name || ''), h.pick === 'join'); }
+  else if ((h.pick === 'new' || (h.pick === 'join' && code)) && ROOM_SERVER) { if (cls.active && (!code || cls.code === code)) return cls.tellPhone(); cls.leave(); cls.open(code || newCode(6), String(h.name || ''), h.pick === 'join', h.g); }
 }
 function openScreenRoom() {
   const code = newCode(), note = $('joinNote'), WAITING = 'Your dancer is ready and waiting. Connect a phone to start.';
   $('code').textContent = code;
-  const joinUrl = location.origin + location.pathname + '?mode=phone&code=' + code + (preset ? '&set=1' : isClassCode(invitedTo) ? '&class=' + invitedTo : '') + keepTest(); // set=1: nothing left to ask on the phone
+  const joinUrl = location.origin + location.pathname + '?mode=phone&code=' + code + (preset ? '&set=1' : isClassCode(invitedTo) ? '&class=' + invitedTo + '&g=' + groupOf(invitedTo) : '') + keepTest(); // set=1: nothing left to ask on the phone
   if (location.protocol === 'https:' && window.qrcode) {
     const qr = qrcode(0, 'M'); qr.addData(joinUrl); qr.make(); $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   } else { show($('qr'), false); note.textContent = 'On the phone, open the hosted copy of this page, tap Use this phone, and type this code.'; }
@@ -2587,7 +2624,7 @@ const lesson = {
   },
   state() { return { phase: this.phase, i: this.i, move: this.moves[this.i]?.id, cur: this.cur, best: this.best, results: this.results.map(r => [r.mv.id, r.g, r.pts]), pts: prog.pts, belt: BELTS[beltOf(prog.pts)].name }; },
 };
-window.__class = { state: () => lesson.state(), group: () => cls.state(), skip: () => lesson.skip(), lines: () => allLines(), voice: coachVoice, moves: MOVES.map(m => m.id),
+window.__class = { rows: () => ({ ...cls.cost }), state: () => lesson.state(), group: () => cls.state(), skip: () => lesson.skip(), lines: () => allLines(), voice: coachVoice, moves: MOVES.map(m => m.id),
   // self-check: every coach demo pose should pass its own move's checks
   cross: () => MOVES.map(a => [a.id, MOVES.map(mv => { const P = coachPose(a), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1.5).s.toFixed(2); }).join(' ')]),
   selfTest: () => MOVES.map(mv => { const P = coachPose(mv), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return [mv.id, +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1).s.toFixed(3)]; }) };
@@ -2617,7 +2654,7 @@ function frameStage() {
   R.insets = I; R.resize(); if (cls.active) cls.place();
   // upright phone, or a very wide strip between the panels (sideways phone): bring the camera closer so both dancers are bigger
   const fw = innerWidth - I.l - I.r, fh = innerHeight - I.t - I.b, tight = !lesson.active && !cls.active ? false : fw < fh * 0.9 ? true : fw > fh * 2.2 ? 'wide' : false;
-  if (tight !== (R.tight || false)) { R.tight = tight; R.setView(S.seated); }
+  if (tight !== (R.tight || false)) { R.tight = tight; R.setView(S.seated); if (cls.active) cls.place(); }
 }
 { const ro = new ResizeObserver(() => frameStage()); ro.observe($('coach')); ro.observe($('cTop')); ro.observe($('pip')); ro.observe($('lobby')); }
 new MutationObserver(() => requestAnimationFrame(frameStage)).observe($('pip'), { attributes: true, attributeFilter: ['class'] });
@@ -2662,13 +2699,31 @@ $('classBtn').onclick = soloClass;
 $('ceDoors').onclick = () => { location.href = location.pathname; };
 { const bl = beltLine(prog.pts); $('homeBelt').innerHTML = bl.html; }
 
-/* ---------- class with friends: up to 6 homes, one coach ----------
+/* ---------- class with friends: up to 40 homes, one coach ----------
    Everyone connects to the room server with a 6-character class code. Each home scores and coaches its own dancer, so tips,
    grades and points never leave that screen. What is shared: body points (12 times a second), a chosen name, and a short
    status once a second (seated, resting, belt, finished this move, and whether it earned a star).
    The class itself is one small state, `st`: which move and which step. The person who has been here longest leads: their
    page moves `st` on and sends it round. `run` and `step` only ever go up, and the highest wins, so if the leader drops
-   out or their computer naps, the next person carries on from the same place and nobody is sent back. */
+   out or their computer naps, the next person carries on from the same place and nobody is sent back.
+   More than 6 people is a big class ("crowd"). Everyone is still there and moving, but in rows that fit the free space, drawn
+   as light copies, and body points go out less often and packed small. The server then sends them round in bundles. */
+const CLASS_MAX = 60, SMALL = 6; // CLASS_MAX: the same as ROOM in room-server/worker.js (40, and room for friends who come late)
+// Friends stay together: an invite link carries its sender's friend group (g), and the server puts everyone in a group in the same class
+const isGroup = g => typeof g === 'string' && /^[A-Z0-9]{8}$/.test(g);
+function groupOf(code) {
+  if (code === invitedTo && isGroup(params.get('g'))) return params.get('g');
+  try { const c = JSON.parse(localStorage.getItem('gogogo-class') || 'null'); if (c && c.code === code && isGroup(c.g)) return c.g; } catch (e) {}
+  return ownGroup();
+}
+function ownGroup() {
+  let mine = null; try { mine = localStorage.getItem('gogogo-group'); } catch (e) {}
+  if (!isGroup(mine)) { mine = newCode(8); try { localStorage.setItem('gogogo-group', mine); } catch (e) {} } return mine;
+}
+// body points as text, 1 mm steps: 2 characters for each of x, y, z and 1 for how sure the tracker is. About a quarter of the size of plain numbers
+const C64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const packPose = w => { let s = ''; for (let i = 0; i < 132; i++) if (i % 4 === 3) s += C64[Math.round(Math.min(1, Math.max(0, w[i])) * 63)]; else { const q = Math.min(4095, Math.max(0, Math.round((w[i] + 2.048) * 1000))); s += C64[q >> 6] + C64[q & 63]; } return s; };
+const unpackPose = s => { const w = []; for (let i = 0, k = 0; i < 132; i++) { if (i % 4 === 3) w.push(C64.indexOf(s[k++]) / 63); else w.push((C64.indexOf(s[k++]) * 64 + C64.indexOf(s[k++])) / 1000 - 2.048); } return w; };
 const isClassCode = c => typeof c === 'string' && /^[A-Z0-9]{6}$/.test(c);
 const saidName = () => { try { return localStorage.getItem('gogogo-name') || ''; } catch (e) { return ''; } };
 const keepName = n => { try { localStorage.setItem('gogogo-name', n); } catch (e) {} };
@@ -2685,40 +2740,54 @@ const SHOUT_SAY = {
 }, EVERYONE = 'Lovely work, everyone!';
 const STEP_SECS = { intro: 12, cheer: 3.8 }, TRY_MAX = 22; // explaining a move (up to 8 seconds) and doing it
 const cls = {
-  active: false, code: '', me: null, list: [], link: null, friends: new Map(), st: null, mine: { fin: '', k: '' }, applied: '', lastPose: 0,
+  active: false, crowd: false, code: '', me: null, list: [], link: null, friends: new Map(), st: null, mine: { fin: '', k: '' }, applied: '', lastPose: 0,
   fresh: () => ({ run: 0, step: 0, ph: 'lobby', i: 0, moves: [], shout: null, named: [] }),
   // the longest-here person we still hear from
   get lead() { const now = performance.now(); return this.list.find(p => p.id === this.me || now - (this.friends.get(p.id)?.heard ?? -1e9) < 6000); },
   get leading() { return this.lead?.id === this.me; },
   nameOf(id) { return this.list.find(p => p.id === id)?.name; },
-  open(code, name, joining) {
+  open(code, name, joining, g) {
     if (lesson.active) endClass(); setCoach();
-    Object.assign(this, { active: true, code, joining, list: [], me: null, st: this.fresh(), applied: '', run: null, sig: null, mine: { fin: '', k: '' }, driven: performance.now(), listen: 0 });
+    this.g = isGroup(g) ? g : groupOf(code);
+    Object.assign(this, { active: true, code, joining, n: 0, apart: false, list: [], me: null, st: this.fresh(), applied: '', run: null, sig: null, mine: { fin: '', k: '' }, driven: performance.now(), listen: 0 });
     show($('classBtn'), false); show($('clsInvite')); $('clsInvite').textContent = 'Invite friends · ' + code;
     lesson.hold(false);
     this.link = joinRoom(code, 'student', {
-      data: d => { if (d?.cls) this.people(d.cls); else if (d?.m && typeof d.from === 'string') this.hear(d.m, d.from); },
+      data: d => { if (d?.cls) this.people(d.cls); else for (const x of Array.isArray(d?.all) ? d.all : [d]) if (x?.m && typeof x.from === 'string' && x.from !== this.me) this.hear(x.m, x.from); },
       lost: () => { this.note = 'Reconnecting to the class…'; this.lobby(); },
-      closed: c => { this.note = c === 4413 ? 'This class is full. It holds 6 people.' : 'The connection closed. Go home and join again.'; this.shut = true; this.lobby(); },
-    }, name);
+      closed: c => { this.note = c === 4413 ? 'Every class with this code is full.' : 'The connection closed. Go home and join again.'; this.shut = true; this.lobby(); },
+    }, name, () => '&g=' + this.g + '&own=' + ownGroup() + (this.n ? '&at=' + this.n : ''));
     this.shut = false; this.note = 'Connecting…'; this.timers = [setInterval(() => this.tell(), 1000), setInterval(() => this.drive(), 250)];
     this.lobby(); frameStage();
   },
   leave() {
     if (!this.active) return;
-    this.active = false; this.link.stop(); this.timers.forEach(clearInterval); for (const id of [...this.friends.keys()]) this.drop(id);
+    this.active = false; this.link.stop(); this.timers.forEach(clearInterval); for (const id of [...this.friends.keys()]) this.drop(id); this.spread(false);
     show($('lobby'), false); show($('clsInvite'), false); endClass();
   },
-  people({ me, list }) {
+  people({ me, list, n = 1, apart }) {
     if (typeof me !== 'string' || !Array.isArray(list)) return;
+    if (this.n && n !== this.n) { this.st = this.fresh(); this.run = null; this.applied = ''; this.me = null; this.list = []; } // came back into another class: start from where that one is
+    this.n = n; this.apart = !!apart; if (apart) this.g = ownGroup(); /* friends they invite form a new group */ const own = list.find(p => p.id === me)?.g; for (const p of list) p.pal = p.g != null && p.g === own;
     const met = this.me != null, before = new Set(this.list.map(p => p.id)), gone = this.list.filter(p => !list.some(q => q.id === p.id));
     this.me = me; this.list = list; this.note = '';
     for (const id of [...this.friends.keys()]) if (!list.some(p => p.id === id)) this.drop(id);
-    for (const p of list) if (p.id !== me && !this.friends.has(p.id)) { this.add(p); if (met && !before.has(p.id)) toast(`${p.name} joined the class`); }
-    if (met && gone.length) toast(`${gone[0].name} left the class`);
-    this.place(); this.tell(); this.lobby();
+    this.spread(list.length > (this.crowd ? 4 : SMALL)); // back to a small class only at 4, so one person coming and going doesn't change the room each time
+    for (const p of list) if (p.id !== me && !this.friends.has(p.id)) { this.add(p); if (met && !before.has(p.id) && list.length <= SMALL) toast(`${p.name} joined the class`); }
+    if (met && gone.length && list.length < SMALL) toast(`${gone[0].name} left the class`);
+    this.place(); this.lobby(); clearTimeout(this.soon); this.soon = setTimeout(() => this.active && this.tell(), list.length > SMALL ? 400 : 0); // forty people arriving at once: one status is enough
+  },
+  // change between a small class and a big one. Everyone is put on the floor again the other way, and keeps what we know about them
+  spread(on) {
+    if (on === this.crowd) return; const was = [...this.friends]; for (const [id] of was) this.drop(id);
+    this.crowd = on; if (!on) { R.crowdProps([]); R.setHall(1); if (R.raise) { R.raise = 0; R.setView(S.seated); } }
+    for (const [id, f] of was) { const p = this.list.find(q => q.id === id); if (!p) continue; this.add(p); const g = this.friends.get(id); g.pkt = f.pkt; g.at = f.at; g.heard = f.heard; if (f.me.belt != null) { g.me = f.me; this.dress(g, f.me.look); } }
   },
   add(p) {
+    if (this.crowd) {
+      const seat = [...p.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7), ci = seat % FRIEND_COLOURS.length, g = new THREE.Group(), tag = makeTag(p.name, FRIEND_COLOURS[ci][0], '#ffffff'); g.add(tag); R.scene.add(g);
+      this.friends.set(p.id, { far: true, g, tag, wide: tag.scale.x, tall: tag.scale.y, seat, ci, stop() {}, follow: new Follower(seat % 97, 0.5, true), pkt: null, at: 0, heard: performance.now(), me: {} }); return;
+    }
     const used = new Set([...this.friends.values()].map(f => f.ci)); let ci = 0; while (used.has(ci) && ci < FRIEND_COLOURS.length - 1) ci++;
     const [c, mat] = FRIEND_COLOURS[ci], hex = new THREE.Color(c), pl = R.addPlace(mat);
     const av = makeFigure({ limb: hex.clone().lerp(new THREE.Color(0xffffff), 0.12), body: hex, eye: 0xf4ece0 }), tag = makeTag(p.name, c, '#ffffff');
@@ -2728,11 +2797,19 @@ const cls = {
   },
   drop(id) {
     const f = this.friends.get(id); this.friends.delete(id); if (!f) return;
-    R.scene.remove(f.g); f.tag.material.map.dispose(); f.tag.material.dispose();
+    R.scene.remove(f.g); f.tag.material.map.dispose(); f.tag.material.dispose(); if (f.far) return f.av?.free();
     f.stop(); dispose(f.fig.group); if (f.av !== f.fig) dispose(f.av.group);
   },
   // show a friend as the person they picked. Older copies of the page don't say, so they get one of the people in turn
   async dress(f, look) {
+    if (f.far) { // in a big class everyone is a person, in one of three colours of clothes
+      const id = isPerson(look) ? look : PEOPLE[f.seat % PEOPLE.length].id; if (f.look === id) return; f.look = id;
+      try {
+        const rig = await loadFar(id, (f.seat >>> 3) % 3); if (f.look !== id || ![...this.friends.values()].includes(f)) return rig.free();
+        if (f.av) { f.g.remove(f.av.group); f.av.free(); } f.av = rig; rig.group.scale.setScalar(0.94 + (f.seat >>> 5) % 5 * 0.025); f.g.add(rig.group);
+      } catch (e) { console.warn('a dancer in the rows did not load', e); if (f.look === id) setTimeout(() => { if (f.look === id) f.look = null; }, 5000); } // tried again with their next status
+      return;
+    }
     if (look === undefined) look = PEOPLE[(f.ci + 1) % PEOPLE.length].id;
     if (f.look === look) return; f.look = look; f.stop();
     if (!isPerson(look)) { if (f.av !== f.fig) { f.g.remove(f.av.group); dispose(f.av.group); f.av = f.fig; } f.fig.group.visible = true; return; }
@@ -2746,6 +2823,7 @@ const cls = {
   },
   // friends stand in a row behind you and the coach, in the gaps. On a narrow screen a big class makes two rows
   place() {
+    if (this.crowd) return this.rows();
     const c = R.camera, back = -1.4, half = (c.position.z - back) * Math.tan(c.fov * Math.PI / 360) * c.aspect, wide = half > 3.2, m = Math.max(1.1, Math.min(1.9, half - 0.5));
     const row = [[], [0], [-m, m], [-m, 0, m], wide ? [-3, -m, m, 3] : [-m, m], wide ? [-3, -m, 0, m, 3] : [-m, m]][this.friends.size] || [], n = row.length;
     let k = 0; for (const p of this.list) {
@@ -2753,11 +2831,41 @@ const cls = {
       f.g.position.set(j < n ? row[j] : (j - n - (this.friends.size - n - 1) / 2) * 0.65, 0, j < n ? back : back - 0.9);
     }
   },
+  // a big class: your friends nearest, in rows behind the coach and you, as many as the free space needs. A wide screen gets a few long rows, an upright phone
+  // more and shorter ones, and a panel at the side makes them shorter too. People stand in the gaps of the row in front
+  rows() {
+    const people = [...this.list.filter(p => p.pal), ...this.list.filter(p => !p.pal)].map(p => this.friends.get(p.id)).filter(Boolean), n = people.length, c = R.camera, tan = Math.tan(c.fov * Math.PI / 360); if (!n) return;
+    let plan;
+    for (let gap = 1.45; gap > 0.7; gap -= 0.06) {
+      plan = []; let left = n, z = -1.5;
+      for (let k = 0; left > 0; k++, z -= Math.min(1.05, gap)) {
+        const half = (c.position.z - z) * tan * c.aspect - 0.5, xs = [];
+        for (let i = 0; i < 40; i++) { const x = (i + (k % 2 ? 0 : 0.5)) * gap; if (x > half) break; if (!k && x > 0.6 && x < 1.25) continue; xs.push(x); if (x) xs.push(-x); }
+        if (!xs.length) xs.push(0); if (!k) xs.sort((a, b) => (Math.abs(a) < 1.2) - (Math.abs(b) < 1.2)); // friends come first in the list: they stand beside the coach and you, not hidden behind
+        const row = xs.slice(0, left); plan.push({ z, gap, xs: row }); left -= row.length;
+      }
+      if (plan.length <= (n <= 14 ? 2 : n <= 30 ? 3 : 4)) break;
+    }
+    // names: everyone's in up to two rows, then only the front row's, so they don't cover the faces behind. One that would cover another name is
+    // left out. The person being cheered always has one
+    const { insets: I } = R, tall = innerHeight - (I ? I.t + I.b : 0), px = Math.max(14, innerHeight * 0.021), eye = 1.3 + (R.raise || 0), used = []; let i = 0;
+    const free = (x, y, D, w, h) => { const b = [(x - w / 2) / D, (x + w / 2) / D, (y - eye - h / 2) / D, (y - eye + h / 2) / D], ok = !used.some(u => b[0] < u[1] && u[0] < b[1] && b[2] < u[3] && u[2] < b[3]); if (ok) used.push(b); return ok; };
+    for (const x of [-0.75, 0.75]) free(x, 2.08, c.position.z, 0.45, 0.14); // Coach and You
+    for (const { z, gap, xs } of plan) {
+      const perM = tall / (2 * tan * (c.position.z - z)), size = Math.max(1, px / (0.14 * perM));
+      for (const x of xs) { const f = people[i++]; f.g.position.set(x, 0, z); f.size = size; f.named = (plan.length < 3 || z === plan[0].z) && free(x, f.me.seated ? 1.55 : 1.92, c.position.z - z, f.wide * size * 0.92, 0.12 * size); }
+    }
+    this.props(); const back = plan[plan.length - 1].z, side = Math.max(...plan.map(r => Math.max(...r.xs))), raise = Math.min(1.3, 0.35 * plan.length);
+    R.setHall(Math.max(1, (1 - back) / 3, (side + 0.7) / 5.2)); this.plan = plan.map(r => r.xs.length);
+    if (R.raise !== raise) { R.raise = raise; R.setView(S.seated); }
+  },
+  props() { R.crowdProps([...this.friends.values()].map(f => ({ x: f.g.position.x, z: f.g.position.z, color: FRIEND_COLOURS[f.ci][1], seated: f.me.seated }))); },
   hear(m, from) {
     const f = this.friends.get(from); if (!f || typeof m !== 'object') return;
     const now = f.heard = performance.now(), nums = a => a.every(Number.isFinite);
+    if (m.t === 'p' && typeof m.c === 'string') { if (!/^[\w-]{231}$/.test(m.c)) return; m.w = unpackPose(m.c); }
     if (m.t === 'p') { if (Array.isArray(m.w) && m.w.length === 132 && nums(m.w) && Array.isArray(m.h) && m.h.length === 2 && nums(m.h) && (!m.s || (Array.isArray(m.s) && m.s.length === 3 && nums(m.s)))) { f.pkt = m; f.at = now; } }
-    else if (m.t === 'me') f.me = { seated: !!m.seated, rest: !!m.rest, belt: Math.min(7, Math.max(0, m.belt | 0)), fin: String(m.fin), k: m.k }, this.dress(f, m.look === undefined ? undefined : isPerson(m.look) ? m.look : 'neon');
+    else if (m.t === 'me') f.me = { seated: !!m.seated, rest: !!m.rest, belt: Math.min(7, Math.max(0, m.belt | 0)), fin: String(m.fin), k: m.k }, f.far && f.sat !== f.me.seated && (f.sat = f.me.seated, this.props()), this.dress(f, m.look === undefined ? undefined : isPerson(m.look) ? m.look : 'neon');
     else if (m.t === 'start') { if (this.leading) this.start(); }
     else if (m.t === 'st') this.take(m, from);
   },
@@ -2769,7 +2877,7 @@ const cls = {
     if (m.run > st.run || (m.run === st.run && m.step > st.step)) {
       const moves = m.moves.filter(id => MOVES.some(x => x.id === id)).slice(0, 12); if (m.ph !== 'lobby' && !(m.i < moves.length)) return;
       const sh = m.shout, shout = sh && ['star', 'go'].includes(sh.k) && Number.isInteger(sh.n) && SHOUTS[sh.k][sh.n] ? { id: String(sh.id), k: sh.k, n: sh.n } : null;
-      this.st = { run: m.run, step: m.step, ph: m.ph === 'watch' ? 'try' : m.ph, i: m.i, moves, shout, named: Array.isArray(m.named) ? m.named.map(String).slice(-60) : [] };
+      this.st = { run: m.run, step: m.step, ph: m.ph === 'watch' ? 'try' : m.ph, i: m.i, moves, shout, named: Array.isArray(m.named) ? m.named.map(String).slice(-120) : [] };
       this.t0 = performance.now() - m.pt * 1000; this.allDone = 0;
     }
     if (from === this.lead?.id && !this.leading && [80, 110, 128, 140].includes(m.bpm) && Number.isFinite(m.beat)) { // everyone moves to the leader's music
@@ -2778,8 +2886,9 @@ const cls = {
     }
   },
   sendPose(pkt) {
-    const now = performance.now(); if (!this.active || !pkt || this.list.length < 2 || now - this.lastPose < 78) return;
-    this.lastPose = now; this.link.send({ t: 'p', at: pkt.at ?? Math.round(now), w: pkt.w, h: pkt.h, s: pkt.s, f: pkt.f });
+    const now = performance.now(), n = this.list.length; if (!this.active || !pkt || n < 2 || now - this.lastPose < (n <= SMALL ? 78 : n <= 30 ? 190 : 240)) return;
+    this.lastPose = now; if (n > SMALL) return this.link.send({ t: 'p', at: pkt.at ?? Math.round(now), c: packPose(pkt.w), h: pkt.h.map(v => +v.toFixed(3)), s: pkt.s && pkt.s.map(v => +v.toFixed(3)) });
+    this.link.send({ t: 'p', at: pkt.at ?? Math.round(now), w: pkt.w, h: pkt.h, s: pkt.s, f: pkt.f });
   },
   get myStatus() { return { seated: S.seated, rest: lesson.paused, belt: beltOf(prog.pts), look: isPerson(lookForFriends()) ? lookForFriends() : 'neon', ...this.mine }; },
   tell() { // once a second, and when something changes
@@ -2788,7 +2897,7 @@ const cls = {
     this.lobby(); this.tellPhone();
   },
   sendSt() { this.link.send({ t: 'st', ...this.st, pt: +this.pt.toFixed(2), bpm: S.bpm, beat: music.beat() ?? stageBeat }); },
-  tellPhone() { if (toPhone) toPhone({ cls: this.active ? { code: this.code, n: this.list.length, ph: this.st.ph, ready: !!this.me && !this.shut, joining: !!this.joining, names: this.list.filter(p => p.id !== this.me).map(p => p.name), note: this.note || '' } : null }); },
+  tellPhone() { if (toPhone) toPhone({ cls: this.active ? { code: this.code, g: this.g, n: this.list.length, ph: this.st.ph, ready: !!this.me && !this.shut, joining: !!this.joining, names: this.list.filter(p => p.id !== this.me).slice(this.crowd ? -8 : 0).map(p => p.name), note: this.note || '' } : null }); },
   get pt() { return this.st.ph === 'lobby' ? 0 : (performance.now() - this.t0) / 1000; },
   get key() { return this.st.run + '.' + this.st.i; },
   finished(k) { this.mine = { fin: this.run + '.' + lesson.i, k }; this.tell(); },
@@ -2798,7 +2907,7 @@ const cls = {
     const low = Math.min(beltOf(prog.pts), ...[...this.friends.values()].map(f => f.me.belt ?? 0)), pool = MOVES.filter(m => m.belt <= low).map(m => m.id);
     let moves = []; while (moves.length < 6) moves.push(...[...pool].sort(() => Math.random() - 0.5).slice(0, 6 - moves.length));
     if (params.has('moves')) moves = params.get('moves').split(',').filter(id => MOVES.some(m => m.id === id)); // testing
-    this.st = { ...this.fresh(), run: this.st.run + 1, ph: 'intro', moves }; this.t0 = performance.now(); this.allDone = 0; this.tell();
+    this.st = { ...this.fresh(), run: this.st.run + 1, ph: 'intro', moves, named: this.st.named }; this.t0 = performance.now(); this.allDone = 0; this.tell();
   },
   move(ph, i = this.st.i, more) { this.st = { ...this.st, shout: null, ...more, step: this.st.step + 1, ph, i }; this.t0 = performance.now(); this.allDone = 0; this.tell(); },
   // the leader's page moves the class on. It runs on a timer, so it keeps going when their window is covered
@@ -2807,7 +2916,7 @@ const cls = {
     if (nap) this.listen = now + 2500; // this computer was asleep: someone else may have taken over, so listen first
     const { ph, i, moves } = this.st; if (!this.me || now < this.listen || !this.leading || ph === 'lobby' || ph === 'done') return;
     if (ph === 'try') {
-      const all = this.everyone(), done = all.every(p => p.rest || p.fin === this.key);
+      const all = this.everyone(), busy = all.filter(p => !p.rest), done = busy.filter(p => p.fin === this.key).length >= busy.length * (this.crowd ? 0.8 : 1); // a big class doesn't wait for the last few
       this.allDone = done ? this.allDone || now : 0;
       if (this.allDone && now - this.allDone > 3000 && all.some(p => !p.rest) || this.pt > TRY_MAX) { const sh = this.pickShout(all); if (sh) this.move('cheer', i, sh); else this.next(); }
     } else if (this.pt > STEP_SECS[ph]) { if (ph === 'cheer') this.next(); else this.move('try'); }
@@ -2822,7 +2931,7 @@ const cls = {
     const count = id => named.filter(x => x === id).length, can = all.filter(p => !p.rest && p.fin === this.key && ['star', 'go'].includes(p.k));
     if (!can.length) return null;
     const least = Math.min(...can.map(p => count(p.id))), next = can.filter(p => count(p.id) === least), p = next.find(x => x.k === 'star') || pickOne(next);
-    return { shout: { id: p.id, k: p.k, n: Math.floor(Math.random() * SHOUTS[p.k].length) }, named: [...named, p.id] };
+    return { shout: { id: p.id, k: p.k, n: Math.floor(Math.random() * SHOUTS[p.k].length) }, named: [...named, p.id].slice(-120) };
   },
   // bring this screen's lesson to where the class is
   follow() {
@@ -2841,26 +2950,48 @@ const cls = {
     if (ph === 'cheer') { const n = shout && this.nameOf(shout.id), text = n ? SHOUTS[shout.k][shout.n].replace('{n}', n) : EVERYONE; lesson.tip(text, 'all'); lesson.say(text, true, n && { name: n, parts: [SHOUT_SAY[shout.k][shout.n]] }); }
   },
   draw(t, o) {
-    const now = performance.now();
+    const now = performance.now(); if (this.crowd) return this.drawRows(t, o, now);
     for (const f of this.friends.values()) {
       const seated = !!f.me.seated, live = f.pkt && now - f.at < 1500;
       const F = f.follow.run(live, f.pkt, () => packetToBody(f.pkt, mirror, f.follow.arms), t, { ...o, seated, boost: 1, tap: true });
       f.av.update(F); f.chair.visible = seated; f.tag.position.set(F.lat, seated ? 1.7 : 2.12, 0);
     }
   },
+  // as many dancers move on each frame as there is time for, taking turns, so a slow TV shows a calmer crowd and not a slower class
+  cost: { frames: 0, moved: 0, ms: 0 }, // for tests
+  drawRows(t, o, now) {
+    const all = [...this.friends.values()], n = all.length, cheered = this.st.ph === 'cheer' && this.st.shout ? this.friends.get(this.st.shout.id) : null; this.turn = this.turn || 0;
+    for (const f of all) {
+      const star = f === cheered; f.tag.visible = star || !!f.named; const k = (f.size || 1) * (star ? 1.7 : 1); f.tag.scale.set(f.wide * k, f.tall * k, 1);
+      f.tag.position.set(0, (f.me.seated ? 1.55 : 1.92) + (star ? 0.1 : 0), 0); if (f.tag.material.depthTest === star) { f.tag.material.depthTest = !star; f.tag.renderOrder = star ? 5 : 0; }
+    }
+    for (let k = 0; k < n && (k < 3 || performance.now() - now < 5); k++) {
+      const f = all[this.turn++ % n]; if (!f.av) continue;
+      f.av.pose(f.follow.run(!!f.pkt && now - f.at < 2000, f.pkt, () => packetToBody(f.pkt, mirror, f.follow.arms), t, { ...o, seated: !!f.me.seated, boost: 1, tap: true, latScale: 0.15 })); this.cost.moved++;
+    }
+    const step = 1 - Math.exp(-Math.min(0.2, t - (this.drawn ?? t)) / 0.1); this.drawn = t; for (const f of all) f.av?.ease(step);
+    this.cost.frames++; this.cost.ms += performance.now() - now;
+  },
   lobby() {
     const on = this.active && !lesson.active; show($('lobby'), on); if (!on) return;
     const { ph } = this.st, n = this.list.length, lead = this.me && this.leading, was = $('lbStart').classList.contains('hidden');
     $('lbCode').textContent = this.code; show($('lbShare'), !isTV);
-    $('lbHelp').textContent = toPhone ? 'Tap Invite friends on your phone, or read them this code.' : 'Send the link, or read them this code.';
-    const rows = this.list.map(p => { const f = this.friends.get(p.id), li = document.createElement('li'), i = document.createElement('i'), who = document.createElement('small'); i.style.background = f ? FRIEND_COLOURS[f.ci][0] : 'var(--teal)'; who.textContent = f ? '' : 'you'; li.append(i, p.name, who); return li; });
-    const sig = this.list.map(p => p.id + p.name).join() + this.me; if (sig !== this.sig) { this.sig = sig; $('lbList').textContent = ''; $('lbList').append(...rows); }
+    $('lbTitle').textContent = this.n > 1 ? `Your class code · Class ${this.n}` : 'Your class code';
+    $('lbHelp').textContent = this.apart ? 'That group of friends is full (8 people), so you are here on your own. You can invite friends too.' : this.n > 1 ? `Class ${this.n - 1} is full, so this one is for you. Friends you invite come here too.` : toPhone ? 'Tap Invite friends on your phone, or read them this code.' : 'Send the link, or read them this code.';
+    const sig = this.list.map(p => p.id + p.name).join() + this.me + this.n;
+    if (sig !== this.sig) { // a big class shows how many are here, you, your friends, and the last few who came in
+      this.sig = sig; const big = n > SMALL + 2, rest = this.list.filter(p => p.id !== this.me).reverse(), some = big ? [...this.list.filter(p => p.id === this.me), ...rest.filter(p => p.pal), ...rest.filter(p => !p.pal)].slice(0, 6) : this.list;
+      $('lbCount').textContent = big ? n + ' people are here' : '';
+      show($('lbCount'), big);
+      $('lbList').textContent = ''; $('lbList').append(...some.map(p => { const f = this.friends.get(p.id), li = document.createElement('li'), i = document.createElement('i'), who = document.createElement('small'); i.style.background = f ? FRIEND_COLOURS[f.ci][0] : 'var(--teal)'; who.textContent = f ? '' : 'you'; li.append(i, p.name, who); return li; }));
+      if (big) { const li = document.createElement('li'); li.className = 'more'; li.textContent = `and ${n - some.length} more`; $('lbList').append(li); }
+    }
     $('lbStatus').textContent = this.note || (ph !== 'lobby' && ph !== 'done' ? 'Joining the class…' : n > 1 ? 'Anyone can start the class.' : this.joining ? 'You\'re first. Wait here for your friend, or start now.' : 'Friends can also join after you start.');
     show($('lbStart'), !!this.me && !this.shut && !this.note && (ph === 'lobby' || ph === 'done'));
     if (isTV && was && !$('lbStart').classList.contains('hidden')) $('lbStart').focus();
     $('bpmSel').disabled = !lead;
   },
-  state() { return { active: this.active, code: this.code, me: this.me, leading: this.leading, list: this.list.map(p => p.name), st: this.st, tip: $('cTip').textContent, tag: $('cName').textContent, friends: [...this.friends.values()].map(f => ({ live: !!f.pkt && performance.now() - f.at < 1500, me: f.me })) }; },
+  state() { return { n: this.n, apart: this.apart, g: this.g, pals: this.list.filter(p => p.pal).map(p => p.name), crowd: this.crowd, plan: this.plan, active: this.active, code: this.code, me: this.me, leading: this.leading, list: this.list.map(p => p.name), st: this.st, tip: $('cTip').textContent, tag: $('cName').textContent, friends: [...this.friends.values()].map(f => ({ live: !!f.pkt && performance.now() - f.at < 1500, me: f.me })) }; },
 };
 // your own class code is kept, so friends can save one link and use it every time
 function myCode(fresh) {
@@ -2871,14 +3002,14 @@ function myCode(fresh) {
 // the name goes after the #, which browsers don't send to any server
 const invitedBy = () => { try { return [...decodeURIComponent((location.hash.match(/from=([^&]*)/) || [])[1] || '').replace(/[^\p{L}\p{M}\p{N} .'-]/gu, '').trim()].slice(0, 14).join(''); } catch (e) { return ''; } };
 // send or copy the invite. The button says what happened
-async function shareClass(btn, code) {
-  const me = saidName(), url = location.origin + location.pathname + '?class=' + code + (me ? '#from=' + encodeURIComponent(me) : '');
+async function shareClass(btn, code, g) {
+  const me = saidName(), url = location.origin + location.pathname + '?class=' + code + (isGroup(g) ? '&g=' + g : '') + (me ? '#from=' + encodeURIComponent(me) : '');
   if (isMobile && navigator.share) { try { await navigator.share({ title: 'Join my GoGoGo class', text: 'Come and move with me! Tap the link and type your name.', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   let ok = true; try { await navigator.clipboard.writeText(url); } catch (e) { ok = false; }
   const was = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.textContent = ok ? 'Link copied. Paste it in a message' : 'Class code: ' + code; setTimeout(() => { btn.textContent = was; delete btn.dataset.label; }, 4000);
 }
-$('lbShare').onclick = () => shareClass($('lbShare'), cls.code);
-$('clsInvite').onclick = () => shareClass($('clsInvite'), cls.code);
+$('lbShare').onclick = () => shareClass($('lbShare'), cls.code, cls.g);
+$('clsInvite').onclick = () => shareClass($('clsInvite'), cls.code, cls.g);
 $('lbStart').onclick = () => cls.start();
 async function goFriends(code, name, joining) {
   setCoach();
@@ -2894,7 +3025,7 @@ function classDoor(invited) {
   $('cdHere').textContent = isMobile ? 'On this phone' : 'On this computer, using its camera'; $('cdTwo').textContent = isMobile ? 'On a TV or computer (easier to see)' : 'On this computer, using my phone as the camera';
   $('cdUrl').textContent = location.host + location.pathname.replace(/(index\.html)?$/, '').replace(/\/$/, '');
   show($('cdJoinForm'), !invited); show($('cdSame'), !invited);
-  if (invited) { try { localStorage.setItem('gogogo-class', JSON.stringify({ code: invited, at: Date.now() })); } catch (e) {} } // so the phone can offer it when it scans a big screen
+  if (invited) { try { localStorage.setItem('gogogo-class', JSON.stringify({ code: invited, g: groupOf(invited), at: Date.now() })); } catch (e) {} } // so the phone can offer it when it scans a big screen
   const radios = [...document.querySelectorAll('#cdWhere input')], two = () => radios[1].checked; let where = 'here'; try { where = localStorage.getItem('gogogo-where') || where; } catch (e) {}
   const draw = () => { radios.forEach(x => x.parentElement.classList.toggle('on', x.checked)); show($('cdSteps'), isMobile && two()); $('cdGo').textContent = isMobile && two() ? 'Connect' : invited ? 'Join the class' : 'Open my class'; };
   radios.forEach(x => { x.checked = x.value === where; x.onchange = draw; }); draw();
@@ -2904,9 +3035,9 @@ function classDoor(invited) {
     if (isMobile && two() && !/^[A-Z0-9]{5}$/.test(screen)) return oops('Type the 5-letter code from the big screen.', $('cdScreen'));
     keepName(name); try { localStorage.setItem('gogogo-where', two() ? 'two' : 'here'); } catch (e) {}
     S.seated = $('cdSeat').checked; applySettings(); show($('cdoor'), false);
-    const want = { pick: joining ? 'join' : 'new', code, name, seated: S.seated };
+    const want = { pick: joining ? 'join' : 'new', code, g: groupOf(code), name, seated: S.seated };
     if (isMobile && two()) return goPhone({ ...want, n: newCode(8), screen });
-    music.unlock(); history.replaceState(null, '', '?class=' + code + keepTest());
+    music.unlock(); history.replaceState(null, '', '?class=' + code + '&g=' + groupOf(code) + keepTest());
     if (two()) goScreen(want); else goFriends(code, name, joining);
   };
   $('cdForm').onsubmit = e => { e.preventDefault(); if (!invited && $('cdCode').value.trim()) return $('cdJoin').onclick(); go(invited || myCode(), !!invited); };
@@ -2939,7 +3070,7 @@ function phoneChoices() {
     if ((pick === 'join' || pick === 'new') && !name) { $('phErr').textContent = 'Type your name first.'; return $('phName').focus(); }
     if (name) keepName(name); try { localStorage.setItem('gogogo-pick', pick); } catch (e) {}
     S.seated = $('phSeat').checked; applySettings();
-    show($('phoneStart'), false); goPhone({ n: newCode(8), pick, name, code: pick === 'join' ? code : pick === 'new' ? myCode() : '', seated: S.seated });
+    show($('phoneStart'), false); { const c = pick === 'join' ? code : pick === 'new' ? myCode() : ''; goPhone({ n: newCode(8), pick, name, code: c, g: c && groupOf(c), seated: S.seated }); }
   };
 }
 let facing = 'user';
@@ -2960,10 +3091,10 @@ async function goPhone(hello) {
   const fromScreen = d => {
     if (!d || !('cls' in d)) return; const g = d.cls && isClassCode(d.cls.code) && Array.isArray(d.cls.names) ? d.cls : null, on = !!g && ['lobby', 'done'].includes(g.ph);
     show($('phLobby'), on); if (!on) return;
-    const alone = !g.names.length; $('phWho').textContent = alone ? 'Your class is open' : 'Here with you: ' + g.names.join(', ');
+    const alone = !g.names.length; $('phWho').textContent = alone ? 'Your class is open' : g.n > 9 ? g.n + ' people are here' : 'Here with you: ' + g.names.join(', ');
     $('phTip').textContent = g.note || (!alone ? 'Tap Start, then stand the phone up facing you.' : g.joining ? 'You\'re first. Wait for your friend, or start now.' : 'Send friends your link. They can join any time, even after you start.');
     $('phShare').classList.toggle('main', alone && !g.joining); $('phStartClass').classList.toggle('main', !alone || g.joining); $('phStartClass').disabled = !g.ready || !!g.note;
-    $('phShare').onclick = () => shareClass($('phShare'), g.code); $('phStartClass').onclick = () => { conn?.send?.({ act: 'start' }); show($('phLobby'), false); };
+    $('phShare').onclick = () => shareClass($('phShare'), g.code, g.g); $('phStartClass').onclick = () => { conn?.send?.({ act: 'start' }); show($('phLobby'), false); };
   };
   const viaRoom = code => {
     conn?.stop?.(); show($('codeForm'), false); status(`Connecting to screen ${code}…`); let seen = false;

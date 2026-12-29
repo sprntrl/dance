@@ -26,3 +26,5 @@ npx @gltf-transform/cli weld out.glb w.glb && npx @gltf-transform/cli quantize w
 Run it again with 512 for `name-small.glb`, add a square `name.jpg` portrait, and list the person in `PEOPLE` in `index.html`.
 
 `hero/` holds what `hero.js` needs to put someone's own head on each person's body. A new person needs one too: see `hero/build/`.
+
+`<id>-far.glb` and `<id>-far-0/1/2.webp` are light copies for the rows of a big class (more than 6 people): about 2,300 triangles, and one picture each in three colours of clothes. After changing a person, make them again with `far.mjs` (what it needs is on its first line).
