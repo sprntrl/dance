@@ -359,6 +359,19 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
   #cTop{padding:5px 14px 7px;font-size:14px}#cTip{font-size:21px}#coach{height:54px}
   #stage.classmode #pip:not(.big){bottom:calc(max(12px,env(safe-area-inset-bottom)) + 62px);height:min(26vh,90px)}
 }
+/* asking for help */
+#coach .helpopen,#hud .helpopen,#phone .helpopen{color:#fff;background:var(--warn);border-color:var(--warn);font-weight:600}
+#phone .helpopen{min-height:56px;padding:10px 26px;font-size:20px}
+.helpbox{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;overflow:auto;display:grid;place-items:center;padding:24px;background:var(--grain),var(--bg);color:var(--ink);text-align:center}
+.helpbox>div{width:min(560px,100%)}
+.helpbox h2{font-size:clamp(34px,6vw,54px);line-height:1.1}
+.helpbox p{font-size:clamp(19px,2.4vw,26px);line-height:1.35;margin:14px 0 22px}
+.helpbox .helpcall,.helpbox button{display:block;width:100%;min-height:64px;margin:0 0 14px;padding:16px 20px;border-radius:18px;font:600 24px/1.3 'Barlow Semi Condensed',sans-serif;text-align:center;text-decoration:none}
+.helpbox .helpcall{padding:26px 20px;font-size:32px;color:#fff;background:var(--warn)}
+.helpbox .helpcall.second{color:var(--ink);background:var(--orange)}
+.helpbox .field{text-align:left}.helpbox p:empty{display:none}
+#helpMine,#helpSave{color:#fff;background:var(--teal);border-color:var(--teal)}
+@media (max-width:600px),(max-height:500px){#coach .helpopen{width:auto;padding:0 12px}}
 /* browsers from before :focus-visible drop those rules whole, so give them a plain focus outline (TV remotes need it) */
 @supports not selector(:focus-visible){button:focus,select:focus,input:focus,.bigbtn:focus,.opt:focus{outline:4px solid var(--teal);outline-offset:3px}}
 /* on a TV: big targets, a focus ring you can see from the sofa, and only the door that works without a camera */
@@ -556,6 +569,7 @@ if (window.__isTV) {
   <div id="coach" class="hidden">
     <div class="cbar" aria-hidden="true"><i id="cScore"></i></div>
     <span id="cPhase"></span>
+    <button class="helpopen" aria-haspopup="dialog">Help</button>
     <button id="exitBtn" aria-label="Leave the class and go home"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5M5 8.5V17h10V8.5"/></svg><span>Home</span></button>
     <button id="pauseBtn" aria-pressed="false" aria-label="Pause"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg><span>Pause</span></button>
     <button class="setopen" aria-haspopup="dialog" aria-label="Settings"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 6h8M14 6h4M2 14h4M10 14h8"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg><span>Settings</span></button>
@@ -574,6 +588,7 @@ if (window.__isTV) {
     <button id="back">← Home</button>
     <button id="duoBtn" class="hidden">Invite</button>
     <button id="classBtn" class="hidden">Start a class</button>
+    <button class="helpopen" aria-haspopup="dialog">Help</button>
     <button id="setBtn" class="setopen" aria-haspopup="dialog">⚙ Settings</button>
   </div>
   <div id="sheet" class="hidden" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -592,6 +607,7 @@ if (window.__isTV) {
         </select>
         <button id="mirrorBtn">Mirror: on</button>
         <button id="askBtn">Check-in questions</button>
+        <button class="helpset">Emergency contact</button>
         <h4>Music and beat</h4>
         <select id="musicSel" aria-label="Music">
           <option value="0.6">Music: on</option><option value="0.3">Music: quiet</option><option value="1">Music: loud</option><option value="0">Music: off</option><option value="file">Music: my own file…</option><option value="club">Music: studio music</option>
@@ -631,6 +647,30 @@ if (window.__isTV) {
   </div>
 </section>
 
+<div id="helpBox" class="helpbox hidden" role="alertdialog" aria-modal="true" aria-labelledby="helpTitle"><div>
+  <h2 id="helpTitle">Do you need help?</h2>
+  <p id="helpHow"></p>
+  <a id="help911" class="helpcall" href="tel:911">Call 911</a>
+  <a id="helpWho" class="helpcall second"></a>
+  <a id="helpText" class="helpcall second"></a>
+  <p id="helpTold" role="status"></p>
+  <button id="helpOk">I'm OK</button>
+</div></div>
+<div id="helpAlert" class="helpbox hidden" role="alertdialog" aria-modal="true" aria-labelledby="helpName"><div>
+  <h2 id="helpName"></h2>
+  <p>Call them now. If you can't reach them and think they're in danger, call 911 and give their address.</p>
+  <button id="helpMine">I'll call them</button>
+  <button id="helpSeen">Close</button>
+</div></div>
+<form id="helpSetup" class="helpbox hidden" role="dialog" aria-modal="true" aria-labelledby="helpSetTitle"><div>
+  <h2 id="helpSetTitle">Emergency contact</h2>
+  <p>The Help button will show buttons to call or text them. Their number stays on this phone.</p>
+  <label class="field">Name<input id="helpCName" maxlength="20" autocomplete="off"></label>
+  <label class="field">Phone number<input id="helpCTel" type="tel" maxlength="24" autocomplete="off"></label>
+  <p class="err" id="helpErr" role="alert"></p>
+  <button id="helpSave">Save</button>
+  <button type="button" id="helpCancel">Cancel</button>
+</div></form>
 <section id="phone" class="hidden">
   <video id="pvid" playsinline muted></video><canvas id="pov"></canvas>
   <div id="phoneTop">
@@ -652,9 +692,11 @@ if (window.__isTV) {
     <label class="seatpick" id="phSeatRow"><input type="checkbox" id="phSeat">I'll be sitting down</label>
     <p class="err" id="phErr" role="alert"></p>
     <button class="bigbtn" id="phoneGo">Start camera</button>
+    <p class="small"><button class="textbtn helpset">Choose your emergency contact</button></p>
   </div></div>
   <div id="phoneBottom">
     <div id="phLobby" class="hidden"><h3 id="phWho"></h3><p id="phTip"></p><div class="row"><button id="phShare">Invite friends</button><button id="phStartClass">Start class</button></div></div>
+    <button class="helpopen" aria-haspopup="dialog">I need help</button>
     <button id="pback">← Home</button>
     <button id="fitPhone" class="hidden" aria-pressed="false">Fit my whole body: off</button>
     <button id="flipCam">Switch camera</button>
@@ -2186,7 +2228,7 @@ function openScreenRoom() {
   if (location.protocol === 'https:' && window.qrcode) {
     const qr = qrcode(0, 'M'); qr.addData(joinUrl); qr.make(); $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   } else { show($('qr'), false); note.textContent = 'On the phone, open the hosted copy of this page, tap Use this phone, and type this code.'; }
-  const receive = d => { if (d && d.hello) phoneAsks(d.hello); else if (d && d.act === 'start') cls.start(); else if (d && d.heroPart) heroMail.receive(d.heroPart); else if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { sourceLabel = 'from phone'; latest = d; latestAt = performance.now(); cls.sendPose(d); } };
+  const receive = d => { if (d && d.hello) phoneAsks(d.hello); else if (d && d.help) help.hear(d.help); else if (d && d.act === 'start') cls.start(); else if (d && d.heroPart) heroMail.receive(d.heroPart); else if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { sourceLabel = 'from phone'; latest = d; latestAt = performance.now(); cls.sendPose(d); } };
   const arrived = () => { sourceLabel = 'phone connected, step into its view'; show($('join'), false); };
   if (ROOM_SERVER) {
     let had = false;
@@ -2868,6 +2910,7 @@ const cls = {
     else if (m.t === 'me') f.me = { seated: !!m.seated, rest: !!m.rest, belt: Math.min(7, Math.max(0, m.belt | 0)), fin: String(m.fin), k: m.k }, f.far && f.sat !== f.me.seated && (f.sat = f.me.seated, this.props()), this.dress(f, m.look === undefined ? undefined : isPerson(m.look) ? m.look : 'neon');
     else if (m.t === 'start') { if (this.leading) this.start(); }
     else if (m.t === 'st') this.take(m, from);
+    else if (m.t === 'help') help.friend(m, from);
   },
   // the class state from someone else: newer always wins
   take(m, from) {
@@ -3088,7 +3131,9 @@ async function goPhone(hello) {
   let conn = null, lastSend = 0, tracking = false, tries = 0, attempt = 0;
   const live = () => status(tracking ? '✓ Live on the big screen. Upper body is enough. Step back to add your legs.' : '✓ Connected. Getting body tracking ready. The first time can take a minute…');
   // before a class with friends, the phone is where you invite people and press start
+  help.send = m => conn?.send?.(m);
   const fromScreen = d => {
+    if (d && d.help) return help.hear(d.help);
     if (!d || !('cls' in d)) return; const g = d.cls && isClassCode(d.cls.code) && Array.isArray(d.cls.names) ? d.cls : null, on = !!g && ['lobby', 'done'].includes(g.ph);
     show($('phLobby'), on); if (!on) return;
     const alone = !g.names.length; $('phWho').textContent = alone ? 'Your class is open' : g.n > 9 ? g.n + ' people are here' : 'Here with you: ' + g.names.join(', ');
@@ -3355,6 +3400,88 @@ if (AVATAR_SERVER) {
   maker.draw(); if (maker.working) maker.wait(500);
 }
 
+/* ---------- asking for help ----------
+   Help opens a full-screen panel here and on the phone (or screen) linked to this page. A web page can't place a call by itself:
+   on a phone, Call 911 opens the phone's own call screen. In a class with friends, they are told after TELL seconds unless
+   you tap I'm OK, so one tap is enough. Messages are repeated until answered, because these links can drop some. */
+const TELL = 10;
+const help = {
+  id: null, done: new Set(), note: '', secs: 0, told: false, coming: [], alerts: new Map(), seen: new Set(), send: () => {},
+  get onPhone() { return !$('phone').classList.contains('hidden'); }, // this page is only the camera; the class runs on the big screen
+  contact() { try { const c = JSON.parse(localStorage.getItem('gogogo-contact') || 'null'); return c && /^\+?\d{3,15}$/.test(c.tel) ? c : null; } catch (e) { return null; } },
+  // who is told: everyone in a small class, and only your own friend group (pal) in a big one, where the rest are strangers
+  isFriend(id) { const p = cls.list.find(q => q.id === id); return !!p && id !== cls.me && (cls.list.length <= 6 || !!p.pal); },
+  friends() { return this.onPhone || !cls.active ? [] : cls.list.filter(p => this.isFriend(p.id)).map(p => p.name); },
+  open(id) {
+    if (this.id || this.done.has(id)) return;
+    Object.assign(this, { id: id || newCode(8), note: '', secs: 0, told: false, coming: [] });
+    this.rested = lesson.active && !lesson.held; if (this.rested) lesson.hold(true);
+    this.music = musicWanted; musicWanted = false; applyMusic(); coachVoice.stop();
+    const c = this.contact(); show($('help911'), isMobile); for (const k of ['helpWho', 'helpText']) show($(k), isMobile && !!c);
+    if (c) { $('helpWho').textContent = 'Call ' + (c.name || 'your contact'); $('helpWho').href = 'tel:' + c.tel; $('helpText').textContent = 'Text ' + (c.name || 'your contact'); $('helpText').href = `sms:${c.tel}?&body=${encodeURIComponent('I need help. Please call me now.')}`; }
+    $('helpHow').textContent = isMobile ? 'Your phone may ask you to confirm the call.' : toPhone ? 'Your phone now shows a button to call 911.' : 'Use a phone to call 911.';
+    show($('helpBox')); $('helpOk').focus(); this.timer = setInterval(() => this.tick(), 1000); this.draw(); this.tell();
+  },
+  tick() {
+    this.secs++; if (!this.told && this.secs >= TELL && this.friends().length && cls.link.open) this.told = true;
+    this.draw(); this.tell();
+  },
+  draw() {
+    const f = this.friends(), names = a => a.length > 3 ? 'your friends' : a.join(' and ');
+    if (!this.onPhone) this.note = this.coming.length ? `${names(this.coming)} will call you.` : this.told ? `We've sent a message to ${names(f) || 'your friends'}.` : !cls.active ? '' : !f.length ? 'Nobody in this class gets a message. Please call someone.' : this.secs >= TELL ? `Can't reach ${names(f)} right now. Please call someone.` : `Telling ${names(f)} in ${TELL - this.secs}. Tap I'm OK to stop.`;
+    if ($('helpTold').textContent !== this.note) $('helpTold').textContent = this.note;
+  },
+  other(m) { if (this.onPhone) this.send({ help: m }); else if (toPhone) toPhone({ help: m }); },
+  tell() {
+    this.other({ id: this.id, on: true, note: this.note });
+    if (this.told && !this.onPhone && cls.active) cls.link.send({ t: 'help', id: this.id, on: true });
+  },
+  close() {
+    const id = this.id, told = this.told; if (!id) return;
+    this.id = null; this.done.add(id); clearInterval(this.timer); show($('helpBox'), false);
+    if (this.rested && lesson.active) lesson.hold(false);
+    musicWanted = this.music; applyMusic();
+    for (const ms of [0, 1000, 3000]) setTimeout(() => { this.other({ id, on: false }); if (told && cls.active) cls.link.send({ t: 'help', id, on: false }); }, ms);
+  },
+  // from the phone or big screen linked to this page
+  hear(h) {
+    if (typeof h.id !== 'string') return;
+    if (!h.on) { if (h.id === this.id) this.close(); else this.done.add(h.id); return; }
+    if (this.done.has(h.id)) return this.other({ id: h.id, on: false });
+    if (this.id && this.id !== h.id) { if (!this.onPhone) return; this.id = h.id; } // both were pressed at once: the big screen's counts
+    this.open(h.id);
+    if (this.onPhone && typeof h.note === 'string') { this.note = h.note.slice(0, 160); this.draw(); }
+  },
+  // from someone in the class
+  friend(m, from) {
+    if (!this.isFriend(from)) return; const name = cls.nameOf(from);
+    if (typeof m.ack === 'string') { if (m.ack === this.id && !this.coming.includes(name)) { this.coming.push(name); this.draw(); this.tell(); } return; }
+    if (typeof m.id !== 'string') return;
+    if (!m.on) { this.seen.add(m.id); if (this.alerts.delete(m.id)) toast(`${name} is OK now`); return this.alert(); }
+    if (this.seen.has(m.id) || this.alerts.has(m.id)) return;
+    this.alerts.set(m.id, name); this.chime(); this.alert(); $('helpMine').focus();
+  },
+  alert() { const a = [...this.alerts]; show($('helpAlert'), a.length > 0); if (a.length) $('helpName').textContent = `${a[0][1]} asked for help`; },
+  answer(coming) {
+    const [id] = [...this.alerts.keys()]; if (!id) return; this.alerts.delete(id); this.seen.add(id); this.alert();
+    if (coming) for (const ms of [0, 1500, 4000]) setTimeout(() => cls.active && cls.link.send({ t: 'help', ack: id }), ms);
+  },
+  chime() {
+    const x = music.ctx; if (!x) return;
+    [660, 880, 660, 880].forEach((f, i) => { const o = x.createOscillator(), g = x.createGain(), t = x.currentTime + i * 0.3; o.frequency.value = f; g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28); o.connect(g).connect(x.destination); o.start(t); o.stop(t + 0.3); });
+  },
+};
+document.querySelectorAll('.helpopen').forEach(b => b.onclick = () => help.open());
+$('helpOk').onclick = () => help.close(); $('helpMine').onclick = () => help.answer(true); $('helpSeen').onclick = () => help.answer(false);
+document.querySelectorAll('.helpset').forEach(b => { show(b, isMobile); b.onclick = () => { const c = help.contact(); $('helpCName').value = c?.name || ''; $('helpCTel').value = c?.tel || ''; $('helpErr').textContent = ''; show($('helpSetup')); }; });
+$('helpCancel').onclick = () => show($('helpSetup'), false);
+$('helpSetup').onsubmit = e => {
+  e.preventDefault(); const typed = $('helpCTel').value.trim(), tel = typed.replace(/[^\d+]/g, '');
+  if (typed && !/^\+?\d{3,15}$/.test(tel)) { $('helpErr').textContent = 'Check the phone number.'; return; }
+  try { if (tel) localStorage.setItem('gogogo-contact', JSON.stringify({ name: $('helpCName').value.trim(), tel })); else localStorage.removeItem('gogogo-contact'); } catch (err) { $('helpErr').textContent = 'This phone did not let the page save it.'; return; }
+  show($('helpSetup'), false);
+};
+
 /* ---------- TV remote: arrows move between buttons, OK presses, Back goes back ---------- */
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], 37: [-1, 0], 39: [1, 0], 38: [0, -1], 40: [0, 1] };
 function remoteKeys(e) {
@@ -3368,7 +3495,7 @@ function remoteKeys(e) {
     e.preventDefault(); const o = [...on.options], n = o.findIndex((x, i) => (i - on.selectedIndex) * d[0] > 0 && !x.hidden && x.value !== 'file'), k = d[0] > 0 ? n : o.map((x, i) => i < on.selectedIndex && !x.hidden && x.value !== 'file').lastIndexOf(true);
     if (k >= 0) { on.selectedIndex = k; on.dispatchEvent(new Event('change')); } return;
   }
-  const root = ['sheet', 'welcome', 'cdoor', 'classEnd', 'stage', 'home'].map($).find(x => !x.classList.contains('hidden')); if (!root) return;
+  const root = ['helpBox', 'helpAlert', 'sheet', 'welcome', 'cdoor', 'classEnd', 'stage', 'home'].map($).find(x => !x.classList.contains('hidden')); if (!root) return;
   const all = [...root.querySelectorAll('button,select')].filter(b => !b.disabled && b.getClientRects().length);
   e.preventDefault(); if (!all.length) return;
   if (!all.includes(on)) return all[0].focus();
