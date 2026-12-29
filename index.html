@@ -183,6 +183,31 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #lbStart{width:100%;min-height:56px;background:var(--teal);color:#fff;border:0;font-weight:600;font-size:20px;margin-top:8px;position:sticky;bottom:0}
 #lbShare{width:100%}
 #stage.classmode #toast{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 100px)} /* clear of the coach's line */
+/* chat: beside the dancers on a big screen, and everything that is centred moves over to make room */
+#stage{--chat:0px}#stage.chatting{--chat:340px}
+#chat .chatbox{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:330px;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:20px;background:#fbf7f0f7;border:1px solid var(--line)}
+.chathead{display:flex;justify-content:space-between;align-items:center}.chathead h3{margin:0;font-size:20px}.chathead button{padding:6px 14px}
+.chatlist{flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;outline:0}.chatlist .chatrow:first-child{margin-top:auto}
+.chatrow{padding:7px 0;font-size:19px;line-height:1.3;overflow-wrap:anywhere;border-top:1px solid #d5c6af80}.chatrow:first-child{border-top:0}
+.chatrow b{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:var(--dim)}.chatrow b i{width:11px;height:11px;border-radius:50%;flex:0 0 auto}.chatrow.mine b{color:var(--teal)}
+.chatrow>span{display:block}.chatrow button{margin-top:6px;font-size:16px}
+.chatnote{margin:0;font-size:16px;color:var(--dim)}.chatnote:empty{display:none}
+.chatquick{display:flex;flex-wrap:wrap;gap:8px}.chatquick button{padding:6px 12px;font-size:16px}
+.chatform{display:flex;gap:8px}.chatform input{flex:1;width:0;background:#fff}.chatform button{background:var(--teal);color:#fff;border:0;font-weight:600}
+.chatvoice{padding:10px 14px;border-radius:14px;background:#d5e5e0;font-size:19px;line-height:1.3;overflow-wrap:anywhere}.chatvoice b,.chatvoice span{display:block}.chatvoice b{font-size:17px;color:#185a57}
+#chat .chattab{position:fixed;z-index:3;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));font-weight:600}
+#chat .chatpop{position:fixed;z-index:3;right:max(12px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 54px);max-width:min(320px,70vw);padding:10px 14px;border-radius:14px;background:#fbf7f0f5;border:1px solid var(--line);font-size:18px;line-height:1.3;overflow-wrap:anywhere;opacity:0;transition:opacity .3s;pointer-events:none}#chat .chatpop.on{opacity:1}
+#stage.chatting #cTop,#stage.chatting #coach,#stage.chatting #toast{left:calc(50% - var(--chat) / 2);width:min(980px,calc(100% - var(--chat) - 24px))}#stage.chatting #toast{width:auto}
+#stage.chatting #lobby{right:calc(var(--chat) + 16px)}#stage.chatting.classmode #pip:not(.big){right:calc(var(--chat) + 12px)}
+#stage.classmode .chattab{top:calc(max(10px,env(safe-area-inset-top)) + 92px)}#stage.classmode .chatpop{top:calc(max(10px,env(safe-area-inset-top)) + 146px)}
+@media (max-width:600px){#stage.classmode .chattab{top:calc(max(10px,env(safe-area-inset-top)) + 106px)}#stage.classmode .chatpop{top:calc(max(10px,env(safe-area-inset-top)) + 158px)}}
+@media (max-height:500px){#stage.classmode .chattab{top:calc(max(10px,env(safe-area-inset-top)) + 64px)}#stage.classmode .chatpop{top:calc(max(10px,env(safe-area-inset-top)) + 116px)}}
+@media (max-width:900px),(max-height:500px){#chat .chatbox{top:auto;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));width:auto;height:min(460px,72%);z-index:5}}
+#phChat{flex:1 1 100%;max-width:460px;padding:12px;border-radius:20px;background:var(--card);color:var(--ink)}
+#phSaid{font-size:17px;line-height:1.35;overflow-wrap:anywhere}#phSaid p{margin:0 0 6px}#phNote{margin:8px 0 0;font-size:16px;color:var(--dim)}#phNote:empty{display:none}
+#phQuick{display:flex;gap:8px;overflow-x:auto;margin-bottom:8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}#phQuick button{flex:0 0 auto;padding:6px 14px}
+#phMic{width:100%;margin-top:8px}#phMic[aria-pressed=true],.chatmic[aria-pressed=true]{background:#d5e5e0;border-color:var(--teal)}#phMicNote{margin:6px 0 0;font-size:16px;line-height:1.35}#phMicNote:empty{display:none}
+#phSay{display:flex;gap:8px}#phSay input{flex:1;width:0}#phone #phSay button{background:var(--teal);color:#fff;border:0;font-weight:600}
 #cTip.all{color:#8a4310} /* said to the whole class */
 #cdoor{position:fixed;top:0;right:0;bottom:0;left:0;z-index:8;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);background:var(--grain),var(--bg)}
 #cdoor .wbox{width:min(560px,100%)}
@@ -281,7 +306,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
   #chip{max-width:calc(100vw - min(24vw,220px) - 48px)}
 }
 /* TVs and big screens seen from across the room: scale the overlays up */
-@media (min-width:1600px) and (min-height:850px){#chip,#beats,#pip,.guide,#hud,#join,#duoPanel,#lobby,#toast,#coach,#cTop,.sheetbox{zoom:1.4}}
+@media (min-width:1600px) and (min-height:850px){#chip,#beats,#pip,.guide,#hud,#join,#duoPanel,#lobby,#toast,#coach,#cTop,.chatbox,.chattab,.chatpop,.sheetbox{zoom:1.4}}
 @media (max-height:500px){.sheetbox{max-height:96%}}
 /* compact: phones in portrait (narrow) or landscape (short). Everything shrinks to the corners so the dancer stays in the clear */
 @media (max-width:600px),(max-height:500px){
@@ -549,6 +574,7 @@ if (window.__isTV) {
     <p id="lbStatus" role="status"></p>
     <button id="lbStart" class="hidden">Start the class</button>
   </div>
+  <div id="chat" class="hidden"></div>
   <div id="toast" class="off" role="status"></div>
   <div id="cTop" class="hidden"><span id="cName"></span><p id="cTip" role="status" aria-live="polite"></p></div>
   <div id="coach" class="hidden">
@@ -652,6 +678,13 @@ if (window.__isTV) {
     <button class="bigbtn" id="phoneGo">Start camera</button>
   </div></div>
   <div id="phoneBottom">
+    <div id="phChat" class="hidden">
+      <div id="phSaid" role="log" aria-label="Class chat"></div>
+      <div id="phQuick"></div>
+      <form id="phSay"><input id="phText" autocomplete="off" enterkeyhint="send" placeholder="Say something to the class" aria-label="Your comment"><button>Send</button></form>
+      <p id="phNote" role="status"></p>
+      <button id="phMic" class="hidden" aria-pressed="false">Speak comments: off</button><p id="phMicNote" role="status"></p>
+    </div>
     <div id="phLobby" class="hidden"><h3 id="phWho"></h3><p id="phTip"></p><div class="row"><button id="phShare">Invite friends</button><button id="phStartClass">Start class</button></div></div>
     <button id="pback">← Home</button>
     <button id="fitPhone" class="hidden" aria-pressed="false">Fit my whole body: off</button>
@@ -666,6 +699,8 @@ if (window.__isTV) {
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { makeChat, cleanText, MAX_TEXT, QUICK } from './chat.js?v=1';
+import { makeEars, canListen, WAIT } from './listen/listen.js?v=1'; // the number goes up with each change, so a stored old copy isn't used with a new page
 
 const MP_WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm';
 const MODEL_FULL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task';
@@ -1841,14 +1876,14 @@ const clipKey = text => text.toLowerCase().replace(/['’]/g, '').replace(/[^a-z
 const nameKey = name => (name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/([a-z])([A-Z])/g, '$1 $2').match(/[A-Za-z]+/) || [''])[0].toLowerCase();
 const coachVoice = (() => {
   const DIR = 'voice/', clips = new Map(), log = [];
-  let list = null, turn = 0, until = 0, now = [];
+  let list = null, turn = 0, until = 0, now = [], hushed = false;
   const getList = () => list || (list = fetch(DIR + 'list.json').then(r => { if (!r.ok) throw r.status; return r.json(); })
     .then(l => ({ lines: new Set(l.lines), names: new Set(l.names) })).catch(() => { list = null; return { lines: new Set(), names: new Set() }; }));
   function clip(path) { // the file as it is, turned into sound only when it is needed (sound takes much more memory)
     if (!clips.has(path)) clips.set(path, fetch(DIR + path + '.mp3').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).catch(e => { clips.delete(path); throw e; }));
     return clips.get(path);
   }
-  const quiet = () => { until = 0; music.volume(S.musicVol); };
+  const quiet = () => { until = 0; music.volume(S.musicVol * (hushed ? 0.12 : 1)); };
   const loud = secs => { until = performance.now() + secs * 1000; music.volume(S.musicVol * 0.35); }; // music dips while the coach talks
   function finished(id) { if (id !== turn) return; quiet(); now = []; }
   function stop() {
@@ -1864,6 +1899,7 @@ const coachVoice = (() => {
   }
   // parts: the recorded sentences that make up the line, if it isn't one clip. name: someone to call by name first
   async function say({ text, parts = [text], name }) {
+    if (hushed) return; // someone is speaking a comment: the coach's words are still on the screen
     stop(); const id = turn; until = performance.now() + 3500; // counts as talking while the clip loads
     try {
       const bufs = await Promise.race([(async () => {
@@ -1880,6 +1916,7 @@ const coachVoice = (() => {
     } catch (e) { if (id === turn) browserSay(text, id); }
   }
   return {
+    hush(v) { if (hushed === v) return; hushed = v; if (v) stop(); quiet(); },
     say, stop, log,
     get busy() { return performance.now() < until; },
     async prepare(texts) { // fetch what this class will need, in order and a few at a time
@@ -2063,7 +2100,7 @@ function joinRoom(code, as, on, name) {
   open();
   return {
     get open() { return ws?.readyState === 1; },
-    send(d) { if (ws?.readyState === 1 && ws.bufferedAmount < 6000) ws.send(JSON.stringify(d)); }, // on a slow link skip a pose rather than fall behind
+    send(d, sure) { if (ws?.readyState !== 1 || (!sure && ws.bufferedAmount >= 6000)) return false; ws.send(JSON.stringify(d)); return true; }, // on a slow link skip a pose rather than fall behind. sure: a comment, which must not be skipped
     stop() { stopped = true; clearInterval(beat); clearTimeout(failTimer); try { ws?.close(); } catch (e) {} },
   };
 }
@@ -2093,7 +2130,7 @@ function openScreenRoom() {
   if (location.protocol === 'https:' && window.qrcode) {
     const qr = qrcode(0, 'M'); qr.addData(joinUrl); qr.make(); $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   } else { show($('qr'), false); note.textContent = 'On the phone, open the hosted copy of this page, tap Use this phone, and type this code.'; }
-  const receive = d => { if (d && d.hello) phoneAsks(d.hello); else if (d && d.act === 'start') cls.start(); else if (d && d.heroPart) heroMail.receive(d.heroPart); else if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { sourceLabel = 'from phone'; latest = d; latestAt = performance.now(); cls.sendPose(d); } };
+  const receive = d => { if (d && d.hello) phoneAsks(d.hello); else if (d && d.act === 'start') cls.start(); else if (d && typeof d.say === 'string') cls.say(d.say); else if (d && d.ear) cls.ear(d.ear); else if (d && d.heroPart) heroMail.receive(d.heroPart); else if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { sourceLabel = 'from phone'; latest = d; latestAt = performance.now(); cls.sendPose(d); } };
   const arrived = () => { sourceLabel = 'phone connected, step into its view'; show($('join'), false); };
   if (ROOM_SERVER) {
     let had = false;
@@ -2544,6 +2581,7 @@ function panelBox(el) {
 }
 function frameStage() {
   if (!R) return;
+  $('stage').classList.toggle('chatting', !!chat.size);
   const I = { t: 0, r: 0, b: 0, l: 0 };
   if (lesson.active && !$('coach').classList.contains('hidden')) {
     const c = panelBox($('coach')), tb = panelBox($('cTop'));
@@ -2557,12 +2595,13 @@ function frameStage() {
   }
   const lb = panelBox($('lobby')); // the class list: the dancers stand beside it, or above it on an upright phone
   if (lb.width) { if (lb.width > innerWidth * 0.7) I.b = Math.max(I.b, innerHeight - lb.top); else I.r = Math.max(I.r, innerWidth - lb.left); }
+  if (chat.size) I.r = Math.max(I.r, innerWidth - panelBox(chat.size).left);
   R.insets = I; R.resize(); if (cls.active) cls.place();
   // upright phone, or a very wide strip between the panels (sideways phone): bring the camera closer so both dancers are bigger
   const fw = innerWidth - I.l - I.r, fh = innerHeight - I.t - I.b, tight = !lesson.active && !cls.active ? false : fw < fh * 0.9 ? true : fw > fh * 2.2 ? 'wide' : false;
   if (tight !== (R.tight || false)) { R.tight = tight; R.setView(S.seated); }
 }
-{ const ro = new ResizeObserver(() => frameStage()); ro.observe($('coach')); ro.observe($('cTop')); ro.observe($('pip')); ro.observe($('lobby')); }
+{ const ro = new ResizeObserver(() => frameStage()); ro.observe($('coach')); ro.observe($('cTop')); ro.observe($('pip')); ro.observe($('lobby')); ro.observe($('chat')); }
 new MutationObserver(() => requestAnimationFrame(frameStage)).observe($('pip'), { attributes: true, attributeFilter: ['class'] });
 document.fonts?.ready.then(() => lesson.fit());
 addEventListener('resize', () => requestAnimationFrame(frameStage));
@@ -2646,9 +2685,11 @@ const cls = {
     }, name);
     this.shut = false; this.note = 'Connecting…'; this.timers = [setInterval(() => this.tell(), 1000), setInterval(() => this.drive(), 250)];
     this.lobby(); frameStage();
+    chat.start(); chat.showMic(!toPhone); chat.micNote.textContent = toPhone ? 'To speak a comment, tap Speak comments on your phone.' : ''; // the device with the camera is the one that listens
   },
   leave() {
     if (!this.active) return;
+    chat.stop(); ears.stop(); clearTimeout(this.earT); coachVoice.hush(false);
     this.active = false; this.link.stop(); this.timers.forEach(clearInterval); for (const id of [...this.friends.keys()]) this.drop(id);
     show($('lobby'), false); show($('clsInvite'), false); endClass();
   },
@@ -2702,7 +2743,26 @@ const cls = {
     if (m.t === 'p') { if (Array.isArray(m.w) && m.w.length === 132 && nums(m.w) && Array.isArray(m.h) && m.h.length === 2 && nums(m.h) && (!m.s || (Array.isArray(m.s) && m.s.length === 3 && nums(m.s)))) { f.pkt = m; f.at = now; } }
     else if (m.t === 'me') f.me = { seated: !!m.seated, rest: !!m.rest, belt: Math.min(7, Math.max(0, m.belt | 0)), fin: String(m.fin), k: m.k }, this.dress(f, m.look === undefined ? undefined : isPerson(m.look) ? m.look : 'neon');
     else if (m.t === 'start') { if (this.leading) this.start(); }
+    else if (m.t === 'say') this.said(m, from);
     else if (m.t === 'st') this.take(m, from);
+  },
+  // a comment from this home, typed here or on the phone, or spoken. Says whether it went out
+  say(text) {
+    const m = { t: 'say', id: newCode(8), text: cleanText(text) }; if (!this.active || !this.me || !m.text || !this.link.open || !this.said(m, this.me)) return false;
+    return this.link.send(m, true);
+  },
+  said(m, from) {
+    const me = from === this.me, name = this.nameOf(from), ci = this.friends.get(from)?.ci ?? 0;
+    const ok = chat.add(m, { id: from, name, me, colour: me ? 'var(--teal)' : FRIEND_COLOURS[ci % FRIEND_COLOURS.length][0] });
+    if (ok && toPhone) toPhone({ said: { name, me, text: cleanText(m.text) } });
+    return ok;
+  },
+  // a spoken comment, step by step, from this device's microphone or the phone's. The coach and music go quiet to hear it
+  ear(e) {
+    if (!this.active || typeof e?.s !== 'string') return; const text = cleanText(e.text); clearTimeout(this.earT);
+    const box = { hear: ['Listening…', 'Say your comment.'], text: ['Sending in a moment. Say “Goji stop” to cancel.', '“' + text + '”'], none: ['I didn\'t catch that.', 'Say “Goji go” and try again.'], stop: ['Not sent.', ''], lost: ['Not sent.', 'Check the connection and try again.'] }[e.s];
+    coachVoice.hush(e.s === 'hear'); chat.voice(box ? { title: box[0], text: box[1] } : null);
+    if (box) this.earT = setTimeout(() => { coachVoice.hush(false); chat.voice(null); }, e.s === 'hear' ? 16000 : e.s === 'text' ? WAIT + 2000 : 4000); // in case the phone goes away halfway
   },
   // the class state from someone else: newer always wins
   take(m, from) {
@@ -2805,6 +2865,18 @@ const cls = {
   },
   state() { return { active: this.active, code: this.code, me: this.me, leading: this.leading, list: this.list.map(p => p.name), st: this.st, tip: $('cTip').textContent, tag: $('cName').textContent, friends: [...this.friends.values()].map(f => ({ live: !!f.pkt && performance.now() - f.at < 1500, me: f.me })) }; },
 };
+// what the button that turns spoken comments on says, on this screen and on the phone
+const EAR_HELP = 'Say “Goji go” or “Okay Goji”, then your comment.', EAR_STEPS = ['hear', 'text', 'none', 'stop', 'sent', 'lost'];
+function earButton(btn, note, { s, text }) {
+  if (EAR_STEPS.includes(s)) return; const off = s === 'off' || s === 'failed';
+  btn.textContent = 'Speak comments: ' + (s === 'loading' ? `getting ready ${text}%` : off ? 'off' : 'on'); btn.setAttribute('aria-pressed', !off);
+  note.textContent = s === 'ready' ? EAR_HELP : s === 'failed' ? text : s === 'paused' ? 'The microphone is paused by another app or call.' : s === 'loading' ? 'The first time, this downloads about 65 MB. Your voice stays on this device.' : '';
+}
+const ears = makeEars({ say: text => cls.say(text), on: e => { earButton(chat.mic, chat.micNote, e); cls.ear(e); } });
+const chat = makeChat({
+  root: $('chat'), remote: isTV, undo: () => ears.undo(), mic: !isTV && canListen() ? () => ears.on ? ears.stop() : ears.start() : null, small: () => innerWidth <= 900 || innerHeight <= 500, send: text => cls.say(text),
+  changed: () => frameStage(),
+});
 // your own class code is kept, so friends can save one link and use it every time
 function myCode(fresh) {
   let c = null; try { c = localStorage.getItem('gogogo-mycode'); } catch (e) {}
@@ -2902,11 +2974,24 @@ async function goPhone(hello) {
   // before a class with friends, the phone is where you invite people and press start
   const fromScreen = d => {
     if (!d || !('cls' in d)) return; const g = d.cls && isClassCode(d.cls.code) && Array.isArray(d.cls.names) ? d.cls : null, on = !!g && ['lobby', 'done'].includes(g.ph);
-    show($('phLobby'), on); if (!on) return;
+    show($('phLobby'), on); show($('phChat'), !!g); if (!g && phEars.on) phEars.stop(); if (!on) return;
     const alone = !g.names.length; $('phWho').textContent = alone ? 'Your class is open' : 'Here with you: ' + g.names.join(', ');
     $('phTip').textContent = g.note || (!alone ? 'Tap Start, then stand the phone up facing you.' : g.joining ? 'You\'re first. Wait for your friend, or start now.' : 'Send friends your link. They can join any time, even after you start.');
     $('phShare').classList.toggle('main', alone && !g.joining); $('phStartClass').classList.toggle('main', !alone || g.joining); $('phStartClass').disabled = !g.ready || !!g.note;
     $('phShare').onclick = () => shareClass($('phShare'), g.code); $('phStartClass').onclick = () => { conn?.send?.({ act: 'start' }); show($('phLobby'), false); };
+  };
+  // comments: written here, shown on the big screen and to everyone in the class
+  const sayIt = text => {
+    text = cleanText(text); if (!text) return false; const ok = !!conn?.send?.({ say: text }, true);
+    $('phNote').textContent = ok ? '' : 'Not sent. Check the connection, then try again.'; return ok;
+  };
+  $('phText').maxLength = MAX_TEXT; $('phSay').onsubmit = e => { e.preventDefault(); if (sayIt($('phText').value)) $('phText').value = ''; };
+  $('phQuick').textContent = ''; for (const q of QUICK) { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => sayIt(q); $('phQuick').append(b); }
+  const phEars = makeEars({ say: sayIt, on: e => { earButton($('phMic'), $('phMicNote'), e); if (EAR_STEPS.includes(e.s)) conn?.send?.({ ear: e }, true); } });
+  show($('phMic'), canListen()); $('phMic').onclick = () => { phEars.on ? phEars.stop() : phEars.start(); };
+  const heardSaid = s => {
+    if (typeof s?.name !== 'string' || typeof s.text !== 'string') return; const p = document.createElement('p'), b = document.createElement('b');
+    b.textContent = (s.me ? 'You' : s.name) + ': '; p.append(b, s.text); $('phSaid').append(p); while ($('phSaid').childElementCount > 3) $('phSaid').firstChild.remove();
   };
   const viaRoom = code => {
     conn?.stop?.(); show($('codeForm'), false); status(`Connecting to screen ${code}…`); let seen = false;
@@ -2916,8 +3001,8 @@ async function goPhone(hello) {
         if (!r.screen) { seen = false; return status(`No big screen is open with code ${code}. Check the code on the big screen.`); }
         if (!seen) { seen = true; live(); keepAwake(); link.send({ hello }); if (S.look === 'mine') link.send({ dancer: mine.av }); if (S.look === 'hero') heroMail.send(m => link === conn && link.send(m)); }
       },
-      data: d => { if (link === conn) fromScreen(d); },
-      lost: () => { if (link !== conn) return; seen = false; show($('phLobby'), false); status('Can\'t reach GoGoGo. Check this phone\'s internet. Trying again…'); },
+      data: d => { if (link !== conn) return; if (d?.said) heardSaid(d.said); else fromScreen(d); },
+      lost: () => { if (link !== conn) return; seen = false; show($('phLobby'), false); show($('phChat'), false); status('Can\'t reach GoGoGo. Check this phone\'s internet. Trying again…'); },
       closed: c => { if (link !== conn) return; conn = null; show($('codeForm')); status(c === 4410 ? 'Another phone took over as the camera. Tap Connect to use this one.' : 'The connection closed. Tap Connect to try again.'); },
     });
   };
