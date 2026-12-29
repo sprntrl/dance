@@ -197,7 +197,7 @@ Tested in Chromium 85 on a computer, with a second browser as the phone and a se
 
 ![Test faces and the dancers made from them](preview-hero.jpg)
 
-**Put yourself in**, on the home page and under **Settings → Your dancer**, takes one camera picture and makes a dancer with the person's own face and hair. They choose a body (woman or man, and an age), then it guides them ("Come a little closer", "Face a window or a lamp") and takes the picture by itself after a 3 second countdown, so nobody has to reach for the screen. A photo works too. Then they can change the outfit colour, hairstyle, hair colour, glasses and body.
+**Put yourself in**, on the home page and under **Settings → Your dancer**, takes one camera picture and makes a dancer with the person's own face and hair. They choose a body (woman or man, and an age), then it guides them ("Come a little closer", "Face a window or a lamp") and takes the picture by itself after a 3 second countdown, so nobody has to reach for the screen. A photo works too. Then they can change the outfit colour, hair, hair colour, glasses and body. Hair is one of three: like the picture, short and neat, or none.
 
 **The head** is built new, in the shape of the person's own: outline and depth come from the face points, the features are painted on from the picture in soft strokes, and the hair's edge, height, width, length and colour come from the hair in the picture. The body is one of the realistic people in plain colours.
 
@@ -207,7 +207,7 @@ Tested in Chromium 85 on a computer, with a second browser as the phone and a se
 
 How it works is explained at the top of `hero.js`. When the saved recipe changes shape, raise `v` in `hero.js` and in the two places `index.html` checks it. `people/hero/` holds the face map for each person; to make one for a new person, run `people/hero/build/extract.js`, then `masks.py`, and look at the resulting picture.
 
-**Limits:** curls and tied-up hair aren't recognised, so the person picks those. Hats and head coverings aren't modelled. Strongly coloured light can still tint the hair colour, which can be changed by hand. Not yet tried on a wide range of real faces.
+**Limits:** curls and tied-up hair aren't recognised and come out as plain short hair. Long hair is only made when the picture shows long hair. Hats and head coverings aren't modelled. Strongly coloured light can still tint the hair colour, which can be changed by hand. Not yet tried on a wide range of real faces.
 
 ## Make a dancer from a photo
 
