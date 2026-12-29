@@ -7,7 +7,7 @@ The page has six ways in:
 | Mode | Runs on | What it does |
 |---|---|---|
 | **Start a class** | Mac / PC / TV | A coach shows a move, you move along right away, and it corrects and praises you, and awards points and martial-arts belts. Built for people with Parkinson's. |
-| **Class with friends** | Up to 6 homes | The same coach and class for everyone at once. Join by link or a 6-character code. Tips, grades and points stay on each person's own screen; now and then the coach cheers one person by name for all to see. |
+| **Class with friends** | Up to 40 homes in a class, then the next class opens | The same coach and class for everyone at once. Join by link or a 6-character code. Tips, grades and points stay on each person's own screen; now and then the coach cheers one person by name for all to see. |
 | **Move on this screen** | Mac / PC | Camera and avatar on the same machine. Plug the computer into the TV for the big-screen version. |
 | **Move with a friend** | Two computers (or phones) in different homes | Each person's avatar dances side by side on one shared floor, to the same music. Join by link or a 5-letter code. |
 | **Use this as the big screen** | TV browser or computer | Shows a 5-letter code and a QR code. On the phone you pick a class on your own, a class with friends, or free dancing. |
@@ -58,9 +58,11 @@ This is a fitness and fun product, not a medical one. A real launch should say s
 
 **Testing hooks:** `?mode=class&test=mimic` makes the test dancer copy the coach, so every move should score Perfect. Add `&lag=3` to start each move 3 seconds behind the coach. `&test=fake` uses a random dancer and shows the critiques. `&moves=reach,jabR` picks the moves. `&pts=380` starts with that many points. `window.__class.selfTest()` checks that each coach pose passes its own move, and `window.__class.cross()` shows how each pose scores against every other move (nothing scores Perfect on the wrong move; the closest is 0.87).
 
-## Class with friends (up to 6 homes, one coach)
+## Class with friends (up to 40 homes, one coach)
 
 ![Six people in one class, with a cheer everyone sees](preview-class-friends.png)
+
+![Forty people in one class](preview-class-forty.jpg)
 
 **How to start:**
 - **On a big screen:** open **Use this as the big screen**, scan the code with your phone, choose **Class with friends** and type a name. The phone then shows **Invite friends** and **Start class**.
@@ -69,6 +71,13 @@ This is a fitness and fun product, not a medical one. A real launch should say s
 - **Anyone** in the class can press start. There are 12 seconds to put the phone down and find your place.
 
 **One link for good:** your class code is kept in your browser, so friends can save the link and use it every time. **Make a new link** on the **Class with friends** page replaces it. Your name is in the link after the `#`, which browsers don't send to any server.
+
+**Big classes:**
+- **A class takes 40 people.** The next new person with the same code gets **Class 2**, then Class 3, up to 25. Each runs on its own, with its own start.
+- **Friends are never split up.** An invite link carries its sender's friend group, and a friend always lands in the same class, even if it already has 40 (there are 20 spare places for this). A group holds 8 people. Anyone after that joins as a new person. Typing the code instead of using the link counts as a new person too.
+- **The room adjusts.** Up to 6 people it looks as before. With more, the studio gets bigger, the view moves up a little, and everyone stands in rows that fit the free space: a few long rows on a wide screen, more and shorter ones on an upright phone or beside a side panel. Friends stand nearest. Names show where they fit, and the person being cheered always has one.
+- **It stays light.** People in the rows are simpler copies (see [people](people/README.md)), slower screens work out fewer new poses per frame, and body points are sent about 4 times a second instead of 12.
+- **The class moves on when 4 in 5 have finished**, so it doesn't wait for the last few. Cheers go round, starting with whoever has had fewest, also over several classes.
 
 **Who sees what:**
 
@@ -82,7 +91,7 @@ A shared cheer comes after every second move, or after every move with 4 or more
 
 **Keeping together:** everyone does the same move at the same time. The class moves on when everybody has finished, or after 22 seconds. **Pause** becomes **Rest**: the class carries on and you rejoin when you're ready. The moves are ones that everyone's belt has unlocked, and each person is still scored at their own belt's level. Music speed follows whoever has been there longest. If that person leaves, the next one takes over and the class continues.
 
-**How it works:** every screen connects to the [room server](room-server/README.md) and scores its own dancer. Besides body points (12 times a second), it shares the name, whether you are seated or resting, your belt level, and whether you have finished the move and earned a star. The belt level is used only to pick the moves and isn't shown to anyone.
+**How it works:** every screen connects to the [room server](room-server/README.md) and scores its own dancer. Besides body points (12 times a second, fewer in a big class), it shares the name, a friend group, whether you are seated or resting, your belt level, and whether you have finished the move and earned a star. The belt level is used only to pick the moves and isn't shown to anyone.
 
 **Limits:** friends appear as the person they picked, or as a simple figure in their own colour if they use the Robot, a photo dancer or their own file. Points and belts are saved in the browser that shows the class, so on a TV they belong to the TV.
 
@@ -237,7 +246,7 @@ How retargeting works: each frame it turns the tracked hips and shoulders into h
 - Facial expressions and jumps aren't tracked yet. Fingers are, when the camera has a clear view of the hand; fast punches blur and keep the last hand shape for a moment. Squats and side-to-side moves are.
 - Move boost scales arms and torso lean only. Head and leg movements aren't boosted yet.
 - In seated mode the legs are posed, not tracked, so leg movements from the chair won't show yet.
-- One dancer per camera. **Move with a friend** holds two homes; **Class with friends** holds six.
+- One dancer per camera. **Move with a friend** holds two homes; **Class with friends** holds forty, and opens another class when it is full.
 - The friend's avatar arrives about 0.1 to 0.2 s after their real move (network travel), so it is a touch behind the beat. A later version can delay your own music to match.
 - A friend's own .glb file shows as the Robot on the other screen, because the file isn't sent. A dancer made from a photo does show.
 - Low light and baggy clothes reduce accuracy. A plain background and a well-lit room help a lot.
