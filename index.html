@@ -3162,13 +3162,8 @@ async function goPhone(hello) {
   // before a class with friends, the phone is where you invite people and press start
   const fromScreen = d => {
     if (!d || !('cls' in d)) return; const g = d.cls && isClassCode(d.cls.code) && Array.isArray(d.cls.names) ? d.cls : null, on = !!g && ['lobby', 'done'].includes(g.ph);
-<<<<<<< HEAD
     show($('phLobby'), on); show($('phChat'), !!g); if (!g && phEars.on) phEars.stop(); if (!on) return;
-    const alone = !g.names.length; $('phWho').textContent = alone ? 'Your class is open' : 'Here with you: ' + g.names.join(', ');
-=======
-    show($('phLobby'), on); if (!on) return;
     const alone = !g.names.length; $('phWho').textContent = alone ? 'Your class is open' : g.n > 9 ? g.n + ' people are here' : 'Here with you: ' + g.names.join(', ');
->>>>>>> origin/main
     $('phTip').textContent = g.note || (!alone ? 'Tap Start, then stand the phone up facing you.' : g.joining ? 'You\'re first. Wait for your friend, or start now.' : 'Send friends your link. They can join any time, even after you start.');
     $('phShare').classList.toggle('main', alone && !g.joining); $('phStartClass').classList.toggle('main', !alone || g.joining); $('phStartClass').disabled = !g.ready || !!g.note;
     $('phShare').onclick = () => shareClass($('phShare'), g.code, g.g); $('phStartClass').onclick = () => { conn?.send?.({ act: 'start' }); show($('phLobby'), false); };
