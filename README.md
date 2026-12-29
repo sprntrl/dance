@@ -99,6 +99,14 @@ A shared cheer comes after every second move, or after every move with 4 or more
 
 **Testing:** `?class=CODE&test=mimic` (or `test=fake`) joins with a test dancer. `window.__class.group()` shows the class state. Tested in headless Chrome against a local copy of the server: three people through a whole class, a phone page driving a TV-layout screen, the leader dropping out, joining late, resting, a full class, and six people on Chromium 85. Not tested: real homes, real phones or a real TV.
 
+## Asking for help
+
+A red **Help** button is on the phone and on the big screen. It opens a full-screen panel on both, rests the class and stops the music. On a phone the panel has **Call 911**, and buttons to call or text your emergency contact if you chose one (on the phone's first page, or in Settings). The contact's name and number stay on that phone.
+
+A web page can't place a call or send a text by itself, so someone has to tap. After 10 seconds, friends in the class see "Raj asked for help" unless you tap **I'm OK** first. In a class of up to 6 that means everyone. In a bigger class it means your own friend group only, and if you have none there, the panel says that nobody gets a message.
+
+It does not notice a fall, and it is not a medical alert service. 911 is the number for the US and Canada.
+
 ## Dancing close to a laptop (no need to fit your legs in)
 
 Most laptop webcams only see from the waist up at a normal distance, so the page no longer needs your legs:
