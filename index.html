@@ -201,6 +201,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #lobby li small{white-space:nowrap;font-weight:400;color:var(--dim);font-size:16px}
 #lbStart{width:100%;min-height:56px;background:var(--teal);color:#fff;border:0;font-weight:600;font-size:20px;margin-top:8px;position:sticky;bottom:0}
 #lbShare{width:100%}
+#lbMins,#phLobby .minsSel{width:100%;min-height:52px;margin:0 0 10px;padding:8px 14px;border-radius:14px;font-size:18px}#lbMins{margin:8px 0 0}
 #stage.classmode #toast{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 100px)} /* clear of the coach's line */
 /* chat: beside the dancers on a big screen, and everything that is centred moves over to make room */
 #stage{--chat:0px}#stage.chatting{--chat:340px}
@@ -616,6 +617,7 @@ if (window.__isTV) {
     <p id="lbCount" class="hidden" role="status"></p>
     <ul id="lbList" aria-live="polite"></ul>
     <p id="lbStatus" role="status"></p>
+    <select class="minsSel hidden" id="lbMins" aria-label="Class length"></select>
     <button id="lbStart" class="hidden">Start the class</button>
   </div>
   <div id="chat" class="hidden"></div>
@@ -655,6 +657,7 @@ if (window.__isTV) {
         <button id="clsInvite" class="wide hidden">Invite friends</button>
         <button id="skipBtn" class="inclass">Next move</button>
         <button id="voiceBtn" class="inclass" aria-pressed="true">Coach voice: on</button>
+        <select class="minsSel inclass wide" aria-label="Class length"></select>
         <button id="brainBtn" class="inclass wide" aria-pressed="false">Thinking challenge: off</button>
         <select id="kindSel" class="inclass wide" aria-label="Coach scoring">
           <option value="1">Coach scoring: normal</option><option value="1.5">Coach scoring: kinder to small moves</option><option value="2.5">Coach scoring: kindest to small moves</option>
@@ -745,7 +748,7 @@ if (window.__isTV) {
       <p id="phNote" role="status"></p>
       <button id="phMic" class="hidden" aria-pressed="false">Speak comments: off</button><p id="phMicNote" role="status"></p>
     </div>
-    <div id="phLobby" class="hidden"><h3 id="phWho"></h3><p id="phTip"></p><div class="row"><button id="phShare">Invite friends</button><button id="phStartClass">Start class</button></div></div>
+    <div id="phLobby" class="hidden"><h3 id="phWho"></h3><p id="phTip"></p><select class="minsSel" aria-label="Class length"></select><div class="row"><button id="phShare">Invite friends</button><button id="phStartClass">Start class</button></div></div>
     <button class="helpopen" aria-haspopup="dialog">I need help</button>
     <button id="pback">← Home</button>
     <button id="fitPhone" class="hidden" aria-pressed="false">Fit my whole body: off</button>
@@ -794,7 +797,7 @@ const appSays = (what, more) => { if (inApp) window.parent.postMessage({ gogogo:
 const isMobile = isIOS || /Android/i.test(navigator.userAgent);
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const S = { seated: false, boost: 1, cues: false, bpm: 80, look: DEFAULT_LOOK, profileDone: false, musicVol: 0.6, ik: true, fit: false, people: false };
+const S = { seated: false, boost: 1, cues: false, bpm: 80, look: DEFAULT_LOOK, profileDone: false, musicVol: 0.6, ik: true, fit: false, people: false, mins: 10 };
 try { Object.assign(S, JSON.parse(localStorage.getItem('gogogo-settings') || '{}')); } catch (e) {}
 // the dancer made from your photo: job = your private key to it, av = the id a friend's screen can load
 const isId = v => typeof v === 'string' && /^[0-9a-f]{32}$/.test(v);
@@ -816,6 +819,8 @@ if (params.has('seated')) S.seated = params.get('seated') === '1';
 if (S.moveSize == null) S.moveSize = S.boost || 1;
 S.boost = params.has('boost') ? Math.min(3, Math.max(1, +params.get('boost') || 1)) : 1;
 if (params.has('brain')) S.brain = params.get('brain') === '1'; // testing. &game=says, remember or word picks the game
+if (params.has('mins')) S.mins = +params.get('mins');
+if (![0, 10, 20, 30].includes(S.mins)) S.mins = 10;
 if (params.has('cues')) S.cues = params.get('cues') === '1';
 
 /* ---------- small helpers ---------- */
@@ -2190,7 +2195,7 @@ function startStage() {
     R.slots[1].visible = withFriend || lesson.active || cls.active;
     if (lesson.active || cls.active) { // dance class: the coach demonstrates beside you and watches your real (unboosted) movement
       lesson.tick(t, live ? latest : null);
-      const posing = lesson.posing, Fc = lesson.glide.run(posing ? lesson.phase === 'game' ? 'game' + game.n : lesson.i : 'rest', lesson.filt.run(lesson.coachBody(beatT, t), t, { seated: S.seated, boost: 1, tap: posing, pulse: cue.pulse, count, beat: posing ? beatT : null }), t, 0.9);
+      const posing = lesson.posing, Fc = lesson.glide.run(posing ? lesson.phase === 'game' ? 'game' + game.n : lesson.i + ':' + (lesson.showing.checks ? lesson.showing.id : '') : 'rest', lesson.filt.run(lesson.coachBody(beatT, t), t, { seated: S.seated, boost: 1, tap: posing, pulse: cue.pulse, count, beat: posing ? beatT : null }), t, 0.9);
       lesson.av.fist = posing && fistMove(lesson.showing); lesson.av.update(Fc); R.tags[1].position.x = Fc.lat; feet.push(...worldFeet(Fc.P, 1)); cue.partnerSeated = S.seated;
     }
     if (withFriend) {
@@ -2255,7 +2260,7 @@ function fakeDancer(onPacket) {
     const mimic = params.get('test') === 'mimic' && lesson.active && lesson.phase === 'try' && lesson.pt >= (+params.get('lag') || 0);
     // in a thinking challenge: answer after a second. &slip=1 falls for the tricky ones, &slip=2 never moves
     const st = params.get('test') === 'mimic' && lesson.phase === 'game' && game.step, slip = params.get('slip');
-    const b = st ? { P: st.mv && game.pt > 1 && slip !== '2' && (st.go || slip === '1') ? coachPose(st.mv) : restBody(stageBeat, S.seated).P } : mimic ? { P: coachPose(lesson.moves[lesson.i]) } : demoBody(stageBeat * 0.5 + phase), w = [];
+    const b = st ? { P: st.mv && game.pt > 1 && slip !== '2' && (st.go || slip === '1') ? coachPose(st.mv) : restBody(stageBeat, S.seated).P } : mimic ? { P: lesson.showing ? coachPose(lesson.showing) : restBody(stageBeat, S.seated).P } : demoBody(stageBeat * 0.5 + phase), w = [];
     b.P.forEach(p => w.push(+p.x.toFixed(4), +(-p.y).toFixed(4), +(-p.z).toFixed(4), 1));
     const pkt = { w, h: [0.5 + 0.08 * Math.sin(stageBeat), 0.55], s: [0.5, 0.3, 0.2] };
     latest = pkt; latestAt = performance.now(); onPacket && onPacket(pkt);
@@ -2314,6 +2319,7 @@ let toPhone = null, asked = null; // toPhone: on a big screen, how to reach the 
 // what the person picked on their phone. The phone says it again each time it reconnects, so act on each pick once
 function phoneAsks(h) {
   if (typeof h.n !== 'string' || h.n === asked) return; asked = h.n;
+  if (MINUTES.includes(h.mins) && h.mins !== S.mins) { S.mins = h.mins; applySettings(); }
   if (h.brain === true && !S.brain) { S.brain = true; applySettings(); }
   if (typeof h.seated === 'boolean' && h.seated !== S.seated) { S.seated = h.seated; applySettings(); }
   const code = isClassCode(h.code) ? h.code : null;
@@ -2328,7 +2334,7 @@ function openScreenRoom() {
   if (location.protocol === 'https:' && window.qrcode) {
     const qr = qrcode(0, 'M'); qr.addData(joinUrl); qr.make(); $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   } else { show($('qr'), false); note.textContent = 'On the phone, open the hosted copy of this page, tap I have a code, and type this one.'; }
-  const receive = d => { if (d && d.hello) phoneAsks(d.hello); else if (d && typeof d.seated === 'boolean') { S.seated = d.seated; applySettings(); } else if (d && d.help) help.hear(d.help); else if (d && d.act === 'start') cls.start(); else if (d && typeof d.say === 'string') cls.say(d.say); else if (d && d.ear) cls.ear(d.ear); else if (d && d.heroPart) heroMail.receive(d.heroPart); else if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { sourceLabel = 'from phone'; latest = d; latestAt = performance.now(); cls.sendPose(d); } };
+  const receive = d => { if (d && d.hello) phoneAsks(d.hello); else if (d && typeof d.seated === 'boolean') { S.seated = d.seated; applySettings(); } else if (d && d.help) help.hear(d.help); else if (d && d.act === 'start') cls.start(undefined, MINUTES.includes(d.mins) ? d.mins : undefined); else if (d && typeof d.say === 'string') cls.say(d.say); else if (d && d.ear) cls.ear(d.ear); else if (d && d.heroPart) heroMail.receive(d.heroPart); else if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { sourceLabel = 'from phone'; latest = d; latestAt = performance.now(); cls.sendPose(d); } };
   const arrived = () => { sourceLabel = 'phone connected, step into its view'; show($('join'), false); };
   if (ROOM_SERVER) {
     let had = false;
@@ -2560,6 +2566,20 @@ const MOVES = [
   { id: 'clap', belt: 0, cue: 'Clap above your head', name: 'Clap up high', say: 'Bring your hands together, high above your head.',
     checks: [chk(M => M.gap, 0, 0.5, 0.8, null, 'Hands closer together'), ...both('above', 0.1, 9, 0.6, '{S} hand above your head')],
     coach: { L: [[0.15, 1, 0.15], [-0.201, 0.165, 0]], R: [[0.15, 1, 0.15], [-0.201, 0.165, 0]] } },
+  { id: 'vee', belt: 0, cue: 'Arms up and wide', name: 'Big V', say: 'Lift both arms up and out wide, like a big letter V.',
+    checks: [...both('elev', 112, 142, 35, 'Bigger! {S} arm higher', '{S} arm more to the side'), ...both('bend', 0, 30, 40, null, 'Straighten your {s} elbow'), ...both('out', 0.5, 1, 0.5, 'Open your {s} arm wider')],
+    coach: { L: [[0.8, 0.6, 0], [0.8, 0.6, 0]], R: [[0.8, 0.6, 0], [0.8, 0.6, 0]] } },
+  { id: 'welcome', belt: 0, cue: 'Arms low and wide', name: 'Big welcome', say: 'Open both arms low and wide, as if you are welcoming a friend.',
+    checks: [...both('elev', 28, 62, 30, '{S} hand a little out from your side', '{S} arm a little lower'), ...both('bend', 0, 35, 40, null, 'Straighten your {s} elbow'), ...both('out', 0.4, 1, 0.5, 'Open your {s} arm wider')],
+    coach: { L: [[0.72, -0.7, 0.1], [0.72, -0.7, 0.1]], R: [[0.72, -0.7, 0.1], [0.72, -0.7, 0.1]] } },
+  ...['R', 'L'].map(k => ({ id: 'clock' + k, belt: 0, cue: `${side('{S}', k)} arm up, ${CS[flip(k)].name} arm wide`, name: `Clock arms ${CS[k].name}`, say: `Lift your ${CS[k].name} arm straight up, and stretch your ${CS[flip(k)].name} arm out to the side.`,
+    checks: [arm(k, 'elev', 150, 180, 40, 'Bigger! {S} arm higher'), arm(k, 'bend', 0, 30, 40, null, 'Straighten your {s} elbow'),
+      arm(flip(k), 'elev', 75, 108, 35, '{S} arm to shoulder height', '{S} arm a little lower'), arm(flip(k), 'bend', 0, 30, 40, null, 'Straighten your {s} elbow'), arm(flip(k), 'out', 0.75, 1, 0.5, 'Open your {s} arm wider')],
+    coach: { [k]: [[0.12, 1, 0], [0.1, 1, 0]], [flip(k)]: [[1, 0.02, 0], [1, 0.02, 0]] } })),
+  ...['R', 'L'].map(k => ({ id: 'archer' + k, belt: 1, cue: `${side('{S}', k)} arm wide, ${CS[flip(k)].name} hand on shoulder`, name: `Archer ${CS[k].name}`, say: `Stretch your ${CS[k].name} arm out wide. Put your ${CS[flip(k)].name} hand on its own shoulder, elbow out.`,
+    checks: [arm(k, 'elev', 75, 108, 35, '{S} arm to shoulder height', '{S} arm a little lower'), arm(k, 'bend', 0, 30, 40, null, 'Straighten your {s} elbow'), arm(k, 'out', 0.75, 1, 0.5, 'Open your {s} arm wider'),
+      arm(flip(k), 'own', 0, 0.45, 0.6, null, '{S} hand to your shoulder'), arm(flip(k), 'elev', 50, 115, 35, 'Lift your {s} elbow out', '{S} elbow a little lower')],
+    coach: { [k]: [[1, 0.02, 0], [1, 0.02, 0]], [flip(k)]: [[1, -0.35, 0.25], [-0.217, 0.13, -0.014]] } })),
   ...['R', 'L'].map(k => ({ id: 'jab' + k, belt: 1, cue: `${CS[k].name[0].toUpperCase() + CS[k].name.slice(1)} fist straight out`, name: `Jab ${CS[k].name}`, say: `Punch your ${CS[k].name} fist straight out in front. Keep the other hand up by your chin.`,
     checks: [arm(k, 'whole', 65, 115, 35, '{S} fist to shoulder height', '{S} fist a little lower'),
       arm(k, 'bend', 0, 35, 40, null, 'Punch all the way out'), arm(k, 'fwd', 0.7, 1, 0.5, 'Punch straight forward'),
@@ -2632,7 +2652,7 @@ const nearly = (lead, tip) => tip.includes('!') ? tip : lead + lc(tip), moveSay 
 // everything the coach can say. Each line has a clip in voice/, recorded from __class.lines(): record again after changing any wording
 const moveLines = mv => [moveSay(mv), ...mv.checks.flatMap(c => [c.lo, c.hi]).filter(Boolean).flatMap(t => [t, ...NEAR.map(n => nearly(n, t))])];
 const classLines = () => [WELCOME, ...LIVE_PRAISE, ...UNSEEN, MISSED, ...Object.values(DONE_SAY).flat(), 'Match the coach', ...NEAR.map(n => nearly(n, 'Match the coach')), 'Class complete.'];
-const allLines = () => [...new Set([...classLines(), ...MOVES.flatMap(moveLines), ...BELTS.slice(1).map((_, i) => beltSay(i + 1)), ...Array.from({ length: 211 }, (_, i) => pointsSay(i * 5)), EVERYONE, ...Object.values(SHOUT_SAY).flat(), ...gameLines()])];
+const allLines = () => [...new Set([...classLines(), ...MOVES.flatMap(moveLines), ...BELTS.slice(1).map((_, i) => beltSay(i + 1)), ...Array.from({ length: 211 }, (_, i) => pointsSay(i * 5)), EVERYONE, ...Object.values(SHOUT_SAY).flat(), ...gameLines(), ...partLines()])];
 
 /* ---------- thinking challenges: one short game in the middle of a class, moving and thinking at the same time ----------
    For people with Parkinson's and older people, often home alone, so: arms only (no steps, leans or turns), best sitting down, no rush, nothing is ever lost,
@@ -2649,7 +2669,7 @@ const ANIMALS = ['Dog', 'Horse', 'Rabbit', 'Elephant', 'Tiger'], THINGS = ['Tabl
 const GAME_YES = ['Yes! Now rest your arms', 'That’s it! Now rest your arms'], GAME_STILL = 'Well spotted. You stayed still', GAME_SLIP = 'That was the tricky one. Rest your arms';
 const GAME_HELPED = 'Good, you got there. Rest your arms', GAME_MISSED = 'Never mind. Here comes the next one', GAME_TURN = 'Now you, from the beginning', GAME_END = 'Good thinking. Back to the dance.';
 const GAME_ORDER = ['First move', 'Next move', 'Last move'];
-const LOOK_ALIKE = [['reach', 'clap'], ['shoulders', 'hug', 'cactus']]; // one can pass for the other, so never both in a memory game
+const LOOK_ALIKE = [['reach', 'clap', 'vee'], ['shoulders', 'hug', 'cactus']]; // one can pass for the other, so never both in a memory game
 const gameMoves = b => MOVES.filter(m => m.belt <= b && !/^(lean|twist)/.test(m.id)); // arms only
 const coachSays = mv => `Coach says, ${lc(mv.cue)}`;
 const gameLines = () => [GAME_SIT, GAMES.says.say, GAMES.word.say, ...Object.values(COUNT).map(n => GAMES.remember.say(n)), ...ANIMALS, ...THINGS, ...GAME_YES, GAME_STILL, GAME_SLIP, GAME_HELPED,
@@ -2727,6 +2747,55 @@ const game = {
   },
 };
 
+/* ---------- longer classes: 10, 20 or 30 minutes ----------
+   Breathe, warm up, then rounds of a few new moves followed by a dance made of them, a rest every other round, then cool down and breathe.
+   Besides moves, a class is made of parts, named by an id: 'breathe', 'water', or 'warm', 'flow' or 'cool' with the moves in them
+   ('flow.reach.wings.vee'). In a dance the coach goes from move to move on the beat and says each one; nobody is corrected.
+   Arms only in the dances: leans and turns come one at a time, with time to settle. */
+const MINUTES = [0, 10, 20, 30]; // 0 is the quick class of 6 moves
+const minutesName = m => m ? `${m} minutes` : 'Quick, 6 moves';
+const DANCES = { // step: at least this many seconds in each move
+  warm: { name: 'Warm-up', secs: 75, step: 5.8, say: ['Let’s warm up. Nice and slow, and make big shapes.'] },
+  flow: { name: 'Dance', secs: 60, step: 4.2, say: ['Now let’s dance. Follow me, one move after another.', 'Dance time! Put those moves together with me.', 'Let the music carry you. Follow along.'] },
+  cool: { name: 'Cool-down', secs: 60, step: 7, say: ['Time to cool down. Slow and gentle now.'] },
+};
+const BREATHE = 'Let’s breathe together. Slow and easy.', BREATH_IN = 'Breathe in, and lift your arms', BREATH_OUT = 'Breathe out, and bring them down';
+const WATER = 'Time for a rest. Sit down if you like, and have a sip of water.', WATER_OVER = 'Ready? Here we go again.', DANCED = ['Lovely dancing!', 'That was beautiful!', 'What a dancer!'];
+const LEAD_IN = 5, BREATH = 9, BREATHS = 4, END_SECS = 110; // seconds: the coach's words before a dance, one breath, how many breaths, cool-down and last breaths
+const partLines = () => [...Object.values(DANCES).flatMap(d => d.say), BREATHE, BREATH_IN, BREATH_OUT, WATER, WATER_OVER, ...DANCED];
+function itemOf(id) { // a move, or a part of a longer class
+  const mv = MOVES.find(m => m.id === id); if (mv) return mv;
+  if (id === 'breathe') return { id, kind: id, name: 'Breathing', secs: LEAD_IN + BREATH * BREATHS, lines: [BREATHE, BREATH_IN, BREATH_OUT] };
+  if (id === 'water') return { id, kind: id, name: 'Rest', secs: 30, lines: [WATER, WATER_OVER] };
+  const [kind, ...ids] = id.split('.'), d = DANCES[kind]; if (!d) return undefined;
+  const seq = ids.map(x => MOVES.find(m => m.id === x));
+  return { id, kind, dance: d, seq, name: d.name, secs: ids.length > 4 ? d.secs * 1.5 : d.secs, lines: [...d.say, ...DANCED, ...seq.map(m => m.cue)] };
+}
+// the same minutes, belt and seed always give the same class, so in a class with friends only those three are shared.
+// It is planned for the fastest dancers; nextItem goes to the cool-down when it is time
+function program(mins, belt, seed) {
+  let n = 0; const shuffle = a => a.map(x => [rnd(++n, seed % 997 + 1), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+  const units = pool => shuffle([...new Set(pool.map(m => m.id.replace(/[RL]$/, '')))]).map(k => pool.filter(m => m.id.replace(/[RL]$/, '') === k).map(m => m.id)); // left and right stay together
+  const pool = MOVES.filter(m => m.belt <= belt), arms = new Set(gameMoves(belt).map(m => m.id)), out = ['breathe', 'warm.welcome.wings.shoulders.vee'];
+  let deck = belt ? units(pool.filter(m => m.belt === belt)) : [], seen = [];
+  for (let k = 0, left = Math.ceil((mins * 60 - 200) / 85); k < left; k++) {
+    const now = []; while (now.length < 3) { if (!deck.length) deck = units(pool).sort((a, b) => a.some(x => now.includes(x)) - b.some(x => now.includes(x))); now.push(...deck.shift()); }
+    const learn = [...new Set(now)]; seen = [...new Set([...learn, ...seen])];
+    const mix = k % 3 === 2, dance = [...new Set([...learn.filter(x => arms.has(x)), ...shuffle(seen.filter(x => arms.has(x))), ...shuffle([...arms])])].slice(0, mix ? 6 : 4); // every third dance is a longer mix
+    out.push(...learn, 'flow.' + dance.join('.')); if (k % 2 && k < left - 1) out.push('water');
+  }
+  return [...out, 'cool.vee.wings.welcome.shoulders', 'breathe'];
+}
+const kindOf = id => /^(breathe|water|warm|flow|cool)\b/.exec(id)?.[0];
+// what comes after item i, when the class has been going for `el` seconds
+function nextItem(ids, i, el, mins) {
+  const cool = ids.findIndex(id => kindOf(id) === 'cool');
+  return mins && i + 1 < cool && kindOf(ids[i]) === 'flow' && el > mins * 60 - END_SECS - 60 ? cool : i + 1; // less than about half a round left
+}
+const gameNow = (ids, i, el, mins) => mins ? el > mins * 30 && kindOf(ids[i]) === 'flow' : i + 1 >= Math.min(3, ids.length); // halfway, after item i
+// a longer class has many more moves, so each earns less: 10, 20 and 30 minutes give about 1, 1.5 and 2 times a quick class with streaks
+const pointsFor = (pts, mins) => mins ? pts && Math.max(5, Math.round(pts * { 10: 0.5, 20: 0.3, 30: 0.25 }[mins] / 5) * 5) : pts;
+
 const JOIN_SECS = 1; // about how long the coach takes to get into a pose
 const lesson = {
   active: false, held: false, voice: true,
@@ -2736,7 +2805,7 @@ const lesson = {
     b.querySelector('path').setAttribute('d', on ? 'M5 3l12 7-12 7z' : 'M4 3h4v14H4zM12 3h4v14h-4z');
     if (on) coachVoice.stop(); this.render(true); this.fit();
   },
-  phase: 'idle', moves: [], results: [], i: 0, pt: 0, filt: new BodyFilter(), glide: new Glide(), av: null,
+  phase: 'idle', mins: 0, el: 0, moves: [], results: [], i: 0, pt: 0, filt: new BodyFilter(), glide: new Glide(), av: null,
   diff() {
     const b = beltOf(prog.pts), range = S.moveSize >= 2.5 ? 1.4 : S.moveSize >= 1.5 ? 1.2 : 1; // gentle movers get a little more room
     return { K: (1.5 - b * 0.1) * range, hold: +(1 + b * 0.2).toFixed(1), win: 10 - b * 0.4 };
@@ -2745,24 +2814,25 @@ const lesson = {
     const b = beltOf(prog.pts), pool = MOVES.filter(m => m.belt <= b), fresh = pool.filter(m => m.belt === b && b > 0);
     const order = [...fresh.sort(() => Math.random() - 0.5), ...pool.filter(m => !fresh.includes(m)).sort(() => Math.random() - 0.5)];
     this.moves = []; while (this.moves.length < 6) this.moves.push(...order.slice(0, 6 - this.moves.length));
-    if (params.has('moves')) this.moves = params.get('moves').split(',').map(id => MOVES.find(m => m.id === id)).filter(Boolean); // testing
+    this.mins = S.mins; if (this.mins) this.moves = program(this.mins, b, Math.floor(Math.random() * 1e6)).map(itemOf);
+    if (params.has('moves')) { this.mins = 0; this.moves = params.get('moves').split(',').map(itemOf).filter(Boolean); } // testing
     this.begin();
     this.go('intro');
     this.tip(b ? `Welcome back, ${BELTS[b].name} belt` : 'Move along with the coach. Move big.', 'say');
     this.say(WELCOME, true);
   },
   begin() { // fresh scores and the class screen, for this.moves
-    this.hold(false); Object.assign(this, { active: true, played: false, i: 0, results: [], streak: 0, earned: 0, startPts: prog.pts, d: this.diff() });
+    this.hold(false); Object.assign(this, { active: true, played: false, el: 0, i: 0, results: [], streak: 0, earned: 0, startPts: prog.pts, d: this.diff() });
     show($('coach')); show($('cTop')); show($('classEnd'), false); $('stage').classList.add('classmode');
     $('pip').classList.remove('big'); // the small camera view stays in the corner so you can check yourself; tap it to make it big
     requestAnimationFrame(frameStage);
-    if (this.voice) coachVoice.prepare([...classLines(), ...this.moves.flatMap(moveLines)]);
+    if (this.voice) coachVoice.prepare([...classLines(), ...this.moves.flatMap(m => m.lines || moveLines(m))]);
   },
   go(ph) {
     this.phase = ph; this.pt = 0; const mv = this.moves[this.i];
     if (ph === 'try') { // the coach takes the pose and explains it while you move along: there is no separate turn
       Object.assign(this, { tt: 0, clock: 0, told: false, nailed: false, holdRun: 0, best: 0, samples: [], lastTalk: 0, cur: null });
-      this.tip(mv.cue, 'say'); this.say(moveSay(mv), true);
+      if (mv.kind) this.partStart(mv); else { this.tip(mv.cue, 'say'); this.say(moveSay(mv), true); }
     }
     this.render(true);
   },
@@ -2776,7 +2846,52 @@ const lesson = {
     const now = performance.now(); if (!force && (coachVoice.busy || text === this.lastSaid && now - this.saidAt < 6000 || now - this.saidAt < 3000)) return; // tips never cut the coach off
     this.lastSaid = text; this.saidAt = now; coachVoice.say({ text, ...more });
   },
-  get showing() { return this.phase === 'try' ? this.moves[this.i] : this.phase === 'game' ? game.showing : null; }, // the move the coach is showing
+  // ---- parts of a longer class
+  partStart(p) {
+    Object.assign(this, { partT: 0, stepN: -1, hit: 0, hits: 0, asked: 0, lost: 0, off: (4 - stageBeat % 4) % 4 }); // dances change on the first beat of a bar
+    const line = p.dance ? pickOne(p.dance.say) : p.lines[0]; this.tip(line, 'say'); this.say(line, true);
+  },
+  get stepBeats() { const p = this.moves[this.i].dance; let n = 4; while (n * 60 / S.bpm < p.step) n += 4; return n; },
+  get partShowing() { // what the coach does
+    const p = this.moves[this.i]; if (p.dance) return this.stepN >= 0 ? p.seq[this.stepN % p.seq.length] : null;
+    const t = this.partT - LEAD_IN; if (p.kind !== 'breathe' || t < 0) return null;
+    const c = t % BREATH, up = c < 4 ? smooth01(c / 4) : 1 - smooth01((c - 4) / 5), a = 0.25 + up * 2.35, d = [Math.sin(a), -Math.cos(a), 0.05];
+    return { id: 'breathe', say: '', coach: { L: [d, d], R: [d, d] } };
+  },
+  part(dt, pkt) {
+    const p = this.moves[this.i], r = pkt ? scoreMove(this.partShowing?.checks ? this.partShowing : MOVES[0], pkt, this.d.K) : { s: null, tip: UNSEEN[0] };
+    this.lost = r.s == null ? this.lost + dt : 0; this.cur = p.dance && this.stepN >= 0 ? r.s : null;
+    const away = p.dance && this.lost > 3;
+    if (cls.active) this.partT = Math.max(this.partT, cls.pt); else if (!away) this.partT += dt; else this.el -= dt; // alone, a dance waits until you are back in view, and so does the time left
+    const t = this.partT;
+    if (p.dance) {
+      const len = this.stepBeats * 60 / S.bpm, n = Math.floor((t - LEAD_IN - this.off * 60 / S.bpm) / len), total = Math.max(p.seq.length, Math.round((p.secs - LEAD_IN) / len));
+      if (r.s >= 0.7) this.hit += dt;
+      if (n !== this.stepN && n >= 0) {
+        if (this.stepN >= 0) this.stepDone(); if (n >= total) return this.partDone();
+        this.stepN = n; const cue = p.seq[n % p.seq.length].cue; this.said1 = cue; this.tip(cue, 'say'); this.say(cue, true); this.render(true);
+      }
+      if (away) this.tip(r.tip, 'warn'); else if (this.stepN >= 0) this.tip(this.said1, this.hit > 0.5 ? 'good' : 'say');
+    } else if (t >= p.secs) return this.partDone();
+    else {
+      const k = Math.floor((t - LEAD_IN) / BREATH), n = p.kind === 'water' ? (t > p.secs - 5 ? 0 : -1) : t < LEAD_IN ? -1 : k * 2 + ((t - LEAD_IN) % BREATH >= 4);
+      if (n !== this.stepN && n >= 0) { this.stepN = n; const line = p.kind === 'water' ? WATER_OVER : n % 2 ? BREATH_OUT : BREATH_IN; this.tip(line, 'say'); this.say(line, true); }
+    }
+    this.render();
+  },
+  stepDone() { this.asked++; if (this.hit > 0.5) this.hits++; this.hit = 0; },
+  partDone(skipped) {
+    const p = this.moves[this.i]; let k = 'away', pts = 0;
+    if (p.dance && !skipped && this.asked) { // moving at all is worth something, and joining in with most of it is a star
+      const share = this.hits / this.asked; k = share >= 0.6 ? 'star' : 'go'; pts = 2 * pointsFor(GRADES.find(x => share >= x.min).pts, this.mins);
+      prog.pts += pts; this.earned += pts; saveProg(); this.results.push({ mv: p, g: `${this.hits} of ${this.asked}`, pts });
+      const line = pickOne(DANCED); this.tip(line, 'good'); this.say(line, true); toast(`${p.name} +${pts}`);
+    }
+    this.partPts = pts; if (cls.active) cls.finished(k);
+    this.go('result'); if (!pts && !cls.active) this.pt = 3; // nothing to show after a breath or a rest
+  },
+  get secsLeft() { return Math.max(0, this.mins * 60 - (cls.active ? (cls.st.el || 0) + cls.pt : this.el)); },
+  get showing() { return this.phase === 'try' ? (this.moves[this.i].kind ? this.partShowing : this.moves[this.i]) : this.phase === 'game' ? game.showing : null; }, // the move the coach is showing
   get posing() { return !!this.showing; },
   coachBody(beat, t) {
     const posing = this.posing, rest = posing ? null : restBody(t + 71, S.seated), P = posing ? coachPose(this.showing) : rest.P; // between moves the coach waits quietly
@@ -2788,7 +2903,7 @@ const lesson = {
     if (!this.active || this.phase === 'done') return;
     this.live = !!pkt;
     if (this.paused) return this.render(); // the class waits
-    this.pt += dt;
+    this.pt += dt; this.el += dt;
     const mv = this.moves[this.i], d = this.d;
     if (this.phase === 'game') { game.tick(dt, pkt); return this.render(); }
     if (cls.active && this.phase !== 'try') { // with friends, the class decides when to move on (cls.follow)
@@ -2798,16 +2913,17 @@ const lesson = {
     const said = !coachVoice.busy || this.pt > 14; // let the coach finish explaining
     if (this.phase === 'intro' && this.pt > 4 && said) return this.go('try');
     if (this.phase === 'result' && this.pt > 3.2) {
-      this.i++;
-      if (S.brain && !this.played && this.i >= Math.min(3, this.moves.length)) { // halfway: a thinking challenge, a different one each class
+      const ids = this.moves.map(m => m.id), due = gameNow(ids, this.i, this.el, this.mins); this.i = nextItem(ids, this.i, this.el, this.mins);
+      if (S.brain && !this.played && due) { // halfway: a thinking challenge, a different one each class
         this.played = true; return game.start(game.plan(game.pick(), beltOf(prog.pts), game.level));
       }
       return this.onward();
     }
     if (this.phase === 'gameover' && this.pt > 3 && said) return this.onward();
     if (this.phase !== 'try') return this.render();
+    if (mv.kind) return this.part(dt, pkt);
     const r = pkt ? scoreMove(mv, pkt, d.K) : { s: null, tip: UNSEEN[0] };
-    this.cur = r.s;
+    this.cur = r.s; if (r.s == null && !cls.active) this.el -= dt; // the time left waits while you are out of view
     if (!this.told && this.pt > 3 && said) { this.told = true; this.toldAt = this.pt; this.lastTalk = this.pt - 0.8; }
     // you are always a little behind the coach, so the first moments don't count, and the best stretch is what's graded
     if (r.s != null && this.pt > JOIN_SECS) { // the clock only runs while you are in view, and once the coach has finished explaining
@@ -2829,9 +2945,10 @@ const lesson = {
     this.render();
   },
   finish(score, lastTip) {
+    if (this.moves[this.i].kind) return this.partDone(this.skipping);
     const skipped = score == null, g = skipped ? { name: 'Skipped', pts: 0 } : GRADES.find(x => score >= x.min);
     this.streak = g.name === 'Perfect' ? this.streak + 1 : 0;
-    const bonus = this.streak > 1 ? Math.min(100, 25 * (this.streak - 1)) : 0, pts = g.pts + bonus;
+    const bonus = this.streak > 1 && !this.mins ? Math.min(100, 25 * (this.streak - 1)) : 0, pts = pointsFor(g.pts, this.mins) + bonus;
     prog.pts += pts; this.earned += pts; if (g.name === 'Perfect') prog.perfects++; prog.bestStreak = Math.max(prog.bestStreak, this.streak); saveProg();
     this.results.push({ mv: this.moves[this.i], g: g.name, pts });
     if (cls.active) cls.finished(skipped ? 'away' : score >= 0.75 ? 'star' : 'go');
@@ -2850,11 +2967,15 @@ const lesson = {
     $('ceBelt').innerHTML = beltSVG(after); $('ceBelt').classList.toggle('promo', up);
     $('ceHelp').textContent = up ? (after === 7 ? 'Black belt. You worked your way up from white. That takes real dedication.' : `New moves unlock at ${BELTS[after].name} belt, and the coach gets a little stricter.`)
       : bl.nx ? `${bl.nx.pts - prog.pts} more points to your ${bl.nx.name} belt.` : 'You are a black belt. Keep your moves sharp.';
-    $('ceList').innerHTML = this.results.map(r => `<li><span>${r.mv.name}</span><b class="g-${r.g.replace(' ', '')}">${r.g}</b><span>+${r.pts}</span></li>`).join('') +
+    const rows = []; for (const r of this.results) { // a longer class comes back to the same moves: one line each, with the best of them
+      const same = this.mins && rows.find(x => x.mv.name === r.mv.name), rank = g => GRADES.findIndex(x => x.name === g); if (!same) { rows.push({ ...r }); continue; }
+      same.pts += r.pts; if (r.mv.kind) { const [a, b] = [same.g, r.g].map(g => g.split(' of ').map(Number)); same.g = `${a[0] + b[0]} of ${a[1] + b[1]}`; } else if (rank(r.g) >= 0 && (rank(same.g) < 0 || rank(r.g) < rank(same.g))) same.g = r.g;
+    }
+    $('ceList').innerHTML = rows.map(r => `<li><span>${r.mv.name}</span><b class="g-${r.g.replace(' ', '')}">${r.g}</b><span>+${r.pts}</span></li>`).join('') +
       `<li class="tot"><span>This class</span><b>${this.results.filter(r => r.g === 'Perfect').length} perfect</b><span>+${this.earned}</span></li>`;
     $('ceBar').innerHTML = bl.html;
     show($('classEnd')); $('ceAgain').focus();
-    if (up) this.say(beltSay(after), true); else { const parts = ['Class complete.', pointsSay(this.earned)]; this.say(parts.join(' '), true, { parts }); }
+    if (up) this.say(beltSay(after), true); else { const parts = ['Class complete.', ...(this.earned <= 1050 ? [pointsSay(this.earned)] : [])]; this.say(parts.join(' '), true, { parts }); }
   },
   render(force) {
     const now = performance.now(); if (!force && now - (this.drawn || 0) < 100) return; this.drawn = now;
@@ -2865,7 +2986,11 @@ const lesson = {
       $('cPhase').textContent = this.paused ? (cls.active ? 'Resting' : 'Paused') : !on ? `+${game.pts}` : s?.mv ? `${game.log.length + 1} of ${game.total}` : s?.show ? 'Watch' : ''; return;
     }
     const mv = this.moves[this.i]; if (!mv) return; // no class yet
-    $('cName').textContent = this.phase === 'cheer' ? 'To the whole class' : this.phase === 'intro' ? `${BELTS[beltOf(prog.pts)].name} belt` : `${mv.name} · ${Math.min(this.i + 1, this.moves.length)} of ${this.moves.length}`;
+    $('cName').textContent = this.phase === 'cheer' ? 'To the whole class' : this.phase === 'intro' ? `${BELTS[beltOf(prog.pts)].name} belt` : this.mins ? `${mv.name} · ${this.secsLeft > 50 ? Math.round(this.secsLeft / 60) + ' min left' : 'nearly done'}` : `${mv.name} · ${Math.min(this.i + 1, this.moves.length)} of ${this.moves.length}`;
+    if (mv.kind && ['try', 'result'].includes(this.phase)) { // a part shows how far it has got
+      const on = this.phase === 'try', bar = $('cScore'); bar.classList.add('time'); bar.classList.toggle('hit', on && this.cur >= 0.7); bar.style.width = on ? Math.min(100, Math.round(100 * this.partT / mv.secs)) + '%' : '100%';
+      $('cPhase').textContent = this.paused ? (cls.active ? 'Resting' : 'Paused') : on ? '' : this.partPts ? `+${this.partPts}` : ''; return;
+    }
     const trying = this.phase === 'try', starting = this.phase === 'intro', bar = $('cScore');
     bar.style.width = trying && this.cur != null ? Math.round(this.cur * 100) + '%' : starting ? Math.min(100, Math.round(this.pt / (cls.active ? STEP_SECS.intro : 4) * 100)) + '%' : this.phase === 'result' ? '100%' : '0%';
     bar.classList.toggle('time', starting); bar.classList.toggle('hit', (trying && this.cur >= 0.9) || (this.phase === 'result' && this.results.at(-1)?.g === 'Perfect'));
@@ -2875,7 +3000,7 @@ const lesson = {
   },
   state() { return { phase: this.phase, i: this.i, move: this.moves[this.i]?.id, cur: this.cur, best: this.best, results: this.results.map(r => [r.mv.id, r.g, r.pts]), pts: prog.pts, belt: BELTS[beltOf(prog.pts)].name }; },
 };
-window.__class = { game,  rows: () => ({ ...cls.cost }), state: () => lesson.state(), group: () => cls.state(), skip: () => lesson.skip(), lines: () => allLines(), voice: coachVoice, moves: MOVES.map(m => m.id),
+window.__class = { game,  rows: () => ({ ...cls.cost }), program, nextItem, lesson, pose: mv => mv ? coachPose(mv) : restBody(0).P, state: () => lesson.state(), group: () => cls.state(), skip: () => lesson.skip(), lines: () => allLines(), voice: coachVoice, moves: MOVES.map(m => m.id),
   // self-check: every coach demo pose should pass its own move's checks
   cross: () => MOVES.map(a => [a.id, MOVES.map(mv => { const P = coachPose(a), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1.5).s.toFixed(2); }).join(' ')]),
   selfTest: () => MOVES.map(mv => { const P = coachPose(mv), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return [mv.id, +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1).s.toFixed(3)]; }) };
@@ -3121,7 +3246,7 @@ const cls = {
     if (m.t === 'p' && typeof m.c === 'string') { if (!/^[\w-]{231}$/.test(m.c)) return; m.w = unpackPose(m.c); }
     if (m.t === 'p') { if (Array.isArray(m.w) && m.w.length === 132 && nums(m.w) && Array.isArray(m.h) && m.h.length === 2 && nums(m.h) && (!m.s || (Array.isArray(m.s) && m.s.length === 3 && nums(m.s)))) { f.pkt = m; f.at = now; } }
     else if (m.t === 'me') f.me = { seated: !!m.seated, rest: !!m.rest, belt: Math.min(7, Math.max(0, m.belt | 0)), mem: Math.min(4, Math.max(2, m.mem | 0)), fin: String(m.fin), k: m.k }, f.far && f.sat !== f.me.seated && (f.sat = f.me.seated, this.props()), this.dress(f, m.look === undefined ? undefined : isPerson(m.look) ? m.look : 'neon');
-    else if (m.t === 'start') { if (this.leading) this.start(!!m.brain); }
+    else if (m.t === 'start') { if (this.leading) this.start(!!m.brain, MINUTES.includes(m.mins) ? m.mins : 0); }
     else if (m.t === 'say') this.said(m, from);
     else if (m.t === 'st') this.take(m, from);
     else if (m.t === 'help') help.friend(m, from);
@@ -3150,9 +3275,10 @@ const cls = {
     const st = this.st, ok = [m.run, m.step, m.i, m.pt].every(v => Number.isFinite(v) && v >= 0) && ['lobby', 'intro', 'watch', 'try', 'game', 'cheer', 'done'].includes(m.ph) && Array.isArray(m.moves);
     if (!ok) return;
     if (m.run > st.run || (m.run === st.run && m.step > st.step)) {
-      const moves = m.moves.filter(id => MOVES.some(x => x.id === id)).slice(0, 12); if (m.ph !== 'lobby' && !(m.i < moves.length) || m.ph === 'game' && !game.valid(m.game)) return;
+      const mins = MINUTES.includes(m.mins) && Number.isInteger(m.seed) && MOVES.some(x => x.belt <= m.belt) ? m.mins : 0; if (m.mins && !mins) return;
+      const moves = mins ? (m.run === st.run && st.mins ? st.moves : program(mins, m.belt, m.seed)) : m.moves.filter(id => MOVES.some(x => x.id === id)).slice(0, 12); if (m.ph !== 'lobby' && !(m.i < moves.length) || m.ph === 'game' && !game.valid(m.game)) return;
       const sh = m.shout, shout = sh && ['star', 'go'].includes(sh.k) && Number.isInteger(sh.n) && SHOUTS[sh.k][sh.n] ? { id: String(sh.id), k: sh.k, n: sh.n } : null;
-      this.st = { run: m.run, step: m.step, ph: m.ph === 'watch' ? 'try' : m.ph, i: m.i, moves, brain: !!m.brain, game: game.valid(m.game) ? m.game : null, shout, named: Array.isArray(m.named) ? m.named.map(String).slice(-120) : [] };
+      this.st = { run: m.run, step: m.step, ph: m.ph === 'watch' ? 'try' : m.ph, i: m.i, moves, brain: !!m.brain, mins, seed: m.seed, el: +m.el || 0, belt: m.belt, game: game.valid(m.game) ? m.game : null, shout, named: Array.isArray(m.named) ? m.named.map(String).slice(-120) : [] };
       this.t0 = performance.now() - m.pt * 1000; this.allDone = 0;
     }
     if (from === this.lead?.id && !this.leading && [80, 110, 128, 140].includes(m.bpm) && Number.isFinite(m.beat)) { // everyone moves to the leader's music
@@ -3171,21 +3297,22 @@ const cls = {
     if (this.list.length > 1) { this.link.send({ t: 'me', ...this.myStatus }); if (this.leading) this.sendSt(); }
     this.lobby(); this.tellPhone();
   },
-  sendSt() { this.link.send({ t: 'st', ...this.st, pt: +this.pt.toFixed(2), bpm: S.bpm, beat: music.beat() ?? stageBeat }); },
+  sendSt() { this.link.send({ t: 'st', ...this.st, moves: this.st.mins ? [] : this.st.moves, pt: +this.pt.toFixed(2), bpm: S.bpm, beat: music.beat() ?? stageBeat }); },
   tellPhone() { if (toPhone) toPhone({ cls: this.active ? { code: this.code, g: this.g, n: this.list.length, ph: this.st.ph, ready: !!this.me && !this.shut, joining: !!this.joining, names: this.list.filter(p => p.id !== this.me).slice(this.crowd ? -8 : 0).map(p => p.name), note: this.note || '' } : null }); },
   get pt() { return this.st.ph === 'lobby' ? 0 : (performance.now() - this.t0) / 1000; },
   get key() { return this.st.run + '.' + this.st.i + (this.st.ph === 'game' ? '.g' : ''); },
   finished(k) { this.mine = { fin: this.run + '.' + lesson.i + (lesson.phase === 'gameover' ? '.g' : ''), k }; this.tell(); },
-  start(brain = !!S.brain) { // anyone can press start; the leader's page does it, with moves that everyone's belt has unlocked. Whoever pressed it decides about the thinking challenge
-    if (this.active && this.me && !this.leading) return this.link.send({ t: 'start', brain });
+  start(brain = !!S.brain, mins = S.mins) { // anyone can press start; the leader's page does it, with moves that everyone's belt has unlocked. Whoever pressed it decides about the thinking challenge
+    if (this.active && this.me && !this.leading) return this.link.send({ t: 'start', brain, mins });
     if (!this.active || !this.me || !['lobby', 'done'].includes(this.st.ph)) return;
     const low = this.lowest, pool = MOVES.filter(m => m.belt <= low).map(m => m.id);
     let moves = []; while (moves.length < 6) moves.push(...[...pool].sort(() => Math.random() - 0.5).slice(0, 6 - moves.length));
-    if (params.has('moves')) moves = params.get('moves').split(',').filter(id => MOVES.some(m => m.id === id)); // testing
-    this.st = { ...this.fresh(), run: this.st.run + 1, ph: 'intro', moves, brain, named: this.st.named }; this.t0 = performance.now(); this.allDone = 0; this.tell();
+    if (params.has('moves')) moves = (mins = 0, params.get('moves').split(',').filter(id => MOVES.some(m => m.id === id))); // testing
+    const seed = Math.floor(Math.random() * 1e6); if (mins) moves = program(mins, low, seed); // each page works out the same class from these
+    this.st = { ...this.fresh(), run: this.st.run + 1, ph: 'intro', moves, brain, mins, seed, belt: low, named: this.st.named }; this.t0 = performance.now(); this.allDone = 0; this.tell();
   },
   get lowest() { return Math.min(beltOf(prog.pts), ...[...this.friends.values()].map(f => f.me.belt ?? 0)); },
-  move(ph, i = this.st.i, more) { this.st = { ...this.st, shout: null, ...more, step: this.st.step + 1, ph, i }; this.t0 = performance.now(); this.allDone = 0; this.tell(); },
+  move(ph, i = this.st.i, more) { this.st = { ...this.st, shout: null, ...more, el: Math.round((this.st.el || 0) + this.pt), step: this.st.step + 1, ph, i }; this.t0 = performance.now(); this.allDone = 0; this.tell(); },
   // the leader's page moves the class on. It runs on a timer, so it keeps going when their window is covered
   drive() {
     const now = performance.now(), nap = now - this.driven > 3000; this.driven = now;
@@ -3194,13 +3321,13 @@ const cls = {
     if (ph === 'try' || ph === 'game') {
       const all = this.everyone(), busy = all.filter(p => !p.rest), done = busy.filter(p => p.fin === this.key).length >= busy.length * (this.crowd ? 0.8 : 1); // a big class doesn't wait for the last few
       this.allDone = done ? this.allDone || now : 0;
-      if (this.allDone && now - this.allDone > 3000 && all.some(p => !p.rest) || this.pt > (ph === 'game' ? GAME_MAX : TRY_MAX)) { const sh = this.pickShout(all); if (sh) this.move('cheer', i, sh); else this.next(); }
+      if (this.allDone && now - this.allDone > 3000 && all.some(p => !p.rest) || this.pt > (ph === 'game' ? GAME_MAX : kindOf(moves[i]) ? itemOf(moves[i]).secs + 12 : TRY_MAX)) { const sh = this.pickShout(all); if (sh) this.move('cheer', i, sh); else this.next(); }
     } else if (this.pt > STEP_SECS[ph]) { if (ph === 'cheer') this.next(); else this.move('try'); }
   },
   next() {
-    const { i, moves, brain } = this.st;
-    if (brain && !this.st.game && i + 1 >= Math.min(3, moves.length)) return this.move('game', i, { game: game.plan(game.pick(), this.lowest, Math.min(game.level, ...[...this.friends.values()].map(f => f.me.mem || 2))) }); // as many to remember as suits everyone
-    if (this.st.i + 1 < this.st.moves.length) this.move('try', this.st.i + 1); else this.move('done');
+    const { i, moves, brain, mins } = this.st, el = (this.st.el || 0) + this.pt, n = nextItem(moves, i, el, mins);
+    if (brain && !this.st.game && gameNow(moves, i, el, mins)) return this.move('game', i, { game: game.plan(game.pick(), this.lowest, Math.min(game.level, ...[...this.friends.values()].map(f => f.me.mem || 2))) }); // as many to remember as suits everyone
+    if (n < moves.length) this.move('try', n); else this.move('done');
   },
   everyone() { return this.list.map(p => ({ id: p.id, ...(p.id === this.me ? this.myStatus : this.friends.get(p.id)?.me) })); },
   waiting() { return ['try', 'game'].includes(this.st.ph) && this.everyone().some(p => !p.rest && p.fin !== this.key); },
@@ -3221,7 +3348,7 @@ const cls = {
     if (ph === 'try' && this.run === run && lesson.active && lesson.i === i && ['try', 'result'].includes(lesson.phase)) return; // already on this move
     if (this.run !== run || !lesson.active) {
       if (ph === 'done') return; // came in after the end
-      this.run = run; lesson.moves = moves.map(id => MOVES.find(m => m.id === id)); lesson.begin(); this.lobby();
+      this.run = run; lesson.moves = moves.map(itemOf); lesson.mins = this.st.mins || 0; lesson.begin(); this.lobby();
     } else if (lesson.phase === 'try' && (ph !== 'try' || lesson.i !== i)) lesson.finish(lesson.tt > 1 ? lesson.best : null); // time is up
     else if (lesson.phase === 'game') game.finish(); // the class moves on
     lesson.i = i;
@@ -3269,6 +3396,7 @@ const cls = {
       if (big) { const li = document.createElement('li'); li.className = 'more'; li.textContent = `and ${n - some.length} more`; $('lbList').append(li); }
     }
     $('lbStatus').textContent = this.note || (ph !== 'lobby' && ph !== 'done' ? 'Joining the class…' : n > 1 ? 'Anyone can start the class.' : this.joining ? 'You\'re first. Wait here for your friend, or start now.' : 'Friends can also join after you start.');
+    show($('lbMins'), !!this.me && !this.shut && !this.note && (ph === 'lobby' || ph === 'done'));
     show($('lbStart'), !!this.me && !this.shut && !this.note && (ph === 'lobby' || ph === 'done'));
     if (isTV && was && !$('lbStart').classList.contains('hidden')) $('lbStart').focus();
     $('bpmSel').disabled = !lead;
@@ -3385,6 +3513,7 @@ async function goPhone(hello) {
   show($('home'), false); show($('phone'));
   // a scanned code opens this page without a tap, and iPhones can hold the camera back until there is one
   if (!hello || !hello.pick) return phoneDoor();
+  hello.mins = S.mins;
   if (S.brain) hello.brain = true; // same for the thinking game
   if (S.seated) hello.seated = true; // someone who turned Seated on stays seated on any screen
   const pre = (hello.screen || params.get('code') || '').toUpperCase(); $('codeIn').value = pre;
@@ -3406,7 +3535,7 @@ async function goPhone(hello) {
     const alone = !g.names.length; $('phWho').textContent = alone ? 'Your class is open' : g.n > 9 ? g.n + ' people are here' : 'Here with you: ' + g.names.join(', ');
     $('phTip').textContent = g.note || (!alone ? 'Tap Start, then stand the phone up facing you.' : g.joining ? 'You\'re first. Wait for your friend, or start now.' : 'Send friends your link. They can join any time, even after you start.');
     $('phShare').classList.toggle('main', alone && !g.joining); $('phStartClass').classList.toggle('main', !alone || g.joining); $('phStartClass').disabled = !g.ready || !!g.note;
-    $('phShare').onclick = () => shareClass($('phShare'), g.code, g.g); $('phStartClass').onclick = () => { conn?.send?.({ act: 'start' }); show($('phLobby'), false); };
+    $('phShare').onclick = () => shareClass($('phShare'), g.code, g.g); $('phStartClass').onclick = () => { conn?.send?.({ act: 'start', mins: S.mins }); show($('phLobby'), false); };
   };
   // comments: written here, shown on the big screen and to everyone in the class
   const sayIt = text => {
@@ -3493,10 +3622,11 @@ const QUESTIONS = [
   { key: 'look', title: 'Your dancer', opts: [...PEOPLE.map(p => ({ label: p.name, sub: p.sub, pic: `people/${p.id}.jpg`, v: p.id })), { label: 'Teal', sub: 'A simple figure', dot: 'var(--teal)', v: 'neon' }] },
   { key: 'bpm', title: 'Music', opts: [{ label: 'Calm', v: 80 }, { label: 'Groovy', v: 110 }, { label: 'Upbeat', v: 128 }, { label: 'Fast', v: 140 }] },
   { key: 'cues', title: 'Feel the beat', opts: [{ label: 'Sound', v: false }, { label: 'Sound and lights', v: true }] },
+  { key: 'mins', title: 'Class length', opts: MINUTES.map(m => ({ label: m ? `${m} min` : 'Quick', v: m })) },
   { key: 'brain', title: 'Thinking game in class', help: 'One short game. Best sitting down.', opts: [{ label: 'No thanks', v: false }, { label: 'Yes, add one', v: true }] },
 ];
 function runWelcome(done) {
-  const W = $('welcome'), draft = { look: S.look, bpm: S.bpm, cues: !!S.cues, brain: !!S.brain };
+  const W = $('welcome'), draft = { look: S.look, bpm: S.bpm, cues: !!S.cues, brain: !!S.brain, mins: S.mins };
   const extra = [...(hero ? [{ label: 'Me', dot: 'var(--orange)', sub: 'Your own face and hair', v: 'hero' }] : []), ...(AVATAR_SERVER && mine.av ? [{ label: 'My dancer', sub: 'Made from your photo', v: 'mine' }] : [])];
   $('wOpts').textContent = '';
   for (const q of QUESTIONS) {
@@ -3769,6 +3899,7 @@ function applySettings() {
   $('cueBtn').textContent = 'See the beat: ' + (S.cues ? 'on' : 'off'); $('cueBtn').setAttribute('aria-pressed', S.cues);
   $('kindSel').value = S.moveSize >= 2.5 ? '2.5' : S.moveSize >= 1.5 ? '1.5' : '1';
   $('brainBtn').textContent = 'Thinking challenge: ' + (S.brain ? 'on' : 'off'); $('brainBtn').setAttribute('aria-pressed', !!S.brain);
+  document.querySelectorAll('.minsSel').forEach(e => { e.value = String(S.mins); });
   $('ikBtn').textContent = 'Match my hands and feet: ' + (S.ik ? 'on' : 'off'); $('ikBtn').setAttribute('aria-pressed', S.ik); show($('ikBtn'), !!avatar && avatar !== neon);
   $('boostSel').value = String(S.boost); $('bpmSel').value = String(S.bpm); $('musicSel').value = String(S.musicVol);
   music.tempo(S.bpm);
@@ -3779,6 +3910,10 @@ function applySettings() {
 // on a big screen the phone has the same switch, and each tells the other, so the next class starts the way this one ended
 $('seatBtn').onclick = () => { S.seated = !S.seated; applySettings(); duo.sendMe(); toPhone?.({ seated: S.seated }); };
 $('kindSel').onchange = e => { S.moveSize = +e.target.value; applySettings(); if (lesson.active) lesson.d = lesson.diff(); };
+document.querySelectorAll('.minsSel').forEach(e => {
+  for (const m of MINUTES) { const o = document.createElement('option'); o.value = m; o.textContent = 'Class length: ' + minutesName(m); e.append(o); }
+  e.value = String(S.mins); e.onchange = () => { S.mins = +e.value; applySettings(); if (lesson.active) toast('Your next class will be this long'); };
+});
 $('brainBtn').onclick = () => { S.brain = !S.brain; applySettings(); if (S.brain) toast(cls.active ? 'On for the next class you start' : S.seated ? 'One short game, halfway through class' : 'One short game, halfway through. Best sitting down'); };
 $('cueBtn').onclick = () => { S.cues = !S.cues; applySettings(); };
 $('ikBtn').onclick = () => { S.ik = !S.ik; applySettings(); };

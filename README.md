@@ -27,7 +27,7 @@ The new first door, **Dance class**, is the start of a product for people with P
 3. **Coaches you like a teacher**, once it has finished explaining, every couple of seconds, about the one thing that's most off: "Raise your left arm up to shoulder height", "Straighten your right elbow", "Keep your left hand up by your chin", "Turn your chest further to the right". When you're close it says "Nearly!" or "Think big!". When it's right: "Yes! Hold it there", "Lovely shape, stay there".
 4. **Grades the move:** hold the shape for the hold time and you get **Perfect** (+100). Otherwise your best stretch counts as **Great** (+50), **Good** (+20) or **Nice try** (+5, effort always earns something). Perfects in a row add a streak bonus (+25, +50, up to +100). The result is shown, spoken, and given with one tip for next time.
 
-**Class screen layout:** the dancers stay in full view. Instructions run across the top in a full-width banner: a small label with the move name and "2 of 6", then the coach's instruction or tip in large text, always in full (it wraps to a second line instead of being cut off). The bottom strip only has the countdown and progress bar, **Pause** and **Settings**. There are no progress dots or beat dots during a class. The small camera view sits in the bottom-right corner, and the 3D camera frames both dancers in the space that's left: above the camera view on an upright phone, beside it on a sideways phone. On a sideways phone the camera also moves closer so the dancers stay big.
+**Class screen layout:** the dancers stay in full view. Instructions run across the top in a full-width banner: a small label with the move name and "2 of 6" (or the minutes left), then the coach's instruction or tip in large text, always in full (it wraps to a second line instead of being cut off). The bottom strip only has the countdown and progress bar, **Pause** and **Settings**. There are no progress dots or beat dots during a class. The small camera view sits in the bottom-right corner, and the 3D camera frames both dancers in the space that's left: above the camera view on an upright phone, beside it on a sideways phone. On a sideways phone the camera also moves closer so the dancers stay big.
 
 **Look:** warm beige with a soft paper-like grain, teal for buttons and "yes", orange for the coach and highlights (always with dark text on it). The grain is drawn by the page itself. The colours are at the top of the styles in `index.html`.
 
@@ -37,14 +37,18 @@ The new first door, **Dance class**, is the start of a product for people with P
 
 **Pause:** the **Pause** button (key **P**) sits next to Settings throughout a class. The move, the clock and the coach's voice wait until you tap **Continue**.
 
-A class is 6 moves (about 1 to 2 minutes). At the end you see each move's grade, the points earned, and your progress to the next belt.
+**Class length:** 10 minutes unless you pick another: **Quick** (6 moves, 1 to 2 minutes), 10, 20 or 30 minutes. Choose it on the opening page, in Settings, or in the waiting room of a class with friends (whoever starts the class decides). A longer class is a warm-up (slow breathing and an easy routine), then rounds of new moves followed by a **Dance** that strings together the moves you just learned, a rest with water every so often, and a cool-down with breathing. The top line shows the minutes left. It ends within a minute or two of the time you picked.
+
+How it works: `program(mins, belt, seed)` in `index.html` builds the list of parts, and always builds the same one from the same three values. In a class with friends only those three values are sent, so the messages stay small and the room server did not change. The class goes to the cool-down when time is nearly up, however far it has got. Alone, the clock waits while you are paused or out of view. Moves in longer classes give fewer points each (half at 10 minutes, 0.3 at 20, 0.25 at 30) and there is no streak bonus, so belts are not handed out too fast.
+
+At the end you see each move's grade, the points earned, and your progress to the next belt.
 
 **Belts:** points add up across classes (saved in that browser only). White 0 → Yellow 400 → Orange 1,000 → Green 2,000 → Blue 3,500 → Purple 5,500 → Brown 8,000 → Black 11,000. Earning a belt gets a ceremony screen. Each belt unlocks new moves and makes the coach a little stricter: a smaller margin for "perfect", a longer hold (1 s at white up to 2.4 s at black) and a shorter time to get there. At a steady pace, black belt takes roughly 30 to 50 classes.
 
 | Belt | Moves added |
 |---|---|
-| White | Reach for the sky, Open wings, Hands on shoulders, Clap up high |
-| Yellow | Jab right, Jab left, Double punch (boxing moves, in the spirit of Rock Steady Boxing) |
+| White | Reach for the sky, Open wings, Hands on shoulders, Clap up high, Big V, Big welcome, Clock arms right / left |
+| Yellow | Archer right / left, Jab right, Jab left, Double punch (boxing moves, in the spirit of Rock Steady Boxing) |
 | Orange | Disco point right / left, Give yourself a hug |
 | Green | Cactus arms |
 | Blue | Side stretch right / left |
@@ -61,7 +65,7 @@ This is a fitness and fun product, not a medical one. A real launch should say s
 
 **Limits:** the coach judges shapes you hold, not rhythm or flow yet. Depth is estimated, so the punch and twist moves (which depend on forward/back) are judged more loosely. Points live in one browser. Accounts would be needed to carry belts between devices or show progress to a class leader or therapist.
 
-**Testing hooks:** `?mode=class&test=mimic` makes the test dancer copy the coach, so every move should score Perfect. Add `&lag=3` to start each move 3 seconds behind the coach. `&test=fake` uses a random dancer and shows the critiques. `&moves=reach,jabR` picks the moves. `&pts=380` starts with that many points. `window.__class.selfTest()` checks that each coach pose passes its own move, and `window.__class.cross()` shows how each pose scores against every other move (nothing scores Perfect on the wrong move; the closest is 0.87).
+**Testing hooks:** `?mode=class&test=mimic` makes the test dancer copy the coach, so every move should score Perfect. Add `&lag=3` to start each move 3 seconds behind the coach. `&test=fake` uses a random dancer and shows the critiques. `&moves=reach,jabR` picks the moves. `&pts=380` starts with that many points. `window.__class.selfTest()` checks that each coach pose passes its own move, and `window.__class.cross()` shows how each pose scores against every other move (nothing scores Perfect on the wrong move; the closest is 0.88). `&mins=0`, `10`, `20` or `30` sets the class length (0 is Quick), and `window.__class.program(20, 0, 1)` lists the parts of a class.
 
 ### Thinking challenges (moving and thinking at once)
 
