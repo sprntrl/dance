@@ -87,6 +87,7 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #pip.big #pipHint{display:none}
 #stage.classmode #pip:not(.big){top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 70px);height:min(15vh,110px);width:auto}
 #join{position:fixed;top:50%;right:clamp(16px,5vw,64px);transform:translateY(-50%);width:min(340px,90vw);padding:24px;border-radius:24px;background:#fbf7f0fa;border:1px solid var(--line);text-align:center;backdrop-filter:blur(8px)}
+#join h2{font-size:25px;line-height:1.15}
 #join .code{font-family:'Barlow Semi Condensed',sans-serif;font-size:44px;letter-spacing:.12em;color:var(--teal);margin:6px 0}
 #join .qr{background:#fff;border-radius:14px;padding:10px;width:200px;height:200px;margin:12px auto}
 #join .qr svg{width:100%;height:100%}
@@ -230,13 +231,13 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #phLobby h3{margin:0;font-size:22px}#phLobby p{margin:4px 0 12px;font-size:17px;color:var(--dim)}
 #phLobby .row{display:flex;gap:10px}#phLobby .row button{flex:1;min-height:56px;font-size:18px;font-weight:600}
 #phone #phLobby button.main{background:var(--teal);color:#fff;border:0}
-#cdJoinForm{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
-#cdJoinForm .field{flex:1 1 200px;margin:0}#cdJoinForm button{min-height:56px;padding:10px 26px;background:var(--orange);border:0;font-weight:600}
+.bigpick{display:block;width:100%;min-height:84px;margin:0 0 12px;padding:14px 20px;border-radius:16px;border:2px solid var(--teal);color:var(--teal);font-size:23px;font-weight:600;text-align:center}
+.bigpick.main{background:var(--teal);color:#fff}.bigpick small,#home .go small{display:block;font-size:16px;font-weight:400}
+#cdPc{display:block;color:var(--dim)}
 .picks{display:grid;gap:8px;margin:0 0 18px;padding:0;border:0;text-align:left}
 .picks label{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border-radius:14px;border:1px solid var(--edge);background:var(--card);font-weight:600;font-size:19px}
-.picks input,.seatpick input{width:22px;height:22px;min-height:0;margin:0;flex:0 0 auto;accent-color:var(--teal)}
+.picks input{width:22px;height:22px;min-height:0;margin:0;flex:0 0 auto;accent-color:var(--teal)}
 .picks label.on{background:#d5e5e0;border-color:var(--teal)}
-.seatpick{display:flex;align-items:center;gap:12px;min-height:48px;margin:0 0 18px;font-size:18px;text-align:left}
 
 /* welcome check-in */
 #welcome{position:fixed;top:0;right:0;bottom:0;left:0;z-index:8;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);
@@ -288,9 +289,6 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #phoneTop{position:fixed;top:0;left:0;right:0;padding:16px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(#000c,transparent)}
 #phoneBottom{position:fixed;left:0;right:0;bottom:0;padding:16px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;background:linear-gradient(transparent,#000c)}
 #phoneStatus{font-weight:600;font-size:20px;line-height:1.35}
-#phoneStart{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2;display:grid;place-items:center;padding:24px;text-align:center;overflow:auto;background:var(--grain),var(--bg);color:var(--ink)}
-#phoneStart>div{width:min(420px,100%)}
-#phoneStart h2{font-size:34px;line-height:1.1;margin-bottom:12px}#phoneStart p{color:var(--dim);font-size:19px;max-width:32ch;margin:0 auto 24px}#phone #phoneStart .bigbtn{color:#fff}
 #codeForm{display:flex;gap:8px}
 #codeForm input{flex:1;text-transform:uppercase;letter-spacing:.15em}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -347,7 +345,8 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
 #home .lede{margin:0;font-size:21px;line-height:1.4;color:var(--dim);max-width:36ch}
 #home .go{min-height:64px;padding:14px 34px;border:0;border-radius:16px;background:var(--teal);color:#fff;font-size:23px;font-weight:600}
 #home .go:hover{background:#185a57}
-#home .gos{display:flex;flex-wrap:wrap;gap:12px}
+#home .gos{display:flex;flex-wrap:wrap;gap:12px;align-self:stretch}#home .go{flex:1 1 220px}#home button.textbtn:not(.go){background:none;font-size:19px;margin-right:16px}#home .hero .small{margin:0}
+#more{display:flex;flex-direction:column;gap:20px}#more p{margin:0}
 #home .go.second{background:var(--card);color:var(--teal);border:2px solid var(--teal)}#home .go.second:hover{background:#d5e5e0}
 #home h2{font-size:30px}
 .ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
@@ -405,12 +404,13 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
 /* on a TV: big targets, a focus ring you can see from the sofa, and only the door that works without a camera */
 .tv button:focus,.tv select:focus{outline:6px solid var(--orange)!important;outline-offset:4px}
 .tv #home .in{min-height:80vh;justify-content:center}
-.tv #home h2,.tv .ways,.tv #roomForm,.tv #home .go.second{display:none}
+.tv .ways,.tv #roomForm,.tv #home .go.second{display:none}
 .tv #home .go{font-size:32px;min-height:84px;padding:18px 44px}
 .tv #home .lede{font-size:28px}
 .tv #homeBelt{display:none}.tv #home .note{font-size:22px}
 .tv #chip,.tv #hud button{font-size:18px}
-.tv #join .qr{width:240px;height:240px}.tv #join p{font-size:17px}
+.tv #join{width:400px}.tv #join h2{font-size:32px}.tv #join .qr{width:270px;height:270px}.tv #join p{font-size:19px}
+.tv #join:not(.hidden)~#hud #back{display:none} /* already at the start: there is nowhere to go back to */
 #oops{position:fixed;z-index:99;left:5vw;right:5vw;bottom:5vh;padding:24px 32px;border-radius:20px;background:#2e2a25;color:#fff;font-size:26px;line-height:1.35;overflow-wrap:anywhere}
 #oops small{display:block;margin-top:10px;font-size:18px;color:#e9ddcb}
 </style>
@@ -447,12 +447,14 @@ if (window.__isTV) {
 <body>
 
 <section id="home"><div class="in">
-  <header><div class="logo">GoGoGo</div><span><button id="heroHome">Put yourself in</button> <button id="makeHome" class="hidden">Make a dancer from your photo</button></span></header>
+  <header><div class="logo">GoGoGo</div></header>
   <div class="hero">
     <div>
-      <h1><span>Move</span> the way you&nbsp;move</h1>
-      <p class="lede">Sit or stand, big or small. A dancer on screen follows you, and a coach keeps you company.</p>
-      <div class="gos"><button class="go" id="mainGo" data-go="class">Start a class</button><button class="go second" data-go="friends">Class with friends</button></div>
+      <h1>How do you want to move&nbsp;today?</h1>
+      <p class="lede">A dancer on screen follows you, and a coach keeps you company.</p>
+      <div class="gos"><button class="go" data-go="friends">With friends<small>Same class, each at home</small></button><button class="go second" data-go="class">On my own<small>Just you and the coach</small></button></div>
+      <div class="small"><button class="textbtn" id="codeOpen" aria-expanded="false" aria-controls="roomForm">I have a code</button> <button class="textbtn" id="moreOpen" aria-expanded="false" aria-controls="more">More</button></div>
+      <form id="roomForm" class="hidden"><label for="roomIn">Type the code from your TV or your friend</label><input id="roomIn" maxlength="7" autocomplete="off"><button>Go</button><p class="err" id="roomErr" role="alert"></p></form>
       <div id="homeBelt"></div>
     </div>
     <svg viewBox="0 0 640 440" role="img" aria-label="A sunny workout studio. A teal figure sits on a chair with arms open wide, next to an orange coach doing the same move standing up.">
@@ -476,14 +478,17 @@ if (window.__isTV) {
 <path d="M22 344H66L60 398H28Z" fill="#C9743F"/><g fill="none" stroke="#4E8A72" stroke-width="10" stroke-linecap="round"><path d="M44 342V268M44 330Q20 312 16 282M44 326Q70 306 74 274M44 300Q30 278 32 252"/></g>
 </svg>
   </div>
-  <h2>Other ways to join in</h2>
+  <div id="more" class="hidden">
+  <h2>More</h2>
   <div class="ways">
     <button data-go="screen"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="34" height="23" rx="3"/><path d="M13 35h14M16 18l4-4 4 4M20 14v9"/></svg><b>Use this as the big screen</b>For a TV or computer. Your phone is the camera.</button>
-    <button data-go="phone"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="11" y="3" width="18" height="34" rx="4"/><circle cx="20" cy="17" r="4.5"/><path d="M18 32h4"/></svg><b>Use this phone as the camera</b>Type the code from the big screen. No video is sent.</button>
     <button data-go="local"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="32" height="21" rx="3"/><path d="M14 34h12M20 28v6"/></svg><b>Move on this screen</b>Free movement, no coach. Uses this device's camera.</button>
     <button data-go="duo"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="12" r="5"/><circle cx="27" cy="12" r="5"/><path d="M4 33c0-8 4-12 9-12s7 3 7 6c0-3 2-6 7-6s9 4 9 12"/></svg><b>Move with a friend</b>Two homes, one studio. They never see your camera.</button>
+    <button id="heroHome"><b></b>Your own face and hair on a dancer.</button>
+    <button id="makeHome" class="hidden"><b></b>From a full-body photo.</button>
   </div>
-  <form id="roomForm"><label for="roomIn">Got a code from a friend?</label><input id="roomIn" maxlength="6" placeholder="Code" autocomplete="off"><button>Join them</button></form>
+  <p class="small" id="newLink">Your invite link stays the same every time. <button type="button" id="cdNew" class="textbtn">Make a new link</button></p>
+  </div>
   <p class="note" id="fileNote"></p>
 </div></section>
 
@@ -497,22 +502,27 @@ if (window.__isTV) {
 
 <section id="cdoor" class="hidden">
   <form class="wbox" id="cdForm">
-    <h2 id="cdTitle">Class with friends</h2>
+    <h2 id="cdTitle"></h2>
     <p id="cdHelp"></p>
-    <label class="field">Your name in class<input id="cdName" maxlength="14" autocomplete="nickname"><small>Everyone in the class sees this. A nickname is fine.</small></label>
-    <label class="seatpick"><input type="checkbox" id="cdSeat">I'll be sitting down</label>
-    <fieldset class="picks" id="cdWhere"><legend>Where will you watch?</legend>
-      <label><input type="radio" name="where" value="here"><span id="cdHere"></span></label>
+    <div id="cdPick" class="hidden">
+      <button type="button" class="bigpick main" id="pkFriends">With friends<small>Same class, each at home</small></button>
+      <button type="button" class="bigpick" id="pkSolo">On my own<small>Just you and the coach</small></button>
+      <p class="small"><button type="button" class="textbtn" id="pkCode">I have a code</button> <button type="button" class="textbtn" id="pkFree">Just dance, no coach</button></p>
+    </div>
+    <label class="field codef hidden" id="cdCodeRow">Your friend's class code<input id="cdCode" maxlength="6" autocomplete="off"></label>
+    <label class="field hidden" id="cdNameRow">Your name<input id="cdName" maxlength="14" autocomplete="nickname"><small>Everyone in the class sees this. A nickname is fine.</small></label>
+    <fieldset class="picks hidden" id="cdWhere"><legend>Where will you watch?</legend>
       <label><input type="radio" name="where" value="two"><span id="cdTwo"></span></label>
+      <label><input type="radio" name="where" value="here"><span id="cdHere"></span></label>
     </fieldset>
     <div id="cdSteps" class="hidden">
-      <ol><li>On the TV or computer, open <b id="cdUrl"></b></li><li>Choose <b>Use this as the big screen</b></li><li>Type its code below</li></ol>
-      <label class="field codef">Code on the big screen<input id="cdScreen" maxlength="5" autocomplete="off"></label>
+      <ol><li>On the TV or computer, open <b id="cdUrl"></b><span id="cdPc">On a computer, then choose <b>More</b> and <b>Use this as the big screen</b>.</span></li><li>Point this phone's camera at the code you see there</li></ol>
+      <label class="field codef">Or type the code<input id="cdScreen" maxlength="5" autocomplete="off"></label>
     </div>
     <p class="err" id="cdErr" role="alert"></p>
     <button class="bigbtn" id="cdGo"></button>
-    <p id="cdSame" class="small">Your invite link stays the same every time. <button type="button" id="cdNew" class="textbtn">Make a new link</button></p>
-    <div id="cdJoinForm"><label class="field codef">Got a class code from a friend?<input id="cdCode" maxlength="6" autocomplete="off" placeholder="6 characters"></label><button type="button" id="cdJoin">Join them</button></div>
+    <p class="small hidden" id="cdOther"><button type="button" class="textbtn" id="cdElse">Do something else</button></p>
+    <p class="small hidden" id="cdContact"><button type="button" class="textbtn helpset">Choose your emergency contact</button></p>
     <div class="wnav"><button type="button" id="cdBack">← Home</button></div>
   </form>
 </section>
@@ -565,10 +575,11 @@ if (window.__isTV) {
   <div id="pip" class="hidden" title="Tap to make the camera view bigger"><video id="vid" playsinline muted></video><canvas id="ov"></canvas><span id="pipHint">tap</span><div id="pipInfo"></div></div>
   <div id="guide" class="guide" role="status"><div class="parts"></div><div class="msg">Looking for you…</div></div>
   <div id="join" class="hidden">
-    <p>Scan with your phone or open this page on it and choose <b>Use this phone</b></p>
+    <h2>Scan with your phone to begin</h2>
     <div class="qr" id="qr"></div>
     <div class="code" id="code">-----</div>
-    <p id="joinNote">Your dancer is ready and waiting. Connect a phone to start.</p>
+    <p id="joinHow">Or open this page on your phone, tap <b>I have a code</b> and type this.</p>
+    <p id="joinNote" role="status"></p>
   </div>
   <div id="duoPanel" class="hidden" role="status" aria-live="polite">
     <button class="x" id="duoHide" aria-label="Hide">Hide</button>
@@ -577,7 +588,7 @@ if (window.__isTV) {
       <p>Send your friend this link by text, email or WhatsApp. When they open it, they appear next to you.</p>
       <div class="linkrow"><input id="duoLink" readonly aria-label="Invite link"><button id="duoCopy">Copy</button></div>
       <div class="row"><button id="duoShare" class="hidden">Share…</button></div>
-      <p>Or read them this code to type on the GoGoGo page:</p>
+      <p>Or read them this code. On the GoGoGo page they tap <b>I have a code</b>:</p>
       <div class="bigcode" id="duoCode">-----</div>
     </div>
     <div class="status" id="duoStatus">Connecting…</div>
@@ -707,22 +718,6 @@ if (window.__isTV) {
     <div id="pguide" class="guide" role="status"><div class="parts"></div><div class="msg">Looking for you…</div></div>
     <form id="codeForm"><input id="codeIn" maxlength="5" placeholder="CODE" autocomplete="off" aria-label="Screen code"><button>Connect</button></form>
   </div>
-  <div id="phoneStart" class="hidden"><div>
-    <h2>This phone is the camera</h2>
-    <p id="phHelp">Choose what to do on the big screen. Your picture stays on this phone.</p>
-    <fieldset class="picks" id="phPicks" aria-label="What to do on the big screen">
-      <label><input type="radio" name="pick" value="solo">Class on my own</label>
-      <label class="online"><input type="radio" name="pick" value="new">Class with friends</label>
-      <label class="online"><input type="radio" name="pick" value="join">Join a friend's class</label>
-      <label><input type="radio" name="pick" value="free">Just dance, no coach</label>
-    </fieldset>
-    <label class="field codef hidden" id="phCodeRow">Class code<input id="phCode" maxlength="6" autocomplete="off"></label>
-    <label class="field hidden" id="phNameRow">Your name in class<input id="phName" maxlength="14" autocomplete="nickname"><small>Everyone in the class sees this. A nickname is fine.</small></label>
-    <label class="seatpick" id="phSeatRow"><input type="checkbox" id="phSeat">I'll be sitting down</label>
-    <p class="err" id="phErr" role="alert"></p>
-    <button class="bigbtn" id="phoneGo">Start camera</button>
-    <p class="small"><button class="textbtn helpset">Choose your emergency contact</button></p>
-  </div></div>
   <div id="phoneBottom">
     <div id="phChat" class="hidden">
       <div id="phSaid" role="log" aria-label="Class chat"></div>
@@ -736,6 +731,7 @@ if (window.__isTV) {
     <button id="pback">← Home</button>
     <button id="fitPhone" class="hidden" aria-pressed="false">Fit my whole body: off</button>
     <button id="flipCam">Switch camera</button>
+    <button id="seatPhone" aria-pressed="false">Seated: off</button>
   </div>
 </section>
 
@@ -2251,7 +2247,7 @@ let preset = null; // what was already chosen on this computer, for when the pho
 function goScreen(want) {
   preset = want && want.pick ? { ...want, n: 'preset' } : null;
   sourceLabel = 'waiting for a phone';
-  toPhone = () => {}; startStage(); show($('join')); show($('classBtn'));
+  toPhone = () => {}; startStage(); show($('join'));
   openScreenRoom();
 }
 let toPhone = null, asked = null; // toPhone: on a big screen, how to reach the phone that is its camera
@@ -2265,13 +2261,13 @@ function phoneAsks(h) {
   else if ((h.pick === 'new' || (h.pick === 'join' && code)) && ROOM_SERVER) { if (cls.active && (!code || cls.code === code)) return cls.tellPhone(); cls.leave(); cls.open(code || newCode(6), String(h.name || ''), h.pick === 'join', h.g); }
 }
 function openScreenRoom() {
-  const code = newCode(), note = $('joinNote'), WAITING = 'Your dancer is ready and waiting. Connect a phone to start.';
+  const code = newCode(), note = $('joinNote'), WAITING = '';
   $('code').textContent = code;
   const joinUrl = location.origin + location.pathname + '?mode=phone&code=' + code + (preset ? '&set=1' : isClassCode(invitedTo) ? '&class=' + invitedTo + '&g=' + groupOf(invitedTo) : '') + keepTest(); // set=1: nothing left to ask on the phone
   if (location.protocol === 'https:' && window.qrcode) {
     const qr = qrcode(0, 'M'); qr.addData(joinUrl); qr.make(); $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-  } else { show($('qr'), false); note.textContent = 'On the phone, open the hosted copy of this page, tap Use this phone, and type this code.'; }
-  const receive = d => { if (d && d.hello) phoneAsks(d.hello); else if (d && d.help) help.hear(d.help); else if (d && d.act === 'start') cls.start(); else if (d && typeof d.say === 'string') cls.say(d.say); else if (d && d.ear) cls.ear(d.ear); else if (d && d.heroPart) heroMail.receive(d.heroPart); else if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { sourceLabel = 'from phone'; latest = d; latestAt = performance.now(); cls.sendPose(d); } };
+  } else { show($('qr'), false); note.textContent = 'On the phone, open the hosted copy of this page, tap I have a code, and type this one.'; }
+  const receive = d => { if (d && d.hello) phoneAsks(d.hello); else if (d && typeof d.seated === 'boolean') { S.seated = d.seated; applySettings(); } else if (d && d.help) help.hear(d.help); else if (d && d.act === 'start') cls.start(); else if (d && typeof d.say === 'string') cls.say(d.say); else if (d && d.ear) cls.ear(d.ear); else if (d && d.heroPart) heroMail.receive(d.heroPart); else if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { sourceLabel = 'from phone'; latest = d; latestAt = performance.now(); cls.sendPose(d); } };
   const arrived = () => { sourceLabel = 'phone connected, step into its view'; show($('join'), false); };
   if (ROOM_SERVER) {
     let had = false;
@@ -3136,69 +3132,83 @@ async function goFriends(code, name, joining) {
   setCoach();
   if (await goLocal(pkt => cls.sendPose(pkt))) cls.open(code, name, joining);
 }
-// one page to get into a class with friends, for whoever starts it and whoever is invited. invited = the code from a link
-function classDoor(invited) {
-  if (invited && invited === myCode()) invited = null; // your own link, or a reload
-  const from = invitedBy();
-  show($('home'), false); show($('cdoor')); $('cdName').value = saidName(); $('cdSeat').checked = S.seated;
-  $('cdTitle').textContent = !invited ? 'Class with friends' : from ? `${from} invited you to a class` : 'You\'re invited to a class';
-  $('cdHelp').textContent = 'Everyone moves with one coach, each in their own home. Friends see your dancer and your name, never your camera.';
-  $('cdHere').textContent = isMobile ? 'On this phone' : 'On this computer, using its camera'; $('cdTwo').textContent = isMobile ? 'On a TV or computer (easier to see)' : 'On this computer, using my phone as the camera';
-  $('cdUrl').textContent = location.host + location.pathname.replace(/(index\.html)?$/, '').replace(/\/$/, '');
-  show($('cdJoinForm'), !invited); show($('cdSame'), !invited);
-  if (invited) { try { localStorage.setItem('gogogo-class', JSON.stringify({ code: invited, g: groupOf(invited), at: Date.now() })); } catch (e) {} } // so the phone can offer it when it scans a big screen
-  const radios = [...document.querySelectorAll('#cdWhere input')], two = () => radios[1].checked; let where = 'here'; try { where = localStorage.getItem('gogogo-where') || where; } catch (e) {}
-  const draw = () => { radios.forEach(x => x.parentElement.classList.toggle('on', x.checked)); show($('cdSteps'), isMobile && two()); $('cdGo').textContent = isMobile && two() ? 'Connect' : invited ? 'Join the class' : 'Open my class'; };
-  radios.forEach(x => { x.checked = x.value === where; x.onchange = draw; }); draw();
-  const oops = (msg, el) => { $('cdErr').textContent = msg; el.focus(); };
-  const go = (code, joining) => {
-    const name = $('cdName').value.trim(), screen = $('cdScreen').value.trim().toUpperCase(); if (!name) return oops('Type your name first.', $('cdName'));
-    if (isMobile && two() && !/^[A-Z0-9]{5}$/.test(screen)) return oops('Type the 5-letter code from the big screen.', $('cdScreen'));
-    keepName(name); try { localStorage.setItem('gogogo-where', two() ? 'two' : 'here'); } catch (e) {}
-    S.seated = $('cdSeat').checked; applySettings(); show($('cdoor'), false);
-    const want = { pick: joining ? 'join' : 'new', code, g: groupOf(code), name, seated: S.seated };
-    if (isMobile && two()) return goPhone({ ...want, n: newCode(8), screen });
-    music.unlock(); history.replaceState(null, '', '?class=' + code + '&g=' + groupOf(code) + keepTest());
-    if (two()) goScreen(want); else goFriends(code, name, joining);
+// The way into a class, the same for whoever starts it and whoever is invited, one question at a time.
+// d.kind: new (your class), join (a friend's), solo or free. d.tv: the big screen this phone is already connected to by its code
+// A phone keeps what was chosen (the plan) while you turn on the TV, because scanning the TV's code opens the page again
+const keepJSON = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify({ ...v, at: Date.now() })) : localStorage.removeItem(k); } catch (e) {} };
+const freshJSON = (k, ms) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && Date.now() - v.at < ms ? v : null; } catch (e) { return null; } };
+function door(d) {
+  show($('home'), false); show($('phone'), false); show($('cdoor'));
+  const radios = [...document.querySelectorAll('#cdWhere input')], two = () => radios.find(r => r.value === 'two').checked, group = () => d.kind === 'new' || d.kind === 'join';
+  let where = isMobile ? 'two' : 'here'; try { where = localStorage.getItem('gogogo-where') || where; } catch (e) {}
+  radios.forEach(r => { r.checked = r.value === where; r.onchange = () => ask(); });
+  $('cdTwo').textContent = isMobile ? 'On my TV or computer' : 'On this computer, using my phone as the camera'; $('cdHere').textContent = isMobile ? 'On this phone' : 'On this computer, using its camera';
+  $('cdUrl').textContent = location.host + location.pathname.replace(/(index\.html)?$/, '').replace(/\/$/, ''); $('cdName').value = saidName();
+  let step = '';
+  const ask = (to = step) => {
+    const moved = to !== step; step = to; $('cdErr').textContent = '';
+    show($('cdPick'), step === 'pick'); show($('cdCodeRow'), step === 'who' && d.kind === 'join' && !d.code); show($('cdNameRow'), step === 'who' && group());
+    show($('cdWhere'), step === 'who' && !d.tv); show($('cdSteps'), step === 'scan'); show($('cdGo'), step !== 'pick');
+    show($('cdOther'), !!d.tv && step !== 'pick' && !params.has('set')); show($('cdContact'), !!d.tv && isMobile);
+    radios.forEach(r => r.parentElement.classList.toggle('on', r.checked));
+    $('cdTitle').textContent = step === 'pick' ? 'How do you want to move today?' : step === 'scan' ? 'Now turn on your TV' : step === 'ready' ? 'Your big screen is ready'
+      : d.kind === 'join' ? (!d.code ? 'Join a friend\'s class' : d.from ? `${d.from} invited you to a class` : 'You\'re invited to a class') : d.kind === 'new' ? 'Class with friends' : 'On my own';
+    $('cdHelp').textContent = step === 'pick' || step === 'ready' ? ({ new: 'You chose a class with friends. ', join: 'You chose your friend\'s class. ', solo: 'You chose a class on your own. ' }[d.plan?.pick] || '') + 'This phone is the camera. ' + photoNote() : step === 'scan' ? '' : group() ? 'Friends see your dancer and your name, never your camera.' : 'Just you and the coach.';
+    $('cdGo').textContent = step === 'scan' ? 'Connect' : step === 'ready' ? 'Start camera' : d.kind === 'join' ? 'Join the class' : isMobile && !d.tv && two() ? 'Next' : group() ? 'Open my class' : 'Start the class';
+    if (moved) { $('cdoor').scrollTop = 0; if (step === 'who' && group() && !isMobile && !$('cdName').value) $('cdName').focus(); }
   };
-  $('cdForm').onsubmit = e => { e.preventDefault(); if (!invited && $('cdCode').value.trim()) return $('cdJoin').onclick(); go(invited || myCode(), !!invited); };
-  $('cdJoin').onclick = () => { const c = $('cdCode').value.trim().toUpperCase(); if (isClassCode(c)) go(c, true); else oops('A class code has 6 letters and numbers.', $('cdCode')); };
-  $('cdNew').onclick = () => { myCode(true); $('cdNew').textContent = 'Done. The old link no longer opens your class'; $('cdNew').disabled = true; };
-  $('cdBack').onclick = () => { location.href = location.pathname; };
+  const oops = (msg, el) => { $('cdErr').textContent = msg; el.focus(); };
+  const want = () => ({ pick: d.kind, ...(group() ? { code: d.code, g: groupOf(d.code), name: saidName() } : {}) });
+  const toTV = (screen, plan) => { keepJSON('gogogo-plan', plan.pick === 'keep' ? null : plan); show($('cdoor'), false); goPhone({ ...plan, n: newCode(8), screen }); };
+  const next = () => {
+    if (step === 'ready') return toTV(d.tv, d.plan);
+    if (step === 'scan') { const c = $('cdScreen').value.trim().toUpperCase(); return /^[A-Z0-9]{5}$/.test(c) ? toTV(c, want()) : oops('Type the 5-letter code from the big screen, or scan it.', $('cdScreen')); }
+    if (group()) {
+      const name = $('cdName').value.trim(), typed = $('cdCode').value.trim().toUpperCase();
+      if (!d.code && d.kind === 'join') { if (!isClassCode(typed)) return oops('A class code has 6 letters and numbers.', $('cdCode')); d.typed = typed; }
+      if (!name) return oops('Type your name first.', $('cdName'));
+      if (d.typed) d.code = d.typed; keepName(name);
+      if (d.kind === 'new') d.code = myCode();
+    }
+    if (d.tv) return toTV(d.tv, want());
+    try { localStorage.setItem('gogogo-where', two() ? 'two' : 'here'); } catch (e) {}
+    if (isMobile && two()) { keepJSON('gogogo-plan', want()); return ask('scan'); }
+    music.unlock(); show($('cdoor'), false); history.replaceState(null, '', group() ? '?class=' + d.code + '&g=' + groupOf(d.code) + keepTest() : '?mode=' + (two() ? 'screen' : 'class') + keepTest());
+    if (two()) goScreen(want()); else if (group()) goFriends(d.code, saidName(), d.kind === 'join'); else startAfterWelcome(goClass);
+  };
+  const choose = (kind, more) => { Object.assign(d, { kind, code: '', typed: '', from: '' }, more); group() || !d.tv ? ask('who') : toTV(d.tv, want()); };
+  $('pkFriends').onclick = () => choose('new'); $('pkSolo').onclick = () => choose('solo'); $('pkFree').onclick = () => choose('free'); $('pkCode').onclick = () => { choose('join'); $('cdCode').focus(); };
+  $('cdElse').onclick = () => { keepJSON('gogogo-plan', null); d.plan = null; ask('pick'); };
+  $('cdForm').onsubmit = e => { e.preventDefault(); if (step !== 'pick') next(); };
   $('cdForm').oninput = () => { $('cdErr').textContent = ''; };
-  if (!isMobile && !$('cdName').value) $('cdName').focus();
+  $('cdBack').onclick = () => { location.href = location.pathname; };
+  if (!ROOM_SERVER) [$('pkFriends'), $('pkCode')].forEach(b => show(b, false));
+  ask(d.plan ? 'ready' : d.kind ? 'who' : 'pick');
+}
+// opened from an invite link
+function classDoor(invited) {
+  if (invited === myCode()) return door({ kind: 'new' }); // your own link, or a reload
+  const from = invitedBy(); keepJSON('gogogo-class', { code: invited, g: groupOf(invited), from }); // so the phone can offer it when it scans a big screen
+  door({ kind: 'join', code: invited, from });
+}
+// opened by scanning the code on a big screen: carry on with what was already chosen, or ask here, so nobody has to type with a TV remote
+function phoneDoor() {
+  const tv = (params.get('code') || '').toUpperCase(); if (!/^[A-Z0-9]{5}$/.test(tv)) { location.replace(location.pathname + '?mode=code'); return; }
+  if (params.has('set')) return door({ tv, plan: { pick: 'keep' } }); // everything was chosen on the big screen
+  const plan = freshJSON('gogogo-plan', 30 * 60e3), inv = freshJSON('gogogo-class', 6 * 3600e3);
+  if (isClassCode(invitedTo) && invitedTo !== myCode()) return door({ tv, kind: 'join', code: invitedTo, from: inv?.code === invitedTo ? inv.from : '' });
+  if (plan && ['new', 'join', 'solo'].includes(plan.pick)) return door({ tv, plan });
+  if (inv && isClassCode(inv.code) && inv.code !== myCode()) return door({ tv, kind: 'join', code: inv.code, from: inv.from });
+  door({ tv });
 }
 
 /* ---------- phone (camera + tracker, sends pose data) ---------- */
-// first the phone asks what to do on the big screen, so nobody has to type with a TV remote
-function phoneChoices() {
-  if (params.has('set')) { // everything was chosen on the big screen already
-    ['phPicks', 'phSeatRow'].forEach(id => show($(id), false)); $('phHelp').textContent = photoNote(); show($('phoneStart'));
-    $('phoneGo').onclick = () => { show($('phoneStart'), false); goPhone({ n: newCode(8), pick: 'keep' }); }; return;
-  }
-  $('phHelp').textContent = 'Choose what to do on the big screen. ' + photoNote();
-  show($('phoneStart')); $('phName').value = saidName(); $('phSeat').checked = S.seated;
-  let last = 'solo', invite = null; try { last = localStorage.getItem('gogogo-pick') || last; const c = JSON.parse(localStorage.getItem('gogogo-class') || 'null'); if (c && isClassCode(c.code) && Date.now() - c.at < 6 * 3600e3) invite = c.code; } catch (e) {}
-  if (isClassCode(invitedTo)) invite = invitedTo;
-  if (!ROOM_SERVER) { document.querySelectorAll('#phPicks .online').forEach(l => show(l, false)); if (last !== 'free') last = 'solo'; }
-  if (invite && ROOM_SERVER) { last = 'join'; $('phCode').value = invite; } else if (last === 'join') last = 'new';
-  const radios = [...document.querySelectorAll('#phPicks input')], picked = () => radios.find(r => r.checked)?.value;
-  const draw = () => { const p = picked(); radios.forEach(r => r.parentElement.classList.toggle('on', r.checked)); show($('phCodeRow'), p === 'join'); show($('phNameRow'), p === 'new' || p === 'join'); $('phErr').textContent = ''; };
-  radios.forEach(r => { r.checked = r.value === last; r.onchange = draw; }); draw();
-  $('phoneGo').onclick = () => {
-    const pick = picked(), name = $('phName').value.trim(), code = $('phCode').value.trim().toUpperCase();
-    if (pick === 'join' && !isClassCode(code)) { $('phErr').textContent = 'A class code has 6 letters and numbers.'; return $('phCode').focus(); }
-    if ((pick === 'join' || pick === 'new') && !name) { $('phErr').textContent = 'Type your name first.'; return $('phName').focus(); }
-    if (name) keepName(name); try { localStorage.setItem('gogogo-pick', pick); } catch (e) {}
-    S.seated = $('phSeat').checked; applySettings();
-    show($('phoneStart'), false); { const c = pick === 'join' ? code : pick === 'new' ? myCode() : ''; goPhone({ n: newCode(8), pick, name, code: c, g: c && groupOf(c), seated: S.seated }); }
-  };
-}
 let facing = 'user';
 async function goPhone(hello) {
   show($('home'), false); show($('phone'));
   // a scanned code opens this page without a tap, and iPhones can hold the camera back until there is one
-  if (!hello || !hello.pick) return phoneChoices();
+  if (!hello || !hello.pick) return phoneDoor();
+  if (S.seated) hello.seated = true; // someone who turned Seated on stays seated on any screen
   const pre = (hello.screen || params.get('code') || '').toUpperCase(); $('codeIn').value = pre;
   try {
     loading(true, 'Opening the camera. If your phone asks, tap Allow.', 10);
@@ -3210,6 +3220,7 @@ async function goPhone(hello) {
   const live = () => status(tracking ? '✓ Live on the big screen. Upper body is enough. Step back to add your legs.' : '✓ Connected. Getting body tracking ready. The first time can take a minute…');
   // before a class with friends, the phone is where you invite people and press start
   help.send = m => conn?.send?.(m);
+  $('seatPhone').onclick = () => { S.seated = !S.seated; applySettings(); conn?.send?.({ seated: S.seated }, true); };
   const fromScreen = d => {
     if (d && d.help) return help.hear(d.help);
     if (!d || !('cls' in d)) return; const g = d.cls && isClassCode(d.cls.code) && Array.isArray(d.cls.names) ? d.cls : null, on = !!g && ['lobby', 'done'].includes(g.ph);
@@ -3240,7 +3251,7 @@ async function goPhone(hello) {
         if (!r.screen) { seen = false; return status(`No big screen is open with code ${code}. Check the code on the big screen.`); }
         if (!seen) { seen = true; live(); keepAwake(); link.send({ hello }); if (S.look === 'mine') link.send({ dancer: mine.av }); if (S.look === 'hero') heroMail.send(m => link === conn && link.send(m)); }
       },
-      data: d => { if (link !== conn) return; if (d?.said) heardSaid(d.said); else fromScreen(d); },
+      data: d => { if (link !== conn) return; if (typeof d?.seated === 'boolean') { S.seated = d.seated; applySettings(); } else if (d?.said) heardSaid(d.said); else fromScreen(d); },
       lost: () => { if (link !== conn) return; seen = false; show($('phLobby'), false); show($('phChat'), false); status('Can\'t reach GoGoGo. Check this phone\'s internet. Trying again…'); },
       closed: c => { if (link !== conn) return; conn = null; show($('codeForm')); status(c === 4410 ? 'Another phone took over as the camera. Tap Connect to use this one.' : 'The connection closed. Tap Connect to try again.'); },
     });
@@ -3301,10 +3312,6 @@ $('fitPhone').onclick = async () => {
 
 /* ---------- welcome check-in: a few tap-only questions that set everything up ---------- */
 const QUESTIONS = [
-  { title: 'How would you like to dance today?', help: 'You can change this any time.', opts: [
-    { label: 'Sitting down', sub: 'In a chair or wheelchair. We track your upper body.', set: { seated: true } },
-    { label: 'Standing up', sub: 'We track your whole body.', set: { seated: false } },
-    { label: 'A bit of both', sub: 'Start seated. Switch with the Seated button.', set: { seated: true } } ] },
   { title: 'How big are your movements today?', help: 'Your dancer always copies you as you are. In a class, the coach scores smaller moves more kindly.', opts: [
     { label: 'Small and gentle', sub: 'The coach gives you the most room', set: { moveSize: 2.5 } },
     { label: 'Medium', sub: 'The coach gives you a little room', set: { moveSize: 1.5 } },
@@ -3336,8 +3343,7 @@ function runWelcome(done) {
     if (qi === QUESTIONS.length) {
       $('wTitle').textContent = 'You\'re all set';
       $('wHelp').textContent = 'Your answers stay in this browser only. Nothing is sent anywhere.';
-      const rows = [draft.seated ? 'Dancing seated, upper body tracked' : 'Dancing standing, whole body tracked',
-        draft.moveSize > 1 ? 'Small moves scored kindly in a class' : 'Moves scored as they are',
+      const rows = [draft.moveSize > 1 ? 'Small moves scored kindly in a class' : 'Moves scored as they are',
         draft.cues ? 'Soft glow on the beat' : 'No glow on the beat', `Beat speed ${draft.bpm} (${BPM_NAME[draft.bpm] || 'custom'})`, `Dancer: ${{ robot: 'Robot', hero: 'Me, as a hero', mine: 'My dancer', neon: 'Teal figure' }[draft.look] || PEOPLE.find(p => p.id === draft.look)?.name || 'My 3D file'}`];
       $('wOpts').innerHTML = `<ul class="sum">${rows.map(r => `<li>${r}</li>`).join('')}</ul><button class="opt go" id="wGo"><b>Let's go</b><span>Step into the studio</span></button>`;
       $('wGo').onclick = finish; $('wGo').focus(); return;
@@ -3366,7 +3372,7 @@ $('askBtn').onclick = () => runWelcome();
 /* ---------- put yourself in: a dancer with your face and hair, made on this device (hero.js) ---------- */
 const photoNote = () => S.look === 'hero' ? 'The camera picture stays on this phone. The big screen gets your movement and the small face picture on your hero.' : 'Your picture stays on this phone.';
 function drawHero() {
-  $('heroHome').textContent = $('heroBtn').textContent = hero ? 'My hero' : 'Put yourself in';
+  $('heroHome').querySelector('b').textContent = $('heroBtn').textContent = hero ? 'My hero' : 'Put yourself in';
   $('avatarSel').querySelector('option[value="hero"]').hidden = !hero; show($('heroHome'), !isTV); show($('heroBtn'), !isTV); // a TV has no camera: it gets your hero from your phone
 }
 async function openMyHero() {
@@ -3420,7 +3426,7 @@ const maker = {
   close() { show($('maker'), false); this.from?.focus?.(); },
   draw() {
     const w = this.working, has = !!mine.av, label = w ? `Making your dancer… ${this.pct}%` : has ? 'My dancer' : 'Make a dancer from your photo';
-    show($('makeHome')); show($('makeBtn')); $('makeHome').textContent = $('makeBtn').textContent = label;
+    show($('makeHome')); show($('makeBtn')); $('makeHome').querySelector('b').textContent = $('makeBtn').textContent = label;
     $('avatarSel').querySelector('option[value="mine"]').hidden = !has;
     $('mkTitle').textContent = w ? 'Making your dancer' : has ? 'Your dancer is ready' : 'Make a dancer that looks like you';
     $('mkHelp').textContent = w ? 'This takes a few minutes. You can close this and dance while you wait.' : has ? 'Pick "My dancer" when you start dancing. To make a new one, delete this one first.' : 'Pick a photo and we turn it into a 3D dancer that copies your moves. A good photo has:';
@@ -3579,7 +3585,7 @@ function remoteKeys(e) {
   if (e.key === 'XF86Back' || e.keyCode === 10009 || e.keyCode === 461) { // Samsung, LG
     if (!$('sheet').classList.contains('hidden')) { e.preventDefault(); openSheet(false); }
     else if (inApp && ($('stage').classList.contains('hidden') || (!$('join').classList.contains('hidden') && !lesson.active))) { e.preventDefault(); appSays('exit'); } // nothing going on yet: Back closes the TV app
-    else if (!$('stage').classList.contains('hidden')) { e.preventDefault(); location.href = location.pathname; }
+    else if (!$('stage').classList.contains('hidden') && $('join').classList.contains('hidden')) { e.preventDefault(); location.href = location.pathname; }
     return;
   }
   const ok = e.key === 'Enter' && inApp && $('join').classList.contains('hidden') && (!document.activeElement || document.activeElement === document.body); // nothing is picked yet: OK presses the first button, but on the code screen it only starts the music
@@ -3603,7 +3609,7 @@ function remoteKeys(e) {
 
 /* ---------- controls ---------- */
 function applySettings() {
-  $('seatBtn').textContent = 'Seated: ' + (S.seated ? 'on' : 'off'); $('seatBtn').setAttribute('aria-pressed', S.seated);
+  for (const id of ['seatBtn', 'seatPhone']) { $(id).textContent = 'Seated: ' + (S.seated ? 'on' : 'off'); $(id).setAttribute('aria-pressed', S.seated); }
   $('cueBtn').textContent = 'See the beat: ' + (S.cues ? 'on' : 'off'); $('cueBtn').setAttribute('aria-pressed', S.cues);
   $('ikBtn').textContent = 'Match my hands and feet: ' + (S.ik ? 'on' : 'off'); $('ikBtn').setAttribute('aria-pressed', S.ik); show($('ikBtn'), !!avatar && avatar !== neon);
   $('boostSel').value = String(S.boost); $('bpmSel').value = String(S.bpm); $('musicSel').value = String(S.musicVol);
@@ -3612,7 +3618,8 @@ function applySettings() {
   if (R && R.seatedView !== S.seated) { R.seatedView = S.seated; R.setView(S.seated); }
   try { localStorage.setItem('gogogo-settings', JSON.stringify(S)); } catch (e) {}
 }
-$('seatBtn').onclick = () => { S.seated = !S.seated; applySettings(); duo.sendMe(); };
+// on a big screen the phone has the same switch, and each tells the other, so the next class starts the way this one ended
+$('seatBtn').onclick = () => { S.seated = !S.seated; applySettings(); duo.sendMe(); toPhone?.({ seated: S.seated }); };
 $('cueBtn').onclick = () => { S.cues = !S.cues; applySettings(); };
 $('ikBtn').onclick = () => { S.ik = !S.ik; applySettings(); };
 function applyMusic() {
@@ -3676,22 +3683,15 @@ $('back').onclick = $('pback').onclick = () => { location.href = location.pathna
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'f') $('fsBtn').click(); if (e.key === 'm') $('mirrorBtn').click(); if (e.key === 's') $('seatBtn').click(); if (e.key === 'b') $('cueBtn').click(); if (lesson.active && e.key === 'p') lesson.hold(!lesson.held); if (lesson.active && e.key === 'n') lesson.skip(); if (lesson.active && e.key === 'v') $('voiceBtn').click(); });
 document.querySelectorAll('[data-go]').forEach(d => d.onclick = () => {
   const m = d.dataset.go;
-  if (m === 'duo') { const code = newCode(); try { sessionStorage.setItem('gogogo-myroom', code); } catch (e) {} history.replaceState(null, '', '?room=' + code + keepTest()); music.unlock(); return runWelcome(() => goDuo(code)); }
-  if (m === 'friends') { history.replaceState(null, '', '?mode=friends' + keepTest()); return classDoor(); }
-  const go = { local: () => goLocal(), screen: goScreen, phone: goPhone, class: goClass }[m];
+  if (m === 'duo') { const code = newCode(7); try { sessionStorage.setItem('gogogo-myroom', code); } catch (e) {} history.replaceState(null, '', '?room=' + code + keepTest()); music.unlock(); return runWelcome(() => goDuo(code)); }
+  if (m === 'friends' || (m === 'class' && ROOM_SERVER)) return door({ kind: m === 'friends' ? 'new' : 'solo' });
+  const go = { local: () => goLocal(), screen: () => goScreen(), class: goClass }[m];
   history.replaceState(null, '', '?mode=' + m);
-  if (m !== 'phone') music.unlock(); // this tap is what lets the browser play sound
-  m === 'phone' || m === 'screen' ? go() : runWelcome(go); // a big screen goes straight to its code: the phone asks what matters
+  music.unlock(); // this tap is what lets the browser play sound
+  m === 'screen' ? go() : runWelcome(go); // a big screen goes straight to its code: the phone asks what matters
 });
 if (isTV) {
-  // no camera here, so the one door is the big screen; the phone does the watching
-  const g = $('mainGo'); g.dataset.go = 'screen'; g.textContent = 'Use this as the big screen'; if (!params.has('mode') && !params.has('room')) g.focus();
-  document.querySelector('#home .lede').textContent = 'Your phone is the camera and this TV is the mirror. Open the big screen, then scan the code with your phone.';
-  $('fileNote').textContent = 'On your phone you choose a class with the coach, a class with friends, or free dancing.';
-  $('join').querySelector('p').innerHTML = 'Scan with your phone\'s camera, then stand the phone by the TV, facing you';
   addEventListener('keydown', remoteKeys);
-  // a page in a frame can't pick its first button until the app hands it the focus
-  if (inApp) addEventListener('focus', () => { if (document.activeElement === document.body && !$('home').classList.contains('hidden')) g.focus(); });
   // the TV app passes on keys that did not reach this frame
   if (inApp) addEventListener('message', e => {
     if (e.source !== window.parent || e.data?.gogogo !== 'key') return; music.unlock();
@@ -3702,17 +3702,25 @@ if (location.protocol === 'file:') $('fileNote').innerHTML = 'You opened this as
 const mode = params.get('mode');
 const startAfterWelcome = fn => S.profileDone ? fn() : runWelcome(fn);
 function keepTest() { return ['test', 'peerhost'].filter(k => params.has(k)).map(k => '&' + k + '=' + encodeURIComponent(params.get(k))).join(''); }
-$('roomForm').onsubmit = e => { e.preventDefault(); const c = $('roomIn').value.trim().toUpperCase(); if (isClassCode(c)) location.href = location.pathname + '?class=' + c + keepTest(); else if (/^[A-Z0-9]{5}$/.test(c)) location.href = location.pathname + '?room=' + c + keepTest(); else $('roomIn').focus(); };
+// one box for every code: 5 letters is a big screen, 6 a friend's class, 7 a two-person room
+$('roomForm').onsubmit = e => {
+  e.preventDefault(); const c = $('roomIn').value.replace(/\s/g, '').toUpperCase(), q = /^[A-Z0-9]{5,7}$/.test(c) && ['mode=phone&code=', 'class=', 'room='][c.length - 5];
+  if (q) location.href = location.pathname + '?' + q + c + keepTest(); else { $('roomErr').textContent = 'A code has 5 to 7 letters and numbers.'; $('roomIn').focus(); }
+};
+$('roomIn').oninput = () => { $('roomErr').textContent = ''; };
+for (const [btn, box] of [['codeOpen', 'roomForm'], ['moreOpen', 'more']]) $(btn).onclick = () => { const on = $(box).classList.contains('hidden'); show($(box), on); $(btn).setAttribute('aria-expanded', on); if (on) box === 'more' ? $(box).scrollIntoView({ behavior: 'smooth' }) : $('roomIn').focus(); };
+$('cdNew').onclick = () => { myCode(true); $('cdNew').textContent = 'Done. The old link no longer opens your class'; $('cdNew').disabled = true; };
 const room = (params.get('room') || '').toUpperCase(), invitedTo = (params.get('class') || '').toUpperCase();
-if (!ROOM_SERVER) show(document.querySelector('[data-go=friends]'), false); // classes with friends need the room server
+if (!ROOM_SERVER) ['[data-go=friends]', '#newLink'].forEach(q => show(document.querySelector(q), false)); // classes with friends need the room server
 if (isClassCode(invitedTo) && ROOM_SERVER) isTV ? goScreen() : classDoor(invitedTo);
-else if (/^[A-Z0-9]{5}$/.test(room)) { // opened an invite link (or came back to your own room)
+else if (/^([A-Z0-9]{5}|[A-Z0-9]{7})$/.test(room)) { // opened an invite link (or came back to your own room)
   show($('home'), false); show($('invite')); $('inviteGo').focus();
   let mine = false; try { mine = sessionStorage.getItem('gogogo-myroom') === room; } catch (e) {}
   if (mine) { $('invite').querySelector('h2').textContent = 'Back to your dance room'; $('invite').querySelector('p').textContent = 'Your friend can use the same link to join you.'; }
   $('inviteGo').onclick = () => { music.unlock(); show($('invite'), false); show($('wInvite'), !S.profileDone); startAfterWelcome(() => { show($('wInvite'), false); goDuo(room); }); };
 }
-else if (mode === 'local') startAfterWelcome(() => goLocal()); else if (mode === 'class') startAfterWelcome(goClass); else if (mode === 'screen') goScreen(); else if (mode === 'phone') goPhone(); else if (mode === 'friends' && ROOM_SERVER) classDoor(); else if (mode === 'demo') startStage();
+else if (mode === 'local') startAfterWelcome(() => goLocal()); else if (mode === 'class') startAfterWelcome(goClass); else if (mode === 'screen') goScreen(); else if (mode === 'phone') goPhone(); else if (mode === 'friends' && ROOM_SERVER) door({ kind: 'new' }); else if (mode === 'code') $('codeOpen').click(); else if (mode === 'demo') startStage();
+else if (isTV) goScreen(); // a TV only ever shows the code: the phone asks everything
 window.__ready = true; appSays('ready');
 </script>
 <script>
