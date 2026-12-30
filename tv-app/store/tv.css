@@ -1,0 +1,5 @@
+#tvCover{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:98;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f4ece0;color:#2e2a25;font:500 34px 'Barlow Semi Condensed',sans-serif}
+#tvCover b{font:600 110px Barlow,sans-serif;color:#1f6f6a;margin-bottom:12px}
+#tvNet{position:fixed;z-index:97;left:50%;top:5vh;transform:translateX(-50%);max-width:80vw;padding:22px 34px;border-radius:20px;background:#2e2a25;color:#fff;font:500 30px/1.3 'Barlow Semi Condensed',sans-serif;text-align:center}
+#tvNet[hidden]{display:none}
+#join:focus{outline:none}

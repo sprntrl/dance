@@ -1,0 +1,14 @@
+{
+  "name": "gogogo-tv-store-app",
+  "private": true,
+  "scripts": { "build": "node build.js" },
+  "devDependencies": {
+    "@fontsource/barlow": "6.0.2",
+    "@fontsource/barlow-condensed": "6.0.2",
+    "@fontsource/barlow-semi-condensed": "6.0.2",
+    "esbuild": "0.28.2",
+    "peerjs": "1.5.5",
+    "qrcode-generator": "2.0.4",
+    "three": "0.186.1"
+  }
+}

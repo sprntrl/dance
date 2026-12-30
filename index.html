@@ -427,6 +427,7 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
 .tv #homeBelt{display:none}.tv #home .note{font-size:22px}
 .tv #chip,.tv #hud button{font-size:18px}
 .tv #join{width:400px}.tv #join h2{font-size:32px}.tv #join .qr{width:270px;height:270px}.tv #join p{font-size:19px}
+.tv #classEnd .wbox{zoom:1.15}
 .tv #join:not(.hidden)~#hud #back{display:none} /* already at the start: there is nowhere to go back to */
 #oops{position:fixed;z-index:99;left:5vw;right:5vw;bottom:5vh;padding:24px 32px;border-radius:20px;background:#2e2a25;color:#fff;font-size:26px;line-height:1.35;overflow-wrap:anywhere}
 #oops small{display:block;margin-top:10px;font-size:18px;color:#e9ddcb}
@@ -788,9 +789,11 @@ const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 // iPads, and iPhones set to "Request Desktop Website", say they are a Mac; Macs have no touch screen, so touch gives them away
 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const isTV = window.__isTV;
-// inside the Samsung TV app (tv-app/samsung) the page runs in a frame, and asks the app for what a page can't do itself
-const inApp = isTV && window.parent !== window;
-const appSays = (what, more) => { if (inApp) window.parent.postMessage({ gogogo: what, ...more }, '*'); };
+// inside a TV app the page asks the app for what a page can't do itself. The trial app (tv-app/samsung) shows this page in a frame;
+// the store app (tv-app/store) carries a copy of the page and sets __tvApp
+const tvApp = window.__tvApp, inApp = isTV && (!!tvApp || window.parent !== window);
+const appSays = (what, more) => { if (tvApp) tvApp.hear({ gogogo: what, ...more }); else if (inApp) window.parent.postMessage({ gogogo: what, ...more }, '*'); };
+const SITE = tvApp ? tvApp.site : location.origin + location.pathname; // the address other devices open. A copy inside a TV app has none of its own
 const isMobile = isIOS || /Android/i.test(navigator.userAgent);
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -2324,8 +2327,13 @@ function phoneAsks(h) {
 function openScreenRoom() {
   const code = newCode(), note = $('joinNote'), WAITING = '';
   $('code').textContent = code;
-  const joinUrl = location.origin + location.pathname + '?mode=phone&code=' + code + (preset ? '&set=1' : isClassCode(invitedTo) ? '&class=' + invitedTo + '&g=' + groupOf(invitedTo) : '') + keepTest(); // set=1: nothing left to ask on the phone
-  if (location.protocol === 'https:' && window.qrcode) {
+  if (inApp) { // an app has no address bar to copy from. The TV's Voice Guide reads what has the focus, so give it the code letter by letter
+    const at = (tvApp ? SITE : location.origin).replace(/^https:\/\//, '').replace(/\/$/, ''), j = $('join');
+    $('joinHow').innerHTML = 'Or open <b></b> on your phone, tap <b>I have a code</b> and type this.'; $('joinHow').querySelector('b').textContent = at;
+    j.tabIndex = -1; j.setAttribute('role', 'group'); j.setAttribute('aria-label', `Scan the code on the screen with your phone to begin. Or open ${at} on your phone, and type ${[...code].join(', ')}`); j.focus();
+  }
+  const joinUrl = SITE + '?mode=phone&code=' + code + (preset ? '&set=1' : isClassCode(invitedTo) ? '&class=' + invitedTo + '&g=' + groupOf(invitedTo) : '') + keepTest(); // set=1: nothing left to ask on the phone
+  if (/^https:/.test(SITE) && window.qrcode) {
     const qr = qrcode(0, 'M'); qr.addData(joinUrl); qr.make(); $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   } else { show($('qr'), false); note.textContent = 'On the phone, open the hosted copy of this page, tap I have a code, and type this one.'; }
   const receive = d => { if (d && d.hello) phoneAsks(d.hello); else if (d && typeof d.seated === 'boolean') { S.seated = d.seated; applySettings(); } else if (d && d.help) help.hear(d.help); else if (d && d.act === 'start') cls.start(); else if (d && typeof d.say === 'string') cls.say(d.say); else if (d && d.ear) cls.ear(d.ear); else if (d && d.heroPart) heroMail.receive(d.heroPart); else if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { sourceLabel = 'from phone'; latest = d; latestAt = performance.now(); cls.sendPose(d); } };
@@ -2466,7 +2474,7 @@ const duo = {
   },
   start(code) {
     Object.assign(this, { active: true, code });
-    const link = location.origin + location.pathname + '?room=' + code;
+    const link = SITE + '?room=' + code;
     $('duoLink').value = location.protocol === 'file:' ? '(put this page online first, see the setup notes)' : link;
     $('duoCode').textContent = code; $('duoBtn').textContent = 'Invite · ' + code; show($('duoBtn'));
     if (navigator.share && location.protocol === 'https:') show($('duoShare'));
@@ -3297,7 +3305,7 @@ function myCode(fresh) {
 const invitedBy = () => { try { return [...decodeURIComponent((location.hash.match(/from=([^&]*)/) || [])[1] || '').replace(/[^\p{L}\p{M}\p{N} .'-]/gu, '').trim()].slice(0, 14).join(''); } catch (e) { return ''; } };
 // send or copy the invite. The button says what happened
 async function shareClass(btn, code, g) {
-  const me = saidName(), url = location.origin + location.pathname + '?class=' + code + (isGroup(g) ? '&g=' + g : '') + (me ? '#from=' + encodeURIComponent(me) : '');
+  const me = saidName(), url = SITE + '?class=' + code + (isGroup(g) ? '&g=' + g : '') + (me ? '#from=' + encodeURIComponent(me) : '');
   if (isMobile && navigator.share) { try { await navigator.share({ title: 'Join my GoGoGo class', text: 'Come and move with me! Tap the link and type your name.', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   let ok = true; try { await navigator.clipboard.writeText(url); } catch (e) { ok = false; }
   const was = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.textContent = ok ? 'Link copied. Paste it in a message' : 'Class code: ' + code; setTimeout(() => { btn.textContent = was; delete btn.dataset.label; }, 4000);
@@ -3802,6 +3810,11 @@ try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } ca
 const unlockTap = () => { if (music.ready) return; music.unlock(); if (musicWanted && S.musicVol > 0) setTimeout(applyMusic, 50); };
 ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlockTap, { passive: true }));
 // coming back to the tab: iOS suspends sound and drops the screen lock while away
+document.addEventListener('visibilitychange', () => {
+  if (!isTV || document.visibilityState === 'visible') return;
+  if (lesson.active && !lesson.held && !cls.active) lesson.hold(true); // another TV app came up: a class on your own waits, and nothing plays in the background
+  coachVoice.stop(); music.ctx?.suspend();
+});
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { music.unlock(); if (!$('stage').classList.contains('hidden') || !$('phone').classList.contains('hidden')) keepAwake(); } });
 let awake = false;
 const stayAwake = on => { if (on !== awake) { awake = on; appSays('awake', { on }); } }; // no screen saver in the middle of a dance
