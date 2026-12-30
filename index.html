@@ -3582,7 +3582,7 @@ function remoteKeys(e) {
     else if (!$('stage').classList.contains('hidden')) { e.preventDefault(); location.href = location.pathname; }
     return;
   }
-  const ok = e.key === 'Enter' && inApp && (!document.activeElement || document.activeElement === document.body); // nothing is picked yet: OK presses the first button
+  const ok = e.key === 'Enter' && inApp && $('join').classList.contains('hidden') && (!document.activeElement || document.activeElement === document.body); // nothing is picked yet: OK presses the first button, but on the code screen it only starts the music
   const d = ok ? [0, 1] : ARROWS[e.key] || ARROWS[e.keyCode], on = document.activeElement; if (!d) return;
   if (on && on.tagName === 'SELECT' && d[0]) { // left and right change a menu's choice
     e.preventDefault(); const o = [...on.options], n = o.findIndex((x, i) => (i - on.selectedIndex) * d[0] > 0 && !x.hidden && x.value !== 'file'), k = d[0] > 0 ? n : o.map((x, i) => i < on.selectedIndex && !x.hidden && x.value !== 'file').lastIndexOf(true);
