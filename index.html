@@ -429,6 +429,7 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
 .tv #chip,.tv #hud button{font-size:18px}
 .tv #join{width:400px}.tv #join h2{font-size:32px}.tv #join .qr{width:270px;height:270px}.tv #join p{font-size:19px}
 .tv #classEnd .wbox{zoom:1.15}
+@media (min-width:1200px){.tv #classEnd .wbox{width:min(1040px,100%)}.tv #ceList{grid-template-columns:1fr 1fr;gap:8px 14px}.tv #ceList .tot{grid-column:1/-1}} /* a long class has a dozen lines: side by side, the button stays on the screen */
 .tv #join:not(.hidden)~#hud #back{display:none} /* already at the start: there is nowhere to go back to */
 #oops{position:fixed;z-index:99;left:5vw;right:5vw;bottom:5vh;padding:24px 32px;border-radius:20px;background:#2e2a25;color:#fff;font-size:26px;line-height:1.35;overflow-wrap:anywhere}
 #oops small{display:block;margin-top:10px;font-size:18px;color:#e9ddcb}
