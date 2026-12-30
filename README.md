@@ -70,6 +70,8 @@ This is a fitness and fun product, not a medical one. A real launch should say s
 - **Friends** open the link, which says who invited them, type a name, and join. There are no check-in questions on this path, only "I'll be sitting down". They can also join partway, or type the 6-character code.
 - **Anyone** in the class can press start. There are 12 seconds to put the phone down and find your place.
 
+**Class chat:** comments show beside the dancers, with the sender's name. Type one on the phone or computer, tap a ready-made one, or speak it: turn on **Speak comments** on the phone, then say "Goji go" or "Okay Goji" and your comment. The coach and music go quiet while you speak, the words show for 4 seconds, and "Goji stop" takes them back. The sound never leaves the device (see `listen/README.md`, also for how well it hears). Comments aren't stored: people who join later don't see earlier ones. Tap a comment to hide that person on your screen. Each person can send a few at once, then one every 1.5 seconds.
+
 **One link for good:** your class code is kept in your browser, so friends can save the link and use it every time. **Make a new link** on the **Class with friends** page replaces it. Your name is in the link after the `#`, which browsers don't send to any server.
 
 **Big classes:**
