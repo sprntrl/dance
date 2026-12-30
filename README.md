@@ -2,16 +2,21 @@
 
 One web page (`index.html`). You dance in front of a camera, it tracks 33 body points with Google's MediaPipe pose model, and a 3D avatar copies your moves in a calm, sunlit workout room. No app install and no accounts. It's free to run.
 
-The page has six ways in:
+**Where to begin:** on a phone or a TV, either one.
+- **A TV** opens straight on a code to scan. It never asks anything.
+- **A phone or computer** opens on two buttons, **With friends** and **On my own**, and asks where you'll watch. If that's the TV, it says to turn it on and scan its code, and carries on with what you chose.
+- **I have a code** takes any code: 5 letters is a big screen, 6 a friend's class, 7 a two-person room. **More** has everything else.
+
+The ways to use it:
 
 | Mode | Runs on | What it does |
 |---|---|---|
-| **Start a class** | Mac / PC / TV | A coach shows a move, you move along right away, and it corrects and praises you, and awards points and martial-arts belts. Built for people with Parkinson's. |
-| **Class with friends** | Up to 40 homes in a class, then the next class opens | The same coach and class for everyone at once. Join by link or a 6-character code. Tips, grades and points stay on each person's own screen; now and then the coach cheers one person by name for all to see. |
+| **On my own** | Mac / PC / TV | A coach shows a move, you move along right away, and it corrects and praises you, and awards points and martial-arts belts. Built for people with Parkinson's. |
+| **With friends** | Up to 40 homes in a class, then the next class opens | The same coach and class for everyone at once. Join by link or a 6-character code. Tips, grades and points stay on each person's own screen; now and then the coach cheers one person by name for all to see. |
 | **Move on this screen** | Mac / PC | Camera and avatar on the same machine. Plug the computer into the TV for the big-screen version. |
-| **Move with a friend** | Two computers (or phones) in different homes | Each person's avatar dances side by side on one shared floor, to the same music. Join by link or a 5-letter code. |
-| **Use this as the big screen** | TV browser or computer | Shows a 5-letter code and a QR code. On the phone you pick a class on your own, a class with friends, or free dancing. |
-| **Use this phone as the camera** | Phone | Runs the tracking on the phone and sends only body-point data to the big screen (about 1 KB per frame, never video). |
+| **Move with a friend** | Two computers (or phones) in different homes | Each person's avatar dances side by side on one shared floor, to the same music. Join by link or a 7-letter code. Under **More**. |
+| **Use this as the big screen** | TV browser or computer | Shows a 5-letter code and a QR code, and the phone asks what to do. A TV opens on this by itself; on a computer it's under **More**. |
+| **A phone as the camera** | Phone | Scan the big screen's code, or type it under **I have a code**. Runs the tracking on the phone and sends only body-point data to the big screen (about 1 KB per frame, never video). |
 
 ## Dance class: a coach, critiques, points and belts (built for Parkinson's)
 
@@ -65,14 +70,14 @@ This is a fitness and fun product, not a medical one. A real launch should say s
 ![Forty people in one class](preview-class-forty.jpg)
 
 **How to start:**
-- **On a big screen:** open **Use this as the big screen**, scan the code with your phone, choose **Class with friends** and type a name. The phone then shows **Invite friends** and **Start class**.
-- **On a computer or phone:** choose **Class with friends** on the home page and say where you'll watch. A computer can use its own camera or your phone's; a phone can send its camera to a TV or computer by typing that screen's code.
-- **Friends** open the link, which says who invited them, type a name, and join. There are no check-in questions on this path, only "I'll be sitting down". They can also join partway, or type the 6-character code.
+- **Starting on a TV:** open the page, scan the code with your phone, tap **With friends** and type a name. The phone then shows **Invite friends** and **Start class**.
+- **Starting on a phone or computer:** tap **With friends**, type a name and say where you'll watch. For the TV, open the page there and scan its code (or type it). The phone remembers your choice for 30 minutes, so after the scan there is only **Start camera** to tap.
+- **Friends** open the link, which says who invited them, type a name, and join. If they start on their TV instead, scanning its code offers your class first when that phone opened your link in the last 6 hours. They can also join partway, or type the 6-character code. Nobody is asked about sitting or standing: turn on **Seated** on the phone or in Settings.
 - **Anyone** in the class can press start. There are 12 seconds to put the phone down and find your place.
 
 **Class chat:** comments show beside the dancers, with the sender's name. Type one on the phone or computer, tap a ready-made one, or speak it: turn on **Speak comments** on the phone, then say "Goji go" or "Okay Goji" and your comment. The coach and music go quiet while you speak, the words show for 4 seconds, and "Goji stop" takes them back. The sound never leaves the device (see `listen/README.md`, also for how well it hears). Comments aren't stored: people who join later don't see earlier ones. Tap a comment to hide that person on your screen. Each person can send a few at once, then one every 1.5 seconds.
 
-**One link for good:** your class code is kept in your browser, so friends can save the link and use it every time. **Make a new link** on the **Class with friends** page replaces it. Your name is in the link after the `#`, which browsers don't send to any server.
+**One link for good:** your class code is kept in your browser, so friends can save the link and use it every time. **Make a new link** under **More** on the home page replaces it. Your name is in the link after the `#`, which browsers don't send to any server.
 
 **Big classes:**
 - **A class takes 40 people.** The next new person with the same code gets **Class 2**, then Class 3, up to 25. Each runs on its own, with its own start.
@@ -114,8 +119,8 @@ Most laptop webcams only see from the waist up at a normal distance, so the page
 - **Upper body is enough.** When your hips or legs are out of frame, the avatar stands on its own legs and they follow your groove: when your shoulders dip, its knees bend. Side-to-side moves come from your shoulders instead of your hips. If you step back far enough for your legs to show, they switch to real tracking on their own.
 - **Framing guide.** A panel in the corner ticks off what the camera can see (Head, Shoulders, Hands, Hips, Legs) and gives one plain tip, such as "move back a little so your hands show when you raise them". It fades once tracking is good and comes back if something drops out. The status chip says **Upper body** or **Tracking**.
 - **Widest view.** The camera now opens at 16:9 and zoomed all the way out where the browser allows it. On a phone using the back camera, the page picks the 0.5× ultra-wide lens when the phone lists one. That fits your whole body at about 1.5 to 2 m.
-- **Fit my whole body (phones, front camera).** A button in Settings, and on the "Use this phone as the camera" screen. It keeps the front camera, so you can still see the screen, and opens it at its widest: the full square picture on iPhone 17 and later, and the taller 16:9 picture on earlier iPhones. With the phone upright at waist height, plan on about 4 to 5 feet (1.2 to 1.5 m) on iPhone 17 and later, and 5 to 6 feet (1.5 to 1.8 m) on earlier ones. These distances are calculated from the lens angle, not measured on a phone. The lens can't go wider than that.
-- **Best setup for full-body tracking:** prop a phone 2 to 3 m away as the camera (the "Use this phone as the camera" button, or an iPhone as the Mac's webcam), and use the computer or TV as the screen.
+- **Fit my whole body (phones, front camera).** A button in Settings, and on the phone camera screen. It keeps the front camera, so you can still see the screen, and opens it at its widest: the full square picture on iPhone 17 and later, and the taller 16:9 picture on earlier iPhones. With the phone upright at waist height, plan on about 4 to 5 feet (1.2 to 1.5 m) on iPhone 17 and later, and 5 to 6 feet (1.5 to 1.8 m) on earlier ones. These distances are calculated from the lens angle, not measured on a phone. The lens can't go wider than that.
+- **Best setup for full-body tracking:** prop a phone 2 to 3 m away as the camera (the phone camera button, or an iPhone as the Mac's webcam), and use the computer or TV as the screen.
 
 ## Natural movement
 
@@ -143,17 +148,16 @@ The dance floor now plays original music that the page makes itself with the bro
 
 ## Built for people who don't get to move much
 
-The first time you start a class on your own or dance on this screen, the page asks five questions. (The big screen and a class with friends skip them; the phone only asks if you'll sit.) Each one has large buttons, no typing, and works with a mouse, touch, or the number keys:
+The first time you start a class on your own or dance on this screen, the page asks four questions. (The big screen and a class with friends skip them.) Each one has large buttons, no typing, and works with a mouse, touch, or the number keys:
 
-1. **How would you like to dance?** Sitting down / Standing up / A bit of both → turns on **Seated mode**
-2. **How big are your movements today?** Small and gentle / Medium / Big and free → sets **Move boost** (2.5×, 1.5× or off)
-3. **How do you like to feel the beat?** Show me with lights / Lights and sound / I just listen → turns on **Beat cues**
-4. **What music makes you want to move?** Calm / Groovy / Upbeat / High energy → sets the beat speed (80, 110, 128 or 140 BPM)
-5. **Pick your dancer:** Frank, Ruth, George, Maya, James, Anna, or the simple teal figure. They are realistic people from Microsoft's free Rocketbox library (MIT licence). See [`people/`](people/README.md). The Robot is still in Settings
+1. **How big are your movements today?** Small and gentle / Medium / Big and free → how kindly small moves are scored in a class
+2. **How do you like to feel the beat?** Show me with lights / Lights and sound / I just listen → turns on **Beat cues**
+3. **What music makes you want to move?** Calm / Groovy / Upbeat / High energy → sets the beat speed (80, 110, 128 or 140 BPM)
+4. **Pick your dancer:** Frank, Ruth, George, Maya, James, Anna, or the simple teal figure. They are realistic people from Microsoft's free Rocketbox library (MIT licence). See [`people/`](people/README.md). The Robot is still in Settings
 
 A summary screen confirms the setup ("You're all set") before you go in. Answers are saved only in that browser, and nothing is sent anywhere. That's a useful point when you talk to clinics and care settings. You can run the questions again any time with **Check-in questions**, or change each setting from the bottom bar.
 
-- **Seated mode** (key **S**): only the upper body is tracked. The avatar sits on a wooden chair with its legs resting naturally and its feet tapping gently to the beat. The view swings to a three-quarter angle so the seated pose reads clearly. It works for a chair or a wheelchair, and it doesn't matter if the legs, the hips or the chair are out of view.
+- **Seated mode** (**Seated** in Settings, on the phone that is the camera, or key **S**; it stays as you left it): only the upper body is tracked. The avatar sits on a wooden chair with its legs resting naturally and its feet tapping gently to the beat. The view swings to a three-quarter angle so the seated pose reads clearly. It works for a chair or a wheelchair, and it doesn't matter if the legs, the hips or the chair are out of view.
 - **Make my moves bigger** (called Move boost in this guide): makes small movements bigger on screen. It enlarges arm raises, elbow bends and torso leans while keeping the avatar's proportions, so a small shrug or a hand lifted a few centimetres turns into a real dance move.
 - **See the beat** (key **B**, called Beat cues in this guide): for Deaf or hard-of-hearing dancers, or a noisy room. A soft ring glows around each mat on every beat, orange on beat 1 and teal on the others, the screen edges glow gently, and four dots at the top count 1-2-3-4. Even at the fastest setting the flashes stay below 3 per second (the photosensitivity safety limit). If the device has "reduce motion" turned on, the edge glow is switched off and the counter and floor pulse stay on.
 
@@ -175,9 +179,9 @@ Controls: the bottom of the screen only has **← Home** and **⚙ Settings** (p
 Two people on different computers dance next to each other. Each screen shows **You** (teal) and **Friend** (orange) side by side, in time with the same music.
 
 **How to start (once the page is online, see the next section):**
-1. Open the page and choose **Move with a friend**. Answer the check-in questions and allow the camera.
-2. A panel shows an invite link, a **Copy** button (and **Share…** on phones), and a 5-letter code. Send the link by text, email or WhatsApp, or read out the code. You can dance while you wait.
-3. Your friend opens the link and taps one big **Join the dance** button. If they don't have the link, they can type the code into **Got a code from a friend?** on the home page.
+1. Open the page and tap **More**, then **Move with a friend**. Answer the check-in questions and allow the camera.
+2. A panel shows an invite link, a **Copy** button (and **Share…** on phones), and a 7-letter code. Send the link by text, email or WhatsApp, or read out the code. You can dance while you wait.
+3. Your friend opens the link and taps one big **Join the dance** button. If they don't have the link, they can type the code under **I have a code** on the home page.
 4. When they arrive, a "Your friend has joined" message pops up and their avatar appears beside yours. The **Invite** button at the bottom brings the panel back.
 
 **What gets shared:** only 33 body points (about 1 KB, 30 times a second), each person's Seated and Move-boost choice, and which dancer they picked (for a dancer made from a photo, the id your friend's browser uses to load it). No video, picture or sound is shared between the computers. Each friend's own Seated and Move-boost settings follow their avatar to the other screen.
