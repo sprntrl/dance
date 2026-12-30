@@ -1,5 +1,7 @@
 # Room server
 
+It also serves the page itself (`[assets]` in `wrangler.toml`), at the same address. Page files don't count towards the request limits below.
+
 A small Cloudflare Worker that the phone and the big screen both connect to, and where friends meet for a class. It passes body points from one to the other over an ordinary secure web connection, so they can be on different networks. Without it, they have to link directly to each other, which many networks block.
 
 It handles one screen and one phone per 5-letter code, and classes of up to 40 homes per 6-letter class code. When a class is full, the next person gets a new class with the same code, but friends always go where their group is (`CLASS`, `GROUP` and `ROOM` in `worker.js`). "Move with a friend" still links directly and doesn't use it.

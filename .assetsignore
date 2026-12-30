@@ -1,0 +1,12 @@
+.git
+.gitignore
+.assetsignore
+.wrangler
+node_modules
+avatar-server
+room-server
+rig-tests
+tv-app
+README.md
+*.py
+listen/models/text-decoder.ort

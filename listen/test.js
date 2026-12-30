@@ -2,6 +2,8 @@
 const fs = require('fs'), path = require('path'), module_ = {};
 module_.wasmBinary = fs.readFileSync(path.join(__dirname, 'sherpa.wasm')); require('./sherpa.js')(module_);
 require('./sherpa-api.js'); const { Engine } = require('./engine.js');
+const big = path.join(__dirname, 'models/text-decoder.ort'); // kept in two parts for Cloudflare's 25 MB limit: joined here, and ignored by git
+if (!fs.existsSync(big)) fs.writeFileSync(big, Buffer.concat([1, 2].map(n => fs.readFileSync(big + '.' + n))));
 let t = 0, out = [];
 const engine = new Engine({ module: module_, createKws, createVad, OfflineRecognizer, dir: path.join(__dirname, 'models/'), words: JSON.parse(fs.readFileSync(path.join(__dirname, 'words.json'))), on: (what, text) => out.push([+t.toFixed(1), what, text]) });
 for (const f of process.argv.slice(2)) {
