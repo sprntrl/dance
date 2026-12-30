@@ -963,7 +963,7 @@ function blendPose(A, B, k) {
     L[j].copy(L[i]).add(a.applyAxisAngle(ax.normalize(), th * k).setLength(la + (lb - la) * k));
   }
   const mix = (x, y) => x + (y - x) * k, lat = mix(A.lat, B.lat), hipH = mix(A.hipH, B.hipH), off = new THREE.Vector3(lat, hipH, 0);
-  return { P: L.map(p => p.clone().add(off)), local: L, V: B.V, lat, hipH, seated: B.seated, hand: [0, 1].map(i => mixHand(A.hand?.[i], B.hand?.[i], k)) };
+  return { P: L.map(p => p.clone().add(off)), local: L, V: B.V, lat, hipH, seated: B.seated, hand: [0, 1].map(i => mixHand(A.hand?.[i], B.hand?.[i], Math.min(1, k))) };
 }
 class Glide {
   run(key, F, t, secs) {
@@ -978,7 +978,7 @@ class Glide {
 // Drawing each packet as it lands makes the avatar step and stop. So each packet is smoothed once, on the camera's own clock, and
 // the avatar glides between packets a moment behind: just long enough that the next one has nearly always arrived
 class Playback {
-  constructor(maxDelay = 0.14) { this.filt = new BodyFilter(); this.buf = []; this.gap = 0.04; this.wobble = 0.01; this.maxDelay = maxDelay; }
+  constructor(maxDelay = 0.14) { this.filt = new BodyFilter(); this.buf = []; this.gap = 0.04; this.wobble = 0.01; this.maxDelay = maxDelay; this.hist = []; }
   add(pkt, body, t, o) {
     // the camera's clock and ours differ by some fixed amount: the quickest packet lately shows it, and lateness is measured from that
     let at = t;
@@ -992,19 +992,25 @@ class Playback {
     if (last && at - last.at < 0.5) {
       this.gap += (at - last.at - this.gap) * 0.05;
       const late = t - at + Math.abs(at - last.at - this.gap); this.wobble += (late - this.wobble) * (late > this.wobble ? 0.15 : 0.02);
-    } else this.buf.length = 0;
-    this.buf.push({ at, F: this.filt.run(body, at, o) }); if (this.buf.length > 12) this.buf.shift();
+    } else { this.buf.length = 0; this.hist.length = 0; }
+    const e = { at, F: this.filt.run(body, at, o) }; this.buf.push(e); if (this.buf.length > 12) this.buf.shift();
+    this.hist.unshift(e); if (this.hist.length > 8) this.hist.pop(); // newest first, kept even after playback has passed them
   }
   run(pkt, body, t, o) {
     if (pkt !== this.pkt) { this.pkt = pkt; this.add(pkt, body(), t, o); }
     const dt = this.t == null ? 0 : Math.max(0, t - this.t); this.t = t;
-    const want = Math.min(this.maxDelay, Math.max(0.03, this.gap + this.wobble)); this.delay = this.delay == null || dt > 0.5 ? want : this.delay + (want - this.delay) * Math.min(1, dt * 2);
-    const b = this.buf, at = t - this.delay; while (b.length > 2 && b[1].at <= at) b.shift();
-    const A = b[0], B = b[1], F = !B || at <= A.at ? A.F : at >= B.at ? B.F : blendPose(A.F, B.F, (at - A.at) / (B.at - A.at));
+    const want = Math.min(this.maxDelay, Math.max(0.03, this.gap + this.wobble * Playback.WOB)); this.delay = this.delay == null || dt > 0.5 ? want : this.delay + (want - this.delay) * Math.min(1, dt * 2);
+    // look a little ahead of the newest smoothed poses, carrying on the way the body was moving: the smoothing runs a moment behind,
+    // and waiting for a late packet with the body frozen felt like lag. The guess is short (at most AHEAD) so a sudden stop barely overshoots
+    const b = this.buf, at = t - this.delay + Playback.LEAD; while (b.length > 2 && b[1].at <= at) b.shift();
+    const A = b[0], B = b[1], N = b[b.length - 1], Z = this.hist.find(h => h.at <= N.at - Playback.BASE) || this.hist[0];
+    const F = !B || at <= A.at ? A.F : at <= B.at ? blendPose(A.F, B.F, (at - A.at) / (B.at - A.at))
+      : Z === N ? N.F : blendPose(Z.F, N.F, (Math.min(at, N.at + Playback.AHEAD) - Z.at) / (N.at - Z.at)); // ahead: the way it moved over the last ~0.1 s, which is steadier than the last step
     // round off the corners where one stretch meets the next
-    return this.out = !this.out || dt > 0.5 || this.out.seated !== F.seated ? F : blendPose(this.out, F, 1 - Math.exp(-dt / 0.03));
+    return this.out = !this.out || dt > 0.5 || this.out.seated !== F.seated ? F : blendPose(this.out, F, 1 - Math.exp(-dt / Playback.BLEND));
   }
 }
+Playback.LEAD = 0.03; Playback.AHEAD = 0.08; Playback.WOB = 0.5; Playback.BLEND = 0.025; Playback.BASE = 0.1; // tuned on a test arm swing: about 60 ms less behind than before, no extra shake when still
 // One avatar that waits quietly and follows a person when there is one. The person must be in view for a moment first, so the
 // tracker's first rough guesses and a brief false sighting don't show
 class Follower {
@@ -1877,6 +1883,33 @@ const fingers = {
   },
 };
 let pktSeq = 0;
+/* The tracker is good at where your joints are in the picture and poor at depth. Raised arms suffered most: it tipped them
+   forward, so arms stretched straight up came out bent and in front of the face (both on the avatar and in the coach's scoring,
+   which kept saying "higher" to people already reaching). So each arm's up/down and left/right are taken from the picture,
+   scaled to metres with the shoulders, and depth is only what the bone's length leaves over, on the side the tracker chose.
+   w: the packet's world points (x right, y down, z towards the camera negative, metres), changed in place. nl: picture points
+   (0..1). aspect: picture width / height */
+function liftArms(w, nl, aspect) {
+  const I = i => [nl[i].x * aspect, nl[i].y], W = i => [w[i * 4], w[i * 4 + 1], w[i * 4 + 2]], vis = i => nl[i].visibility ?? 1;
+  const inPic = i => nl[i].x > 0.01 && nl[i].x < 0.99 && nl[i].y > 0.01 && nl[i].y < 0.99;
+  const [ax, ay] = I(11), [bx, by] = I(12), [px, py] = W(11), [qx, qy] = W(12);
+  const picW = Math.hypot(ax - bx, ay - by), worldW = Math.hypot(px - qx, py - qy);
+  if (picW < 0.03 || worldW < 0.12 || Math.min(vis(11), vis(12)) < 0.6) return; // too far, or turned edge-on: leave it to the tracker
+  const k = worldW / picW; // metres per picture unit, at the shoulders
+  for (const [s, e, h, ends] of [[11, 13, 15, [17, 19, 21]], [12, 14, 16, [18, 20, 22]]]) {
+    const sure = ramp(0.5, 0.8, Math.min(vis(e), vis(h))) * (inPic(e) && inPic(h) ? 1 : 0); if (!sure) continue;
+    const old = W(h); let base = W(s), from = I(s), was = base; // was: the joint before, as the tracker had it
+    for (const j of [e, h]) {
+      const cur = W(j), to = I(j), len = Math.hypot(cur[0] - was[0], cur[1] - was[1], cur[2] - was[2]);
+      const dx = (to[0] - from[0]) * k, dy = (to[1] - from[1]) * k, flat = Math.hypot(dx, dy), L = Math.max(len, flat);
+      const dz = Math.sqrt(Math.max(0, L * L - flat * flat)) * (cur[2] - was[2] < 0 ? -1 : 1) * (1 - ramp(0.7, 0.95, flat / L)); // nearly full length in the picture: the leftover depth is the tracker's guess, not the arm
+      const nx = base[0] + dx, ny = base[1] + dy, nz = base[2] + dz;
+      w[j * 4] += (nx - cur[0]) * sure; w[j * 4 + 1] += (ny - cur[1]) * sure; w[j * 4 + 2] += (nz - cur[2]) * sure;
+      base = W(j); from = to; was = cur;
+    }
+    const now = W(h); for (const j of ends) for (let c = 0; c < 3; c++) w[j * 4 + c] += now[c] - old[c];
+  }
+}
 function runTracker(video, overlay, onPacket) {
   fingers.load(); // in the background: the dance starts without waiting for it
   let lastVT = -1, frames = 0, fpsT = performance.now(), stopped = false, slowSecs = 0, busy = 0;
@@ -1887,7 +1920,11 @@ function runTracker(video, overlay, onPacket) {
       if (overlay && !overlay.parentElement?.classList.contains('hidden')) { drawSkeleton(overlay, video, nl); if (nl) fingers.draw(overlay, t0); }
       if (!wl || !nl) return onPacket(null);
       const w = new Array(132);
-      wl.forEach((p, i) => { w[i * 4] = +p.x.toFixed(4); w[i * 4 + 1] = +p.y.toFixed(4); w[i * 4 + 2] = +p.z.toFixed(4); w[i * 4 + 3] = +(nl[i].visibility ?? 1).toFixed(2); });
+      wl.forEach((p, i) => { w[i * 4] = p.x; w[i * 4 + 1] = p.y; w[i * 4 + 2] = p.z; w[i * 4 + 3] = +(nl[i].visibility ?? 1).toFixed(2); });
+      const raw = runTracker.test ? w.slice() : null;
+      if (video.videoHeight) liftArms(w, nl, video.videoWidth / video.videoHeight);
+      for (let i = 0; i < 132; i++) if (i % 4 !== 3) w[i] = +w[i].toFixed(4);
+      if (raw) (runTracker.test.push({ raw, w: w.slice(), nl: nl.map(p => [p.x, p.y, p.visibility ?? 1]), aspect: video.videoWidth / video.videoHeight }));
       const f4 = v => +v.toFixed(4);
       onPacket({ seq: ++pktSeq, at: Math.round(t0), w, h: [f4((nl[23].x + nl[24].x) / 2), f4((nl[23].y + nl[24].y) / 2)], s: [f4((nl[11].x + nl[12].x) / 2), f4((nl[11].y + nl[12].y) / 2), f4(Math.hypot(nl[11].x - nl[12].x, nl[11].y - nl[12].y))], f: fingers.pack(t0) });
       found = [nl, wl];
@@ -1921,6 +1958,7 @@ function runTracker(video, overlay, onPacket) {
   tick();
   return () => { stopped = true; };
 }
+if (params.has('tracktest')) window.__trackTest = runTracker.test = []; // developer test: keeps each frame's raw and corrected points
 // camera view: tap it to make it big, with what the tracker is doing written underneath
 function trackerInfo() {
   const v = $('vid'), live = latest && performance.now() - latestAt < 700;
