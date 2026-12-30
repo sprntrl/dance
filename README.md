@@ -63,6 +63,22 @@ This is a fitness and fun product, not a medical one. A real launch should say s
 
 **Testing hooks:** `?mode=class&test=mimic` makes the test dancer copy the coach, so every move should score Perfect. Add `&lag=3` to start each move 3 seconds behind the coach. `&test=fake` uses a random dancer and shows the critiques. `&moves=reach,jabR` picks the moves. `&pts=380` starts with that many points. `window.__class.selfTest()` checks that each coach pose passes its own move, and `window.__class.cross()` shows how each pose scores against every other move (nothing scores Perfect on the wrong move; the closest is 0.87).
 
+### Thinking challenges (moving and thinking at once)
+
+Settings > **Thinking challenge** adds one short game halfway through a class. It is off until someone turns it on. The games take turns from class to class:
+
+- **Remember the moves:** watch two moves, then do them in order without the coach. Get them all and the next one has one more, up to four.
+- **Coach says:** make the move only when the coach says "Coach says". Otherwise stay still.
+- **Listen for the animal:** open your arms wide for an animal, and stay still for any other word.
+
+Safety choices, because doing two things at once can make balance harder with Parkinson's or in later life, and many people dance alone at home: arms only (no steps, leans or turns), the coach suggests sitting down first unless you already are, the words are also on screen, nobody loses points, and the coach shows the move after 6 seconds. Leave a game with Settings > **Next move**.
+
+With friends, whoever starts the class decides if there is a game. Everyone gets the same one, at a level that suits the whole class, and **each person is judged on their own**: their own result and points, on their own screen. The room server did not change; the page that leads the class sends the plan for the game.
+
+What the evidence says (checked Dec 30, 2026): a [2023 review of 17 trials with 826 people](https://pmc.ncbi.nlm.nih.gov/articles/PMC10525074) found dual-task training improved walking, balance and movement in Parkinson's. A [trial with 121 people](https://www.pubmed.gov/28440888/) found faster walking while multitasking, but no significant change in fall risk. The Parkinson's Foundation [exercise guidelines](https://parkinson.org/sites/default/files/documents/Parkinsons-Exercise-Guidelines-2025.pdf) include it, with supervision matched to the person. For older people in general, a [review of 44 studies with 2,782 people](https://link.springer.com/article/10.1007/s41999-025-01328-3) found better balance and fewer falls, with very low to moderate certainty. These trials mostly trained standing and walking, not seated arm moves, so the app makes no health claim. In particular, don't say it grows brain cells: that is [still debated in people](https://pmc.ncbi.nlm.nih.gov/articles/PMC11271207).
+
+Testing: `?mode=class&test=mimic&brain=1&game=says` (or `remember`, `word`). `&slip=1` falls for the tricky ones, `&slip=2` never moves.
+
 ## Class with friends (up to 40 homes, one coach)
 
 ![Six people in one class, with a cheer everyone sees](preview-class-friends.png)
