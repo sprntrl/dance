@@ -240,25 +240,26 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 .picks label.on{background:#d5e5e0;border-color:var(--teal)}
 
 /* welcome check-in */
-#welcome{position:fixed;top:0;right:0;bottom:0;left:0;z-index:8;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);
+#welcome{position:fixed;top:0;right:0;bottom:0;left:0;z-index:8;overflow:auto;display:grid;place-items:center;padding:clamp(16px,3vw,40px) max(4vw,16px) 0;
   background:var(--grain),var(--bg)}
 .wbox{width:min(880px,100%)}
 #welcome h2{font-size:clamp(28px,4.4vw,46px);line-height:1.1;text-wrap:balance}
 #welcome p{color:var(--dim);font-size:clamp(17px,2vw,21px);margin:12px 0 26px}
-.wprog{display:flex;gap:8px;margin-bottom:22px}.wprog i{height:8px;flex:1;border-radius:8px;background:var(--line)}.wprog i.done{background:var(--orange)}.wprog i.on{background:var(--teal)}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
-.opt{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:120px;padding:24px;border-radius:22px;background:var(--card);border:2px solid var(--line)}
-.opt.who{padding:16px}.opt.who img{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--line)}
-.opt b{font-family:'Barlow Semi Condensed',sans-serif;font-size:clamp(21px,2.4vw,26px);font-weight:600;display:flex;align-items:center;gap:12px}
-.opt span{color:var(--dim);font-size:17px}
-.opt kbd{font:600 15px 'Barlow Semi Condensed',sans-serif;min-width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:var(--line);color:var(--ink)}
-.opt:hover{border-color:var(--teal)}
-.opt:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
-.opt.go{background:var(--teal);color:#fff;border-color:transparent;min-height:100px}.opt.go span{color:#fff}
-.sum{grid-column:1/-1;margin:0 0 4px;padding:0;list-style:none;display:grid;gap:10px;font-size:20px}
-.sum li{padding:14px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+
 .wnav{display:flex;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
 .wnav button:disabled{opacity:.35;cursor:default}
+/* everything on one page: a row of choices for each question, and one button that is always in view */
+#welcome .wbox{min-width:0}
+.wq{margin:clamp(12px,2.2vh,24px) 0 0;padding:0;border:0;min-width:0}
+.wq h3{margin:0 0 8px;font-size:clamp(19px,2vw,23px)}.wq small{display:block;margin-top:6px;color:var(--dim);font-size:16px}
+.wrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.wrow button{min-height:52px;padding:8px 10px;border:2px solid var(--edge);background:var(--card);font-size:18px;font-weight:600}
+.wrow.who{grid-template-columns:repeat(auto-fit,minmax(74px,1fr))}
+.wrow.who button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:6px 2px;font-size:16px;line-height:1.1}
+.wrow.who img,.wrow.who i{width:clamp(48px,6vw,72px);height:clamp(48px,6vw,72px);border-radius:50%;object-fit:cover;background:var(--line)}
+.wrow button[aria-pressed=true]{background:#d5e5e0;border-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}
+.wgo{position:sticky;bottom:0;padding:14px 0 max(16px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 14px)}.wgo button{box-sizing:border-box;width:100%;min-height:58px;padding:12px;font-size:22px;text-align:center}
+@media (max-width:600px){#welcome{padding-top:14px}#welcome h2{font-size:26px}.wq{margin-top:12px}.wq h3{margin-bottom:6px}.wrow{gap:8px}.wrow.many{grid-template-columns:repeat(4,1fr)}.wrow button{font-size:17px;padding:6px 4px}.wq small{margin-top:4px}}
 
 /* make a dancer from a photo */
 #maker{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9;overflow:auto;display:grid;place-items:center;padding:clamp(20px,4vw,48px) max(5vw,16px);
@@ -332,7 +333,7 @@ h1,h2,h3{font-weight:600}
 input,select{border-color:var(--edge)}
 button{border-color:var(--edge);border-radius:14px;font-weight:500}
 .bigbtn{border-radius:16px;color:#fff}
-.bigbtn:focus-visible,.opt:focus-visible{outline-color:var(--teal)}
+.bigbtn:focus-visible{outline-color:var(--teal)}
 #home .in{max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(24px,3vw,36px)}
 #home header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
 #home .logo{font-size:28px;font-weight:600}
@@ -360,7 +361,6 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
 #home #roomForm button{min-height:52px;padding:10px 24px;border:0;background:var(--orange);font-weight:600}
 #home .note:empty{display:none}#home .note{margin:0}
 #phone{color:#fff}#phone button,#phone input,#phone .guide{color:var(--ink)}#phone input{background:#fff}
-.opt{border-color:var(--line)}.opt kbd{background:#e9ddcb}.opt.go{color:#fff}
 #beats i{background:var(--line)}
 #beats i.on{box-shadow:none}#beats i:first-child.on{background:var(--orange);box-shadow:none}
 #flash{box-shadow:inset 0 0 80px 18px var(--teal)}#flash.one{box-shadow:inset 0 0 90px 24px var(--orange)}
@@ -400,7 +400,7 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
 #helpMine,#helpSave{color:#fff;background:var(--teal);border-color:var(--teal)}
 @media (max-width:600px),(max-height:500px){#coach .helpopen{width:auto;padding:0 12px}}
 /* browsers from before :focus-visible drop those rules whole, so give them a plain focus outline (TV remotes need it) */
-@supports not selector(:focus-visible){button:focus,select:focus,input:focus,.bigbtn:focus,.opt:focus{outline:4px solid var(--teal);outline-offset:3px}}
+@supports not selector(:focus-visible){button:focus,select:focus,input:focus,.bigbtn:focus{outline:4px solid var(--teal);outline-offset:3px}}
 /* on a TV: big targets, a focus ring you can see from the sofa, and only the door that works without a camera */
 .tv button:focus,.tv select:focus{outline:6px solid var(--orange)!important;outline-offset:4px}
 .tv #home .in{min-height:80vh;justify-content:center}
@@ -552,12 +552,10 @@ if (window.__isTV) {
 
 <section id="welcome" class="hidden" aria-live="polite">
   <div class="wbox">
-    <p id="wInvite" class="hidden">Your friend is waiting. A few quick questions first, then you're in.</p>
-    <div class="wprog" id="wProg"></div>
-    <h2 id="wTitle"></h2>
-    <p id="wHelp"></p>
-    <div id="wOpts" class="opts"></div>
-    <div class="wnav"><button id="wBack">← Back</button><button id="wSkip">Skip for now</button></div>
+    <p id="wInvite" class="hidden">Your friend is waiting. Pick what you like, then you're in.</p>
+    <h2 id="wTitle">Set up your dance</h2>
+    <div id="wOpts"></div>
+    <div class="wgo"><button id="wGo" class="bigbtn">Let's go</button></div>
   </div>
 </section>
 
@@ -641,13 +639,16 @@ if (window.__isTV) {
         <button id="skipBtn" class="inclass">Next move</button>
         <button id="voiceBtn" class="inclass" aria-pressed="true">Coach voice: on</button>
         <button id="brainBtn" class="inclass wide" aria-pressed="false">Thinking challenge: off</button>
+        <select id="kindSel" class="inclass wide" aria-label="Coach scoring">
+          <option value="1">Coach scoring: normal</option><option value="1.5">Coach scoring: kinder to small moves</option><option value="2.5">Coach scoring: kindest to small moves</option>
+        </select>
         <h4>How you dance</h4>
         <button id="seatBtn" aria-pressed="false">Seated: off</button>
         <select id="boostSel" aria-label="Move boost" class="hidden">
           <option value="1">Make my moves bigger: off</option><option value="1.5">Make my moves bigger: a little</option><option value="2">Make my moves bigger: more</option><option value="2.5">Make my moves bigger: a lot</option>
         </select>
         <button id="mirrorBtn">Mirror: on</button>
-        <button id="askBtn">Check-in questions</button>
+        <button id="askBtn">Opening choices</button>
         <button class="helpset">Emergency contact</button>
         <h4>Music and beat</h4>
         <select id="musicSel" aria-label="Music">
@@ -2296,6 +2297,7 @@ let toPhone = null, asked = null; // toPhone: on a big screen, how to reach the 
 // what the person picked on their phone. The phone says it again each time it reconnects, so act on each pick once
 function phoneAsks(h) {
   if (typeof h.n !== 'string' || h.n === asked) return; asked = h.n;
+  if (h.brain === true && !S.brain) { S.brain = true; applySettings(); }
   if (typeof h.seated === 'boolean' && h.seated !== S.seated) { S.seated = h.seated; applySettings(); }
   const code = isClassCode(h.code) ? h.code : null;
   if (h.pick === 'solo') { if (!lesson.active || cls.active) { cls.leave(); soloClass(); } }
@@ -3366,6 +3368,7 @@ async function goPhone(hello) {
   show($('home'), false); show($('phone'));
   // a scanned code opens this page without a tap, and iPhones can hold the camera back until there is one
   if (!hello || !hello.pick) return phoneDoor();
+  if (S.brain) hello.brain = true; // same for the thinking game
   if (S.seated) hello.seated = true; // someone who turned Seated on stays seated on any screen
   const pre = (hello.screen || params.get('code') || '').toUpperCase(); $('codeIn').value = pre;
   try {
@@ -3468,62 +3471,40 @@ $('fitPhone').onclick = async () => {
   $('fitPhone').disabled = false;
 };
 
-/* ---------- welcome check-in: a few tap-only questions that set everything up ---------- */
+/* ---------- opening choices: one page of taps. Something is always picked already, so "Let's go" works straight away ---------- */
 const QUESTIONS = [
-  { title: 'How big are your movements today?', help: 'Your dancer always copies you as you are. In a class, the coach scores smaller moves more kindly.', opts: [
-    { label: 'Small and gentle', sub: 'The coach gives you the most room', set: { moveSize: 2.5 } },
-    { label: 'Medium', sub: 'The coach gives you a little room', set: { moveSize: 1.5 } },
-    { label: 'Big and free', sub: 'Scored as you move', set: { moveSize: 1 } } ] },
-  { title: 'How do you like to feel the beat?', help: 'A soft glow around your mat and the edges of the screen, with a 1-2-3-4 count.', opts: [
-    { label: 'Show me with lights', sub: 'Good if you are Deaf or hard of hearing, or in a noisy room', set: { cues: true } },
-    { label: 'Lights and sound', sub: 'A soft glow plus music', set: { cues: true } },
-    { label: 'I just listen', sub: 'Music, no glow', set: { cues: false } } ] },
-  { title: 'What kind of music makes you want to move?', help: 'This sets the beat speed.', opts: [
-    { label: 'Calm and slow', sub: 'Soul, ballads, lounge', set: { bpm: 80 } },
-    { label: 'Groovy', sub: 'Hip-hop, R&B, funk, Latin', set: { bpm: 110 } },
-    { label: 'Upbeat', sub: 'House, pop, disco', set: { bpm: 128 } },
-    { label: 'High energy', sub: 'EDM, drum and bass', set: { bpm: 140 } } ] },
-  { title: 'Pick your dancer', help: 'Later you can bring your own character too.', opts: [
-    ...PEOPLE.map(p => ({ label: p.name, sub: p.sub, pic: `people/${p.id}.jpg`, set: { look: p.id } })),
-    { label: 'Teal figure', sub: 'A simple, friendly shape', set: { look: 'neon' } } ] },
+  { key: 'look', title: 'Your dancer', opts: [...PEOPLE.map(p => ({ label: p.name, sub: p.sub, pic: `people/${p.id}.jpg`, v: p.id })), { label: 'Teal', sub: 'A simple figure', dot: 'var(--teal)', v: 'neon' }] },
+  { key: 'bpm', title: 'Music', opts: [{ label: 'Calm', v: 80 }, { label: 'Groovy', v: 110 }, { label: 'Upbeat', v: 128 }, { label: 'Fast', v: 140 }] },
+  { key: 'cues', title: 'Feel the beat', opts: [{ label: 'Sound', v: false }, { label: 'Sound and lights', v: true }] },
+  { key: 'brain', title: 'Thinking game in class', help: 'One short game. Best sitting down.', opts: [{ label: 'No thanks', v: false }, { label: 'Yes, add one', v: true }] },
 ];
-const BPM_NAME = { 80: 'calm', 110: 'groovy', 128: 'upbeat', 140: 'high energy' };
-const MY_HERO = { label: 'Me, as a hero', sub: 'Your own face and hair', set: { look: 'hero' } };
-const MY_DANCER = { label: 'My dancer', sub: 'Made from your photo', set: { look: 'mine' } };
 function runWelcome(done) {
-  const looks = QUESTIONS[QUESTIONS.length - 1].opts;
-  for (const [opt, have] of [[MY_DANCER, !!(AVATAR_SERVER && mine.av)], [MY_HERO, !!hero]]) { const at = looks.indexOf(opt); if (at >= 0) looks.splice(at, 1); if (have) opt === MY_HERO ? looks.unshift(opt) : looks.push(opt); }
-  const W = $('welcome'), draft = { ...S }; let qi = 0;
-  show(W); show($('home'), false);
-  const render = () => {
-    $('wProg').innerHTML = QUESTIONS.map((_, i) => `<i class="${i < qi ? 'done' : i === qi ? 'on' : ''}"></i>`).join('') + `<i class="${qi === QUESTIONS.length ? 'on' : ''}"></i>`;
-    $('wBack').disabled = qi === 0;
-    if (qi === QUESTIONS.length) {
-      $('wTitle').textContent = 'You\'re all set';
-      $('wHelp').textContent = 'Your answers stay in this browser only. Nothing is sent anywhere.';
-      const rows = [draft.moveSize > 1 ? 'Small moves scored kindly in a class' : 'Moves scored as they are',
-        draft.cues ? 'Soft glow on the beat' : 'No glow on the beat', `Beat speed ${draft.bpm} (${BPM_NAME[draft.bpm] || 'custom'})`, `Dancer: ${{ robot: 'Robot', hero: 'Me, as a hero', mine: 'My dancer', neon: 'Teal figure' }[draft.look] || PEOPLE.find(p => p.id === draft.look)?.name || 'My 3D file'}`];
-      $('wOpts').innerHTML = `<ul class="sum">${rows.map(r => `<li>${r}</li>`).join('')}</ul><button class="opt go" id="wGo"><b>Let's go</b><span>Step into the studio</span></button>`;
-      $('wGo').onclick = finish; $('wGo').focus(); return;
-    }
-    const q = QUESTIONS[qi];
-    $('wTitle').textContent = q.title; $('wHelp').textContent = q.help;
-    $('wOpts').innerHTML = q.opts.map((o, i) => `<button class="opt${o.pic ? ' who' : ''}" data-i="${i}">${o.pic ? `<img src="${o.pic}" alt="" width="96" height="96">` : ''}<b><kbd>${i + 1}</kbd>${o.label}</b><span>${o.sub}</span></button>`).join('');
-    $('wOpts').querySelectorAll('.opt').forEach(b => b.onclick = () => pick(+b.dataset.i));
-    $('wOpts').querySelector('.opt').focus();
-  };
-  const pick = i => { Object.assign(draft, QUESTIONS[qi].opts[i].set); qi++; render(); };
+  const W = $('welcome'), draft = { look: S.look, bpm: S.bpm, cues: !!S.cues, brain: !!S.brain };
+  const extra = [...(hero ? [{ label: 'Me', dot: 'var(--orange)', sub: 'Your own face and hair', v: 'hero' }] : []), ...(AVATAR_SERVER && mine.av ? [{ label: 'My dancer', sub: 'Made from your photo', v: 'mine' }] : [])];
+  $('wOpts').textContent = '';
+  for (const q of QUESTIONS) {
+    const box = document.createElement('div'), h = document.createElement('h3'), row = document.createElement('div'); box.className = 'wq'; h.textContent = q.title; h.id = 'wq-' + q.key;
+    row.className = q.key === 'look' ? 'wrow who' : q.opts.length > 2 ? 'wrow many' : 'wrow'; row.setAttribute('role', 'group'); row.setAttribute('aria-labelledby', h.id); box.append(h, row);
+    const opts = q.key === 'look' ? [...extra, ...q.opts] : q.opts, btns = opts.map(o => {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.v = o.v; if (o.sub) b.title = o.sub;
+      if (o.pic) { const i = document.createElement('img'); i.src = o.pic; i.alt = ''; b.append(i); }
+      if (q.key === 'look' && !o.pic) { const i = document.createElement('i'); i.style.background = o.dot || 'var(--orange)'; b.append(i); }
+      b.append(o.label); b.onclick = () => { draft[q.key] = o.v; mark(); }; row.append(b); return b;
+    });
+    const mark = () => btns.forEach((b, i) => b.setAttribute('aria-pressed', opts[i].v === draft[q.key])); mark();
+    if (q.help) { const p = document.createElement('small'); p.textContent = q.help; box.append(p); }
+    $('wOpts').append(box);
+  }
+  show(W); show($('home'), false); W.scrollTop = 0;
   const finish = () => {
     music.unlock(); Object.assign(S, draft, { profileDone: true }); applySettings();
     show(W, false); removeEventListener('keydown', keys);
     if (avatar && curLook !== S.look) { $('avatarSel').value = S.look; setAvatar(S.look); }
     done && done();
   };
-  const keys = e => { const n = +e.key; if (qi < QUESTIONS.length && n >= 1 && n <= QUESTIONS[qi].opts.length) pick(n - 1); if (e.key === 'Escape') finish(); };
+  const keys = e => { if (e.key === 'Escape') finish(); };
   addEventListener('keydown', keys);
-  $('wBack').onclick = () => { if (qi > 0) { qi--; render(); } };
-  $('wSkip').onclick = finish;
-  render();
+  $('wGo').onclick = finish; $('wGo').focus({ preventScroll: true });
 }
 $('askBtn').onclick = () => runWelcome();
 
@@ -3769,6 +3750,7 @@ function remoteKeys(e) {
 function applySettings() {
   for (const id of ['seatBtn', 'seatPhone']) { $(id).textContent = 'Seated: ' + (S.seated ? 'on' : 'off'); $(id).setAttribute('aria-pressed', S.seated); }
   $('cueBtn').textContent = 'See the beat: ' + (S.cues ? 'on' : 'off'); $('cueBtn').setAttribute('aria-pressed', S.cues);
+  $('kindSel').value = S.moveSize >= 2.5 ? '2.5' : S.moveSize >= 1.5 ? '1.5' : '1';
   $('brainBtn').textContent = 'Thinking challenge: ' + (S.brain ? 'on' : 'off'); $('brainBtn').setAttribute('aria-pressed', !!S.brain);
   $('ikBtn').textContent = 'Match my hands and feet: ' + (S.ik ? 'on' : 'off'); $('ikBtn').setAttribute('aria-pressed', S.ik); show($('ikBtn'), !!avatar && avatar !== neon);
   $('boostSel').value = String(S.boost); $('bpmSel').value = String(S.bpm); $('musicSel').value = String(S.musicVol);
@@ -3779,6 +3761,7 @@ function applySettings() {
 }
 // on a big screen the phone has the same switch, and each tells the other, so the next class starts the way this one ended
 $('seatBtn').onclick = () => { S.seated = !S.seated; applySettings(); duo.sendMe(); toPhone?.({ seated: S.seated }); };
+$('kindSel').onchange = e => { S.moveSize = +e.target.value; applySettings(); if (lesson.active) lesson.d = lesson.diff(); };
 $('brainBtn').onclick = () => { S.brain = !S.brain; applySettings(); if (S.brain) toast(cls.active ? 'On for the next class you start' : S.seated ? 'One short game, halfway through class' : 'One short game, halfway through. Best sitting down'); };
 $('cueBtn').onclick = () => { S.cues = !S.cues; applySettings(); };
 $('ikBtn').onclick = () => { S.ik = !S.ik; applySettings(); };

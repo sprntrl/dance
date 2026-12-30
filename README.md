@@ -52,7 +52,7 @@ A class is 6 moves (about 1 to 2 minutes). At the end you see each move's grade,
 
 **Why it suits Parkinson's:**
 - **Big movement:** the moves are large, open and upright (reaching tall, opening the chest, straight arms), and the coaching keeps asking for more range ("Bigger!", "Think big!"). That follows the "move big" approach physiotherapists use for Parkinson's.
-- **Scores your real movement:** Move boost still makes the avatar's moves look bigger, but the coach scores what you really did, so it keeps encouraging bigger movement. People who chose "small and gentle" movements in the check-in get a bit more leeway.
+- **Scores your real movement:** Move boost still makes the avatar's moves look bigger, but the coach scores what you really did, so it keeps encouraging bigger movement. People who pick a kinder **Coach scoring** in Settings get a bit more leeway.
 - **Seated or standing:** every move is upper body only. The intro says "If your balance feels unsteady, dance sitting down", and with Seated mode on, the coach sits on a chair too.
 - **Unhurried:** join in as soon as you're ready while the coach explains (about 5 seconds), then about 10 more seconds, and the clock waits for you. Small tremors don't count against you, because the score is averaged over the hold.
 - **Voice and text together:** the coach speaks every instruction and tip (the music dips while it talks), and the same words appear in large text. The voice is a natural recorded one, free to use, and works on TVs that have no voice of their own. In a class with friends it says 1,080 common first names; any other name is left out of the spoken cheer but stays on the screen. Turn the voice off with **Coach voice** (key **V**). **Next move** (key **N**) skips a move.
@@ -65,7 +65,7 @@ This is a fitness and fun product, not a medical one. A real launch should say s
 
 ### Thinking challenges (moving and thinking at once)
 
-Settings > **Thinking challenge** adds one short game halfway through a class. It is off until someone turns it on. The games take turns from class to class:
+Settings > **Thinking challenge** adds one short game halfway through a class. It is off until someone turns it on there or on the opening page. The games take turns from class to class:
 
 - **Remember the moves:** watch two moves, then do them in order without the coach. Get them all and the next one has one more, up to four.
 - **Coach says:** make the move only when the coach says "Coach says". Otherwise stay still.
@@ -155,7 +155,7 @@ Earlier versions turned each tracked limb to point the same way as yours (forwar
 
 ## Music
 
-The dance floor now plays original music that the page makes itself with the browser's sound engine. There are no music files, licences or streaming. It fits the "original music first" plan. There are four styles, set by the check-in's music question or the **Style** menu: Warm and slow (80 BPM, the default, with softer drums), Groove (110), House (128) and High energy (140). They all use the same four-chord loop, so treat them as placeholders until your own or AI-made tracks are ready.
+The dance floor now plays original music that the page makes itself with the browser's sound engine. There are no music files, licences or streaming. It fits the "original music first" plan. There are four styles, set by the opening page's music choice or the **Style** menu: Warm and slow (80 BPM, the default, with softer drums), Groove (110), House (128) and High energy (140). They all use the same four-chord loop, so treat them as placeholders until your own or AI-made tracks are ready.
 
 - Browsers won't play sound until you tap or press a key. Music starts from the door or "Let's go" tap. If the page was opened straight into a mode, the status chip says **Tap anywhere to start the music**.
 - **Music** menu: on, quiet, loud, off, or **my own file…** to play any audio file from your computer (it loops). With your own file, set **Style** to the nearest tempo so the beat lights roughly match. Choose **studio music** to go back.
@@ -164,14 +164,14 @@ The dance floor now plays original music that the page makes itself with the bro
 
 ## Built for people who don't get to move much
 
-The first time you start a class on your own or dance on this screen, the page asks four questions. (The big screen and a class with friends skip them.) Each one has large buttons, no typing, and works with a mouse, touch, or the number keys:
+The first time you start a class on your own or dance on this screen, one page shows a few choices. (The big screen and a class with friends skip it.) Something is already picked in every row, so **Let's go** works straight away:
 
-1. **How big are your movements today?** Small and gentle / Medium / Big and free → how kindly small moves are scored in a class
-2. **How do you like to feel the beat?** Show me with lights / Lights and sound / I just listen → turns on **Beat cues**
-3. **What music makes you want to move?** Calm / Groovy / Upbeat / High energy → sets the beat speed (80, 110, 128 or 140 BPM)
-4. **Pick your dancer:** Frank, Ruth, George, Maya, James, Anna, or the simple teal figure. They are realistic people from Microsoft's free Rocketbox library (MIT licence). See [`people/`](people/README.md). The Robot is still in Settings
+- **Your dancer:** Frank, Ruth, George, Maya, James, Anna, or the simple teal figure. They are realistic people from Microsoft's free Rocketbox library (MIT licence). See [`people/`](people/README.md). The Robot is still in Settings
+- **Music:** Calm / Groovy / Upbeat / Fast (80, 110, 128 or 140 BPM)
+- **Feel the beat:** Sound, or Sound and lights (turns on **Beat cues**)
+- **Thinking game in class:** No thanks (already picked) / Yes, add one. See [Thinking challenges](#thinking-challenges-moving-and-thinking-at-once)
 
-A summary screen confirms the setup ("You're all set") before you go in. Answers are saved only in that browser, and nothing is sent anywhere. That's a useful point when you talk to clinics and care settings. You can run the questions again any time with **Check-in questions**, or change each setting from the bottom bar.
+Answers are saved only in that browser, and nothing is sent anywhere. That's a useful point when you talk to clinics and care settings. **Opening choices** in Settings shows the page again. How kindly the coach scores small moves is **Coach scoring** in Settings.
 
 - **Seated mode** (**Seated** in Settings, on the phone that is the camera, or key **S**; it stays as you left it): only the upper body is tracked. The avatar sits on a wooden chair with its legs resting naturally and its feet tapping gently to the beat. The view swings to a three-quarter angle so the seated pose reads clearly. It works for a chair or a wheelchair, and it doesn't matter if the legs, the hips or the chair are out of view.
 - **Make my moves bigger** (called Move boost in this guide): makes small movements bigger on screen. It enlarges arm raises, elbow bends and torso leans while keeping the avatar's proportions, so a small shrug or a hand lifted a few centimetres turns into a real dance move.
@@ -195,7 +195,7 @@ Controls: the bottom of the screen only has **← Home** and **⚙ Settings** (p
 Two people on different computers dance next to each other. Each screen shows **You** (teal) and **Friend** (orange) side by side, in time with the same music.
 
 **How to start (once the page is online, see the next section):**
-1. Open the page and tap **More**, then **Move with a friend**. Answer the check-in questions and allow the camera.
+1. Open the page and tap **More**, then **Move with a friend**. Make your opening choices and allow the camera.
 2. A panel shows an invite link, a **Copy** button (and **Share…** on phones), and a 7-letter code. Send the link by text, email or WhatsApp, or read out the code. You can dance while you wait.
 3. Your friend opens the link and taps one big **Join the dance** button. If they don't have the link, they can type the code under **I have a code** on the home page.
 4. When they arrive, a "Your friend has joined" message pops up and their avatar appears beside yours. The **Invite** button at the bottom brings the panel back.
@@ -208,7 +208,7 @@ Two people on different computers dance next to each other. Each screen shows **
 
 **If someone drops out:** the other person sees "Your friend left the dance floor" and keeps dancing. The same link works to come back, in either order, so nobody has to start again. A room holds two people; a third person who opens it is told it's full.
 
-**Testing it on one computer:** open the page in two Chrome windows (or one normal and one Incognito window so the check-in answers stay separate), choose **Move with a friend** in one, and paste its link into the other. Both windows can share the webcam. Developer shortcut: adding `&test=fake` to a room link replaces the camera with a built-in test dancer, so you can see two avatars without anyone moving.
+**Testing it on one computer:** open the page in two Chrome windows (or one normal and one Incognito window so the opening choices stay separate), choose **Move with a friend** in one, and paste its link into the other. Both windows can share the webcam. Developer shortcut: adding `&test=fake` to a room link replaces the camera with a built-in test dancer, so you can see two avatars without anyone moving.
 
 How it connects: the same free PeerJS matchmaking service the phone mode uses. Each browser takes the room code as its name there; the first one in holds the room and the second connects straight to it over WebRTC. PeerJS also provides a free relay for home networks that block direct links. There are no accounts or servers to set up. The free service has no uptime guarantee, so a real launch should run its own small PeerJS server (one command) or use a paid relay.
 
@@ -229,7 +229,7 @@ How it connects: there are two ways, set by `ROOM_SERVER` in `index.html`.
 
 Smart TV browsers vary a lot (some lack WebGL or WebRTC). If yours struggles, use a computer plugged into the TV, or cast a Chrome tab or AirPlay the Mac's screen.
 
-**On a TV (built for a 2022 Samsung, Chromium 85):** the page notices it is on a TV and shows one door, the big screen, and skips the check-in questions. Classes work there too, chosen on the phone. The remote's arrows move between buttons, OK presses and Back goes back. The status chip shows how fast the TV is drawing (`picture 30 fps`); under 24 it softens the picture, then drops shadows. If something breaks, the message appears on the TV itself so you can photograph it. Add `?tv=1` to see this layout on a computer. Browsers without import maps load three.js from `vendor/` (see `vendor/README.md`).
+**On a TV (built for a 2022 Samsung, Chromium 85):** the page notices it is on a TV and shows one door, the big screen, and skips the opening choices. Classes work there too, chosen on the phone. The remote's arrows move between buttons, OK presses and Back goes back. The status chip shows how fast the TV is drawing (`picture 30 fps`); under 24 it softens the picture, then drops shadows. If something breaks, the message appears on the TV itself so you can photograph it. Add `?tv=1` to see this layout on a computer. Browsers without import maps load three.js from `vendor/` (see `vendor/README.md`).
 
 **As an app with its own button:** see [tv-app/samsung/README.md](tv-app/samsung/README.md).
 
@@ -302,7 +302,7 @@ Solo mode, tested in headless Chrome:
 - The page loads with no script errors.
 - The studio, the simple figure, a Mixamo-named rigged skeleton and the camera and tracker startup all work.
 - Mirroring is correct: raising your left hand raises the avatar's arm on the left of the screen.
-- The check-in questions apply their settings, seated mode works on both avatars, Move boost turns a small arm movement into a large one, and the beat cues show.
+- The opening choices apply their settings, seated mode works on both avatars, Move boost turns a small arm movement into a large one, and the beat cues show.
 
 Not tested:
 - Live tracking of a real person. The test machine has no human video to feed the tracker.
