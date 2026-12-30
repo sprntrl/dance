@@ -7,8 +7,8 @@ compatibility_date = "2026-10-01"
 directory = ".."
 
 [vars]
-# Pages allowed to use the rooms (comma separated, no trailing slash)
-ALLOWED_ORIGINS = "https://gogogo-rooms.paisleymedia-9b4.workers.dev,https://sprntrl.github.io"
+# Pages allowed to use the rooms (comma separated, no trailing slash). file:// is what the store app on a TV sends (tv-app/store)
+ALLOWED_ORIGINS = "https://gogogo-rooms.paisleymedia-9b4.workers.dev,https://sprntrl.github.io,file://"
 
 [[durable_objects.bindings]]
 name = "ROOMS"

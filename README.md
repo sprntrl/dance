@@ -237,7 +237,7 @@ Smart TV browsers vary a lot (some lack WebGL or WebRTC). If yours struggles, us
 
 **On a TV (built for a 2022 Samsung, Chromium 85):** the page notices it is on a TV and shows one door, the big screen, and skips the opening choices. Classes work there too, chosen on the phone. The remote's arrows move between buttons, OK presses and Back goes back. The status chip shows how fast the TV is drawing (`picture 30 fps`); under 24 it softens the picture, then drops shadows. If something breaks, the message appears on the TV itself so you can photograph it. Add `?tv=1` to see this layout on a computer. Browsers without import maps load three.js from `vendor/` (see `vendor/README.md`).
 
-**As an app with its own button:** see [tv-app/samsung/README.md](tv-app/samsung/README.md).
+**As an app with its own button:** see [tv-app/samsung/README.md](tv-app/samsung/README.md). The version for Samsung's store, with the page inside it, is in [tv-app/store](tv-app/store/README.md).
 
 Tested in Chromium 85 on a computer, with a second browser as the phone and a self-run PeerJS server. Not tested: a real Samsung TV, its remote, its drawing speed, or an iPhone linked to it.
 
