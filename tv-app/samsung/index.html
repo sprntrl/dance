@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GoGoGo</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f4ece0;color:#2e2a25;font-family:SamsungOne,sans-serif}
+#page{position:fixed;top:0;left:0;width:100%;height:100%;border:0}
+#cover{position:fixed;top:0;left:0;width:100%;height:100%;background:#f4ece0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#cover img{width:300px;height:300px;border-radius:60px}
+#cover p{font-size:36px;margin:40px 0;max-width:1100px}
+#again{font:inherit;font-size:34px;padding:22px 56px;border:0;border-radius:18px;background:#1f6f6b;color:#fff;outline:6px solid #e58a47;outline-offset:6px}
+[hidden]{display:none!important}
+</style>
+<script src="$WEBAPIS/webapis/webapis.js"></script>
+</head>
+<body>
+<iframe id="page" allow="autoplay; fullscreen" title="GoGoGo"></iframe>
+<div id="cover"><img src="icon.png" alt=""><p id="say" role="status">Opening your studio…</p><button id="again" hidden>Try again</button></div>
+<script src="app.js"></script>
+</body>
+</html>

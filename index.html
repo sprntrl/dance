@@ -773,6 +773,9 @@ const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 // iPads, and iPhones set to "Request Desktop Website", say they are a Mac; Macs have no touch screen, so touch gives them away
 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const isTV = window.__isTV;
+// inside the Samsung TV app (tv-app/samsung) the page runs in a frame, and asks the app for what a page can't do itself
+const inApp = isTV && window.parent !== window;
+const appSays = (what, more) => { if (inApp) window.parent.postMessage({ gogogo: what, ...more }, '*'); };
 const isMobile = isIOS || /Android/i.test(navigator.userAgent);
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -2149,7 +2152,7 @@ function startStage() {
     R.animate(t, feet, cue);
     $('flash').style.opacity = S.cues && !calm.matches ? (0.08 + cue.pulse * 0.27).toFixed(3) : 0; $('flash').classList.toggle('one', count === 0);
     if (count !== lastCount) { lastCount = count; dots.forEach((d, i) => d.classList.toggle('on', i === count)); }
-    if (t - lastChip > 0.5) { lastChip = t; $('stage').classList.toggle('inviting', !$('duoPanel').classList.contains('hidden')); chip((duo.active ? duo.chipText() + ' · ' : '') + (live ? `<b>●</b> ${frameGuide.state === 'upper' && !S.seated ? 'Upper body' : 'Tracking'} ${sourceLabel}${runTracker.fps ? ' · ' + runTracker.fps + ' fps' : ''}${isTV ? ' · picture ' + drawRate.fps + ' fps' : ''}` : `Ready · ${duo.active ? 'step into the camera\'s view' : sourceLabel || 'waiting for a dancer'}`) + (musicWanted && S.musicVol > 0 && !music.ready ? ' · <b>' + (isTV ? 'Press OK' : 'Tap anywhere') + ' to start the music</b>' : '')); }
+    if (t - lastChip > 0.5) { lastChip = t; if (inApp) stayAwake(!!live || lesson.active); $('stage').classList.toggle('inviting', !$('duoPanel').classList.contains('hidden')); chip((duo.active ? duo.chipText() + ' · ' : '') + (live ? `<b>●</b> ${frameGuide.state === 'upper' && !S.seated ? 'Upper body' : 'Tracking'} ${sourceLabel}${runTracker.fps ? ' · ' + runTracker.fps + ' fps' : ''}${isTV ? ' · picture ' + drawRate.fps + ' fps' : ''}` : `Ready · ${duo.active ? 'step into the camera\'s view' : sourceLabel || 'waiting for a dancer'}`) + (musicWanted && S.musicVol > 0 && !music.ready ? ' · <b>' + (isTV ? 'Press OK' : 'Tap anywhere') + ' to start the music</b>' : '')); }
   });
   armHudAutoHide();
 }
@@ -3575,10 +3578,12 @@ const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], Arrow
 function remoteKeys(e) {
   if (e.key === 'XF86Back' || e.keyCode === 10009 || e.keyCode === 461) { // Samsung, LG
     if (!$('sheet').classList.contains('hidden')) { e.preventDefault(); openSheet(false); }
+    else if (inApp && ($('stage').classList.contains('hidden') || (!$('join').classList.contains('hidden') && !lesson.active))) { e.preventDefault(); appSays('exit'); } // nothing going on yet: Back closes the TV app
     else if (!$('stage').classList.contains('hidden')) { e.preventDefault(); location.href = location.pathname; }
     return;
   }
-  const d = ARROWS[e.key] || ARROWS[e.keyCode], on = document.activeElement; if (!d) return;
+  const ok = e.key === 'Enter' && inApp && (!document.activeElement || document.activeElement === document.body); // nothing is picked yet: OK presses the first button
+  const d = ok ? [0, 1] : ARROWS[e.key] || ARROWS[e.keyCode], on = document.activeElement; if (!d) return;
   if (on && on.tagName === 'SELECT' && d[0]) { // left and right change a menu's choice
     e.preventDefault(); const o = [...on.options], n = o.findIndex((x, i) => (i - on.selectedIndex) * d[0] > 0 && !x.hidden && x.value !== 'file'), k = d[0] > 0 ? n : o.map((x, i) => i < on.selectedIndex && !x.hidden && x.value !== 'file').lastIndexOf(true);
     if (k >= 0) { on.selectedIndex = k; on.dispatchEvent(new Event('change')); } return;
@@ -3586,7 +3591,7 @@ function remoteKeys(e) {
   const root = ['helpBox', 'helpAlert', 'sheet', 'welcome', 'cdoor', 'classEnd', 'stage', 'home'].map($).find(x => !x.classList.contains('hidden')); if (!root) return;
   const all = [...root.querySelectorAll('button,select')].filter(b => !b.disabled && b.getClientRects().length);
   e.preventDefault(); if (!all.length) return;
-  if (!all.includes(on)) return all[0].focus();
+  if (!all.includes(on)) { all[0].focus(); if (ok) all[0].click(); return; }
   const mid = r => [(r.left + r.right) / 2, (r.top + r.bottom) / 2], [x, y] = mid(on.getBoundingClientRect());
   let best = null, score = Infinity;
   for (const b of all) {
@@ -3631,6 +3636,8 @@ const unlockTap = () => { if (music.ready) return; music.unlock(); if (musicWant
 ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlockTap, { passive: true }));
 // coming back to the tab: iOS suspends sound and drops the screen lock while away
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { music.unlock(); if (!$('stage').classList.contains('hidden') || !$('phone').classList.contains('hidden')) keepAwake(); } });
+let awake = false;
+const stayAwake = on => { if (on !== awake) { awake = on; appSays('awake', { on }); } }; // no screen saver in the middle of a dance
 function keepAwake() { navigator.wakeLock?.request('screen').catch(() => {}); }
 $('boostSel').onchange = e => { S.boost = +e.target.value; applySettings(); };
 $('bpmSel').onchange = e => { S.bpm = +e.target.value; applySettings(); duo.styleChanged(); };
@@ -3683,6 +3690,13 @@ if (isTV) {
   $('fileNote').textContent = 'On your phone you choose a class with the coach, a class with friends, or free dancing.';
   $('join').querySelector('p').innerHTML = 'Scan with your phone\'s camera, then stand the phone by the TV, facing you';
   addEventListener('keydown', remoteKeys);
+  // a page in a frame can't pick its first button until the app hands it the focus
+  if (inApp) addEventListener('focus', () => { if (document.activeElement === document.body && !$('home').classList.contains('hidden')) g.focus(); });
+  // the TV app passes on keys that did not reach this frame
+  if (inApp) addEventListener('message', e => {
+    if (e.source !== window.parent || e.data?.gogogo !== 'key') return; music.unlock();
+    if (e.data.keyCode === 13 && document.activeElement !== document.body) document.activeElement.click(); else remoteKeys({ key: e.data.key, keyCode: e.data.keyCode, preventDefault() {} });
+  });
 }
 if (location.protocol === 'file:') $('fileNote').innerHTML = 'You opened this as a file, which is perfect for <b>Dance on this screen</b> in Chrome. The phone-to-TV link and <b>Dance with a friend</b> need the page hosted on an https address (see the setup notes).';
 const mode = params.get('mode');
@@ -3699,7 +3713,7 @@ else if (/^[A-Z0-9]{5}$/.test(room)) { // opened an invite link (or came back to
   $('inviteGo').onclick = () => { music.unlock(); show($('invite'), false); show($('wInvite'), !S.profileDone); startAfterWelcome(() => { show($('wInvite'), false); goDuo(room); }); };
 }
 else if (mode === 'local') startAfterWelcome(() => goLocal()); else if (mode === 'class') startAfterWelcome(goClass); else if (mode === 'screen') goScreen(); else if (mode === 'phone') goPhone(); else if (mode === 'friends' && ROOM_SERVER) classDoor(); else if (mode === 'demo') startStage();
-window.__ready = true;
+window.__ready = true; appSays('ready');
 </script>
 <script>
 // Import maps arrived in Chromium 89 and Safari 16.4. Without them the script above can't find three.js and never starts, so run
