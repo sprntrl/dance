@@ -2,9 +2,13 @@ name = "gogogo-rooms"
 main = "worker.js"
 compatibility_date = "2026-10-01"
 
+# The page itself, served from the same address. What is left out is listed in ../.assetsignore
+[assets]
+directory = ".."
+
 [vars]
 # Pages allowed to use the rooms (comma separated, no trailing slash)
-ALLOWED_ORIGINS = "https://sprntrl.github.io"
+ALLOWED_ORIGINS = "https://gogogo-rooms.paisleymedia-9b4.workers.dev,https://sprntrl.github.io"
 
 [[durable_objects.bindings]]
 name = "ROOMS"

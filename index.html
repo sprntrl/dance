@@ -2,6 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+// The page moved from GitHub to Cloudflare on Dec 30, 2026. Old links go on to the new address and take what this browser remembers
+// (belt, settings, class code) along, after the #, which browsers don't send to any server. The TV app opens the page in a frame and stays put
+(function () {
+  var OLD = 'https://sprntrl.github.io', NEW = 'https://gogogo-rooms.paisleymedia-9b4.workers.dev/', KEY = 'moved=', at, all, k, i;
+  try {
+    if (location.origin === OLD && window.parent === window) {
+      all = {}; for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k.indexOf('gogogo-') === 0) all[k] = localStorage.getItem(k); }
+      if (JSON.stringify(all).length > 200000) delete all['gogogo-hero'];
+      location.replace(NEW + location.search + (location.hash ? location.hash + '&' : '#') + KEY + encodeURIComponent(JSON.stringify(all)));
+    } else if ((at = location.hash.indexOf(KEY)) > 0) { // only from the old page, and never over something already here
+      if (document.referrer.indexOf(OLD + '/') === 0) { all = JSON.parse(decodeURIComponent(location.hash.slice(at + KEY.length))); for (k in all) if (k.indexOf('gogogo-') === 0 && typeof all[k] === 'string' && localStorage.getItem(k) === null) localStorage.setItem(k, all[k]); }
+      history.replaceState(null, '', location.pathname + location.search + location.hash.slice(0, at - 1));
+    }
+  } catch (e) {}
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4ece0">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,7 +27,7 @@
 <meta name="description" content="Move together from your own homes. One coach, with friends near and far, sitting or standing.">
 <meta property="og:title" content="Join a GoGoGo class">
 <meta property="og:description" content="Move together from your own homes. One coach, with friends near and far, sitting or standing.">
-<meta property="og:image" content="https://sprntrl.github.io/dance/preview-class-friends.png">
+<meta property="og:image" content="https://gogogo-rooms.paisleymedia-9b4.workers.dev/preview-class-friends.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -745,7 +762,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { makeChat, cleanText, MAX_TEXT, QUICK } from './chat.js?v=1';
-import { makeEars, canListen, WAIT } from './listen/listen.js?v=1'; // the number goes up with each change, so a stored old copy isn't used with a new page
+import { makeEars, canListen, WAIT } from './listen/listen.js?v=2'; // the number goes up with each change, so a stored old copy isn't used with a new page
 
 const MP_WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm';
 const MODEL_FULL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task';

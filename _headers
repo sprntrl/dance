@@ -1,0 +1,10 @@
+/voice/*
+  Cache-Control: public, max-age=600
+/people/*
+  Cache-Control: public, max-age=600
+/studio/*
+  Cache-Control: public, max-age=600
+/listen/*
+  Cache-Control: public, max-age=600
+/vendor/*
+  Cache-Control: public, max-age=600

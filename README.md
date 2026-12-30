@@ -214,7 +214,9 @@ How it connects: the same free PeerJS matchmaking service the phone mode uses. E
 
 ## Putting the page online (needed for phone mode and Dance with a friend)
 
-A phone only allows camera access on an `https://` page, so the file needs a web address first. GitHub Pages is free:
+**This page is live at https://gogogo-rooms.paisleymedia-9b4.workers.dev/** since Dec 30, 2026. The Cloudflare Worker in `room-server/` serves the page and the rooms from one address, and every push to `main` publishes both. `.assetsignore` lists what stays out, `_headers` sets how long browsers keep files, and no file may be over 25 MB. GitHub Pages is still on: once it publishes this version, old links there go on to the new address and take your belt, settings and class code along.
+
+To put up a copy of your own, a phone only allows camera access on an `https://` page, so the file needs a web address first. GitHub Pages is free:
 
 1. On github.com, create a **public** repository (e.g. `gogogo-dance`) and upload `index.html`.
 2. In the repository, go to **Settings → Pages → Deploy from a branch → main / (root)** and save. After a minute it's live at `https://YOUR-NAME.github.io/gogogo-dance/`.

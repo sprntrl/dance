@@ -37,7 +37,7 @@ export function makeEars({ on, say }) {
       if (ctx.state !== 'running') ctx.resume();
       const url = URL.createObjectURL(new Blob([TAP], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
       if (me !== run) return undo();
-      worker = new Worker(new URL('./worker.js', import.meta.url)); worker.onmessage = e => { if (me === run) heard(e.data); }; worker.onerror = e => { if (me === run) heard({ what: 'failed', text: e.message }); };
+      worker = new Worker(new URL('./worker.js?v=2', import.meta.url)); worker.onmessage = e => { if (me === run) heard(e.data); }; worker.onerror = e => { if (me === run) heard({ what: 'failed', text: e.message }); };
       worker.postMessage({ rate: ctx.sampleRate });
       const tap = new AudioWorkletNode(ctx, 'tap', { numberOfOutputs: 1 }), mute = ctx.createGain(); mute.gain.value = 0; // Safari only runs what leads to the speaker
       tap.port.onmessage = e => worker.postMessage(e.data, [e.data.buffer]); ctx.createMediaStreamSource(stream).connect(tap); tap.connect(mute).connect(ctx.destination);

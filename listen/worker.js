@@ -5,6 +5,12 @@ const FILES = { 'word-encoder.onnx': 4.8, 'word-decoder.onnx': 0.3, 'word-joiner
 const send = (what, text) => postMessage({ what, text });
 let engine = null, rate = 48000, taps = null, tail = new Float32Array(0), pos = 0;
 
+// Cloudflare serves files of up to 25 MB, so the biggest one is in two parts
+const PARTS = { 'text-decoder.ort': ['text-decoder.ort.1', 'text-decoder.ort.2'] };
+async function model(f, got) {
+  const bits = []; for (const p of PARTS[f] || [f]) bits.push(await get('models/' + p, got)); if (bits.length === 1) return bits[0];
+  const all = new Uint8Array(bits.reduce((n, b) => n + b.length, 0)); let at = 0; for (const b of bits) { all.set(b, at); at += b.length; } return all;
+}
 // kept on the device after the first time, where the browser allows it
 async function get(path, got) {
   const url = new URL(path, location.href).href; let box = null, res = null; try { box = await caches.open(CACHE); res = await box.match(url); } catch (e) {}
@@ -19,7 +25,7 @@ async function load() {
   const total = (WASM + Object.values(FILES).reduce((a, b) => a + b)) * 1e6; let have = 0, said = -1;
   const got = n => { have += n; const p = Math.min(99, Math.floor(have / total * 100)); if (p !== said) send('loading', said = p); };
   const m = { wasmBinary: await get('sherpa.wasm', got), print() {}, printErr() {} }, words = await (await fetch('words.json')).json(); await Module(m); delete m.wasmBinary;
-  m.FS.mkdir('/m'); for (const f of Object.keys(FILES)) m.FS.writeFile('/m/' + f, await get('models/' + f, got));
+  m.FS.mkdir('/m'); for (const f of Object.keys(FILES)) m.FS.writeFile('/m/' + f, await model(f, got));
   engine = new Engine({ module: m, createKws, createVad, OfflineRecognizer, dir: '/m/', words, on: send });
   for (const f of Object.keys(FILES)) m.FS.unlink('/m/' + f);
   send('ready');

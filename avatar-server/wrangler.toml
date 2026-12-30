@@ -4,7 +4,7 @@ compatibility_date = "2026-10-01"
 
 [vars]
 # Pages allowed to start a new dancer (comma separated, no trailing slash)
-ALLOWED_ORIGINS = "https://sprntrl.github.io"
+ALLOWED_ORIGINS = "https://gogogo-rooms.paisleymedia-9b4.workers.dev,https://sprntrl.github.io"
 # Every dancer costs Meshy credits, so these caps are your spending limit
 MAX_PER_DAY = "10"
 MAX_PER_PERSON_PER_DAY = "3"

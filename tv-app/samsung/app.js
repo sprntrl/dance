@@ -1,7 +1,7 @@
 /* GoGoGo on a Samsung TV: a Home Screen button that opens the live page, so the app is always up to date.
    The page runs in a frame. This shell does what only an installed app can: close on Back, and hold off the screen saver.
    The page tells it { gogogo: 'ready' }, { gogogo: 'exit' } and { gogogo: 'awake', on: true|false } (see appSays in index.html) */
-var PAGE = 'https://sprntrl.github.io/dance/';
+var PAGE = 'https://gogogo-rooms.paisleymedia-9b4.workers.dev/';
 var page = document.getElementById('page'), cover = document.getElementById('cover'), say = document.getElementById('say'), again = document.getElementById('again');
 var giveUp = null, isOpen = false;
 
