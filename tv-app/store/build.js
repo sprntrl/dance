@@ -23,7 +23,7 @@ const old = code => esbuild.transformSync(code, { target: TARGET, minify: true }
     plugins: [{ name: 'tv', setup(b) {
       b.onResolve({ filter: /^three$/ }, a => a.importer === path.join(__dirname, 'three.js') || a.importer.startsWith(NM) && a.importer.includes('/three/build/') ? { path: path.join(NM, 'three/build/three.module.js') } : { path: path.join(__dirname, 'three.js') });
       b.onResolve({ filter: /^three\/addons\// }, a => ({ path: path.join(NM, 'three/examples/jsm', a.path.slice(13)) }));
-      b.onResolve({ filter: /^@mediapipe\/|listen\/listen\.js/ }, () => ({ path: path.join(__dirname, 'none.js') }));
+      b.onResolve({ filter: /^@mediapipe\/|listen\/listen\.js|\/teach\.js/ }, () => ({ path: path.join(__dirname, 'none.js') }));
     } }],
   });
   // no scripts inside the page: Samsung's rules are against "unsafe-inline"

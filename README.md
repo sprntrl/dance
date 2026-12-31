@@ -124,6 +124,24 @@ A shared cheer comes after every second move, or after every move with 4 or more
 
 **Testing:** `?class=CODE&test=mimic` (or `test=fake`) joins with a test dancer. `window.__class.group()` shows the class state. Tested in headless Chrome against a local copy of the server: three people through a whole class, a phone page driving a TV-layout screen, the leader dropping out, joining late, resting, a full class, and six people on Chromium 85. Not tested: real homes, real phones or a real TV.
 
+## A class with a real teacher
+
+![The teacher's screen with forty students](preview-teacher.jpg)
+
+A teacher opens **More**, then **Teach a class** (`?mode=teach`), and gives the class a name and a time. There are no accounts: a secret key stays in the teacher's browser, and **Copy my private teacher link** opens the same class on another device.
+
+- **The class page:** the invite (link, scan code, 6-character code), who is coming next time, the regulars and how many classes each came to, a note to the class, and the plan: ready-made (quick, 10, 20 or 30 minutes) or the teacher's own list of moves.
+- **The studio:** everyone as a dancer on one screen. Whoever pressed Help, raised a hand or is having trouble with the move comes first. The teacher can talk to everyone, hold a button to talk to one student only, send one student a few words, pause, go on, take someone out, or press **Everyone watch me**, which pauses the class and makes the teacher's picture big.
+- **Students** open the invite, see who teaches and when, tap **I'll be there** or add it to their calendar, and find the class on their home page next time. In class they see the teacher, can raise a hand, and still get the coach's tips. Help always tells the teacher. They wait until the teacher starts.
+- **When a class is full** (40, and friends of someone already in it up to 60) there is no second class, because there is one teacher.
+- **If the teacher's connection drops** the class waits. Reloading the page and opening the studio again carries on from the same move.
+
+**What is shared:** students see and hear the teacher. The teacher sees each student's dancer, name, the coach's tips for them, and how often they came. Never a student's camera or voice. The teacher's voice and picture are passed on and not kept. The server keeps what the teacher typed, and each person's chosen name and visits. The teacher can remove a person or delete the class, and a class nobody uses for 180 days is deleted.
+
+**Picture and voice** go through the room server (`live.js`), so there is no video service to pay for. The picture is small and has up to 10 frames a second, which is choppier than a video call. It needs about 1 Mbit/s for the teacher and for each student.
+
+Anyone can make a class. There is no public list, so students only come by invite. A check on who may teach is needed before there is one.
+
 ## Asking for help
 
 A red **Help** button is on the phone and on the big screen. It opens a full-screen panel on both, rests the class and stops the music. On a phone the panel has **Call 911**, and buttons to call or text your emergency contact if you chose one (on the phone's first page, or in Settings). The contact's name and number stay on that phone.
@@ -291,6 +309,8 @@ How retargeting works: each frame it turns the tracked hips and shoulders into h
 - Low light and baggy clothes reduce accuracy. A plain background and a well-lit room help a lot.
 
 ## What was tested
+
+A class with a real teacher: one teacher and two students in browsers, from the invite to the end screen, a phone with a TV, and 40 connected students, all on one computer with a pretend camera and microphone. Not yet with a real teacher, on real phones or TVs, or between homes.
 
 Make a dancer from a photo, tested in headless Chrome with the server running locally and a stand-in for Meshy: consent, upload, reload partway, dancing with the result, a friend loading it, deleting it, a photo that fails, daily limits, and many simultaneous checks paying for only one rig. The server was moved to version 2 of Meshy's API in December 2026 and its server tests were run again against a stand-in written from Meshy's documentation, with the page itself unchanged. Not tested: the real Meshy service, a real person's photo, the deployed server, or passing a dancer from a phone to the big screen.
 
