@@ -190,6 +190,13 @@ select,input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px soli
 #classEnd .wnav{justify-content:center;align-items:center}
 
 /* class with friends */
+#boss{position:fixed;z-index:3;border-radius:18px;overflow:hidden;background:#fbf7f0f7;border:2px solid var(--line)}#boss.on{border-color:var(--orange)}
+#stage #bossPic{display:none;position:static;width:var(--side,0);height:var(--side,0);background:#d9ccb8}#stage #boss.pic #bossPic{display:block}
+#bossName{padding:6px 14px;font-weight:600;font-size:18px;line-height:1.25}#boss.pic #bossName{max-width:calc(var(--side) - 28px)}
+#handBtn[aria-pressed=true],#lbHand[aria-pressed=true],#phHand[aria-pressed=true]{background:var(--teal)!important;border-color:var(--teal);color:#fff}
+.classcard .when{font-weight:600;font-size:21px;color:var(--ink)}.classcard p{margin:0 0 10px!important}.classcard .about{white-space:pre-line}.classcard .row{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none;font-weight:500;border-radius:14px;border-color:var(--edge);box-sizing:border-box}
+.classcard button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}#ceNext{margin:18px 0 0}#ceNext .row{justify-content:center}#ceNext h3{margin:0 0 8px;font-size:22px}
+#mine{display:flex;flex-direction:column;gap:8px;align-self:stretch;margin:0 0 4px}#mine h2{font-size:20px;margin:0}#mine button{display:block;text-align:left;font-weight:600;font-size:19px;padding:12px 20px}#mine small{display:block;font-weight:400;color:var(--dim);font-size:16px}
 #lobby{position:fixed;top:50%;right:clamp(16px,5vw,64px);transform:translateY(-50%);width:min(380px,92vw);max-height:calc(100vh - 150px);overflow:auto;padding:24px;border-radius:24px;background:#fbf7f0fa;border:1px solid var(--line);z-index:3}
 #lobby h3{font:600 22px 'Barlow Semi Condensed',sans-serif;margin:0}
 #lobby p{margin:8px 0;color:var(--dim)}
@@ -472,6 +479,7 @@ if (window.__isTV) {
     <div>
       <h1>How do you want to move&nbsp;today?</h1>
       <p class="lede">A dancer on screen follows you, and a coach keeps you company.</p>
+      <div id="mine" class="hidden"></div>
       <div class="gos"><button class="go" data-go="friends">With friends<small>Same class, each at home</small></button><button class="go second" data-go="class">On my own<small>Just you and the coach</small></button></div>
       <div class="small"><button class="textbtn" id="codeOpen" aria-expanded="false" aria-controls="roomForm">I have a code</button> <button class="textbtn" id="moreOpen" aria-expanded="false" aria-controls="more">More</button></div>
       <form id="roomForm" class="hidden"><label for="roomIn">Type the code from your TV or your friend</label><input id="roomIn" maxlength="7" autocomplete="off"><button>Go</button><p class="err" id="roomErr" role="alert"></p></form>
@@ -504,6 +512,7 @@ if (window.__isTV) {
     <button data-go="screen"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="34" height="23" rx="3"/><path d="M13 35h14M16 18l4-4 4 4M20 14v9"/></svg><b>Use this as the big screen</b>For a TV or computer. Your phone is the camera.</button>
     <button data-go="local"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="32" height="21" rx="3"/><path d="M14 34h12M20 28v6"/></svg><b>Move on this screen</b>Free movement, no coach. Uses this device's camera.</button>
     <button data-go="duo"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="12" r="5"/><circle cx="27" cy="12" r="5"/><path d="M4 33c0-8 4-12 9-12s7 3 7 6c0-3 2-6 7-6s9 4 9 12"/></svg><b>Move with a friend</b>Two homes, one studio. They never see your camera.</button>
+    <button data-go="teach"><svg viewBox="0 0 40 40" fill="none" stroke="#1f6f6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="34" height="21" rx="3"/><circle cx="12" cy="13" r="3.500"/><path d="M6 26c0-5 3-7 6-7s6 2 6 7M23 12h9M23 18h6M20 26v9M13 35h14"/></svg><b>Teach a class</b>Host your own students and send them an invite.</button>
     <button id="heroHome"><b></b>Your own face and hair on a dancer.</button>
     <button id="makeHome" class="hidden"><b></b>From a full-body photo.</button>
   </div>
@@ -524,6 +533,7 @@ if (window.__isTV) {
   <form class="wbox" id="cdForm">
     <h2 id="cdTitle"></h2>
     <p id="cdHelp"></p>
+    <div id="cdClass" class="classcard hidden"></div>
     <div id="cdPick" class="hidden">
       <button type="button" class="bigpick main" id="pkFriends">With friends<small>Same class, each at home</small></button>
       <button type="button" class="bigpick" id="pkSolo">On my own<small>Just you and the coach</small></button>
@@ -621,13 +631,16 @@ if (window.__isTV) {
     <p id="lbStatus" role="status"></p>
     <select class="minsSel hidden" id="lbMins" aria-label="Class length"></select>
     <button id="lbStart" class="hidden">Start the class</button>
+    <button id="lbHand" class="hidden" aria-pressed="false">Raise hand</button>
   </div>
+  <div id="boss" class="hidden"><canvas id="bossPic" width="400" height="400" role="img" aria-label="Your teacher"></canvas><div id="bossName" role="status"></div></div>
   <div id="chat" class="hidden"></div>
   <div id="toast" class="off" role="status"></div>
   <div id="cTop" class="hidden"><span id="cName"></span><p id="cTip" role="status" aria-live="polite"></p></div>
   <div id="coach" class="hidden">
     <div class="cbar" aria-hidden="true"><i id="cScore"></i></div>
     <span id="cPhase"></span>
+    <button id="handBtn" class="hidden" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11V5a1.3 1.3 0 012.6 0V3.300a1.300 1.300 0 012.600 0V5a1.300 1.300 0 012.600 0v7c0 3.500-2 5.500-4.800 5.500-2.400 0-3.600-1-4.700-3L3 11.500c-.7-1.300.8-2.300 1.800-1.300z"/></svg><span>Raise hand</span></button>
     <button class="helpopen" aria-haspopup="dialog">Help</button>
     <button id="exitBtn" aria-label="Leave the class and go home"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5M5 8.5V17h10V8.5"/></svg><span>Home</span></button>
     <button id="pauseBtn" aria-pressed="false" aria-label="Pause"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg><span>Pause</span></button>
@@ -640,6 +653,7 @@ if (window.__isTV) {
       <p id="ceHelp"></p>
       <ul id="ceList"></ul>
       <div id="ceBar"></div>
+      <div id="ceNext" class="classcard hidden"></div>
       <div class="wnav"><button id="ceDoors">← Home</button><button id="ceAgain" class="bigbtn">Another class</button></div>
     </div>
   </section>
@@ -748,6 +762,7 @@ if (window.__isTV) {
       <div id="phQuick"></div>
       <form id="phSay"><input id="phText" autocomplete="off" enterkeyhint="send" placeholder="Say something to the class" aria-label="Your comment"><button>Send</button></form>
       <p id="phNote" role="status"></p>
+      <button id="phHand" class="hidden" aria-pressed="false">Raise hand</button>
       <button id="phMic" class="hidden" aria-pressed="false">Speak comments: off</button><p id="phMicNote" role="status"></p>
     </div>
     <div id="phLobby" class="hidden"><h3 id="phWho"></h3><p id="phTip"></p><select class="minsSel" aria-label="Class length"></select><div class="row"><button id="phShare">Invite friends</button><button id="phStartClass">Start class</button></div></div>
@@ -767,6 +782,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { makeChat, cleanText, MAX_TEXT, QUICK } from './chat.js?v=1';
+import { makeEar, makeView, canPlay } from './live.js?v=1';
 import { makeEars, canListen, WAIT } from './listen/listen.js?v=2'; // the number goes up with each change, so a stored old copy isn't used with a new page
 
 const MP_WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm';
@@ -2196,7 +2212,7 @@ function startStage() {
     const feet = worldFeet(F.P, 0);
     R.tags[0].position.x = F.lat;
     const withFriend = duo.active && duo.connected;
-    R.slots[1].visible = withFriend || lesson.active || cls.active;
+    R.slots[1].visible = withFriend || (lesson.active || cls.active) && !cls.big;
     if (lesson.active || cls.active) { // dance class: the coach demonstrates beside you and watches your real (unboosted) movement
       lesson.tick(t, live ? latest : null);
       const posing = lesson.posing, Fc = lesson.glide.run(posing ? lesson.phase === 'game' ? 'game' + game.n : lesson.i + ':' + (lesson.showing.checks ? lesson.showing.id : '') : 'rest', lesson.filt.run(lesson.coachBody(beatT, t), t, { seated: S.seated, boost: 1, tap: posing, pulse: cue.pulse, count, beat: posing ? beatT : null }), t, 0.9);
@@ -2287,26 +2303,28 @@ const camError = e => e?.name === 'NotAllowedError' ? 'Camera permission was blo
 
 /* ---------- room server link: both sides connect out to it, and it passes body points along ---------- */
 // calls back: room({ screen, phone }) when someone comes or goes, data(message), lost() when the server can't be reached (it keeps trying), closed(code) when it won't
-// as 'student' it joins a class instead: data() then gets { cls } when someone comes or goes, and { m, from } from the others
+// as 'student' it joins a class instead: data() then gets { cls } when someone comes or goes, and { m, from } from the others. 'teacher' leads one.
+// bytes(data): a teacher's voice or picture (see live.js)
 function joinRoom(code, as, on, name, more) {
   const key = as !== 'phone' ? newCode(20) : '';
   let ws = null, stopped = false, delay = 1000, heard = 0, failTimer = null;
   const open = () => {
     if (stopped) return;
-    const mine = ws = new WebSocket(ROOM_SERVER.replace(/^http/, 'ws') + (as === 'student' ? '/classes/' : '/rooms/') + code + '?as=' + as + (as === 'student' ? '&v=2' : '') + (key && '&key=' + key) + (name ? '&name=' + encodeURIComponent(name) : '') + (more ? more() : ''));
-    let over = false; heard = performance.now();
+    const mine = ws = new WebSocket(ROOM_SERVER.replace(/^http/, 'ws') + (as === 'student' || as === 'teacher' ? '/classes/' : '/rooms/') + code + '?as=' + as + (as === 'student' ? '&v=2' : '') + (key && '&key=' + key) + (name ? '&name=' + encodeURIComponent(name) : '') + (more ? more() : ''));
+    let over = false; heard = performance.now(); mine.binaryType = 'arraybuffer';
     const again = () => { if (over || stopped) return; over = true; clearTimeout(failTimer); try { mine.close(); } catch (e) {} on.lost?.(); setTimeout(open, delay); delay = Math.min(delay * 2, 10000); };
     mine.retry = again; failTimer = setTimeout(again, 10000); // no answer in 10 seconds: try again
     mine.onopen = () => { clearTimeout(failTimer); delay = 1000; heard = performance.now(); };
-    mine.onmessage = e => { if (over) return; heard = performance.now(); if (e.data === 'pong') return; let d; try { d = JSON.parse(e.data); } catch (err) { return; } if (d?.room) on.room?.(d.room); else on.data?.(d); };
+    mine.onmessage = e => { if (over) return; heard = performance.now(); if (e.data === 'pong') return; if (typeof e.data !== 'string') return on.bytes?.(new Uint8Array(e.data)); let d; try { d = JSON.parse(e.data); } catch (err) { return; } if (d?.room) on.room?.(d.room); else on.data?.(d); };
     mine.onclose = e => { if (e.code >= 4400 && !over) { over = stopped = true; clearTimeout(failTimer); clearInterval(beat); on.closed?.(e.code); } else again(); };
   };
   // a phone that changes network can leave a dead link that never closes: ask for a sign of life
   const beat = setInterval(() => { if (ws?.readyState !== 1) return; if (performance.now() - heard > 25000) ws.retry(); else ws.send('ping'); }, 10000);
   open();
   return {
-    get open() { return ws?.readyState === 1; },
+    get open() { return ws?.readyState === 1; }, get waiting() { return ws?.readyState === 1 ? ws.bufferedAmount : 1e9; },
     send(d, sure) { if (ws?.readyState !== 1 || (!sure && ws.bufferedAmount >= 6000)) return false; ws.send(JSON.stringify(d)); return true; }, // on a slow link skip a pose rather than fall behind. sure: a comment, which must not be skipped
+    bytes(b, room = 60000) { if (ws?.readyState !== 1 || ws.bufferedAmount > room) return false; ws.send(b); return true; }, // skipped when more than `room` is still waiting to go
     stop() { stopped = true; clearInterval(beat); clearTimeout(failTimer); try { ws?.close(); } catch (e) {} },
   };
 }
@@ -2329,7 +2347,7 @@ function phoneAsks(h) {
   const code = isClassCode(h.code) ? h.code : null;
   if (h.pick === 'solo') { if (!lesson.active || cls.active) { cls.leave(); soloClass(); } }
   else if (h.pick === 'free') { cls.leave(); endClass(); }
-  else if ((h.pick === 'new' || (h.pick === 'join' && code)) && ROOM_SERVER) { if (cls.active && (!code || cls.code === code)) return cls.tellPhone(); cls.leave(); cls.open(code || newCode(6), String(h.name || ''), h.pick === 'join', h.g); }
+  else if ((h.pick === 'new' || (h.pick === 'join' && code)) && ROOM_SERVER) { if (cls.active && (!code || cls.code === code)) return cls.tellPhone(); cls.leave(); cls.open(code || newCode(6), String(h.name || ''), h.pick === 'join', h.g, h.home); }
 }
 function openScreenRoom() {
   const code = newCode(), note = $('joinNote'), WAITING = '';
@@ -2343,7 +2361,7 @@ function openScreenRoom() {
   if (/^https:/.test(SITE) && window.qrcode) {
     const qr = qrcode(0, 'M'); qr.addData(joinUrl); qr.make(); $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   } else { show($('qr'), false); note.textContent = 'On the phone, open the hosted copy of this page, tap I have a code, and type this one.'; }
-  const receive = d => { if (d && d.hello) phoneAsks(d.hello); else if (d && typeof d.seated === 'boolean') { S.seated = d.seated; applySettings(); } else if (d && d.help) help.hear(d.help); else if (d && d.act === 'start') cls.start(undefined, MINUTES.includes(d.mins) ? d.mins : undefined); else if (d && typeof d.say === 'string') cls.say(d.say); else if (d && d.ear) cls.ear(d.ear); else if (d && d.heroPart) heroMail.receive(d.heroPart); else if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { sourceLabel = 'from phone'; latest = d; latestAt = performance.now(); cls.sendPose(d); } };
+  const receive = d => { if (d && d.hello) phoneAsks(d.hello); else if (d && typeof d.seated === 'boolean') { S.seated = d.seated; applySettings(); } else if (d && d.help) help.hear(d.help); else if (d && d.act === 'hand') cls.raise(!!d.on); else if (d && d.act === 'start') cls.start(undefined, MINUTES.includes(d.mins) ? d.mins : undefined); else if (d && typeof d.say === 'string') cls.say(d.say); else if (d && d.ear) cls.ear(d.ear); else if (d && d.heroPart) heroMail.receive(d.heroPart); else if (d && AVATAR_SERVER && isId(d.dancer)) { if (d.dancer !== curAv) setAvatar('mine', null, d.dancer); } else if (d && d.w) { sourceLabel = 'from phone'; latest = d; latestAt = performance.now(); cls.sendPose(d); } };
   const arrived = () => { sourceLabel = 'phone connected, step into its view'; show($('join'), false); };
   if (ROOM_SERVER) {
     let had = false;
@@ -2808,7 +2826,7 @@ const pointsFor = (pts, mins) => mins ? pts && Math.max(5, Math.round(pts * { 10
 const JOIN_SECS = 1; // about how long the coach takes to get into a pose
 const lesson = {
   active: false, held: false, voice: true,
-  get paused() { return this.active && (this.held || ['sheet', 'maker'].some(id => !$(id).classList.contains('hidden'))); }, // Pause button, or a panel is open
+  get paused() { return this.active && (this.held || cls.holding || ['sheet', 'maker'].some(id => !$(id).classList.contains('hidden'))); }, // Pause button, or a panel is open
   hold(on) { // in a class with friends the class goes on, so pausing means taking a rest
     this.held = on; const b = $('pauseBtn'), w = on ? 'Continue' : cls.active ? 'Rest' : 'Pause'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', w); b.lastElementChild.textContent = w;
     b.querySelector('path').setAttribute('d', on ? 'M5 3l12 7-12 7z' : 'M4 3h4v14H4zM12 3h4v14h-4z');
@@ -2851,7 +2869,7 @@ const lesson = {
   },
   fit() { requestAnimationFrame(frameStage); }, // the text wraps in full now; just re-frame the dancers below it
   say(text, force, more) { // more: { parts, name } when the line isn't one clip
-    if (!this.voice) return;
+    if (!this.voice || cls.active && cls.st.quiet) return; // quiet: a real teacher does the talking
     const now = performance.now(); if (!force && (coachVoice.busy || text === this.lastSaid && now - this.saidAt < 6000 || now - this.saidAt < 3000)) return; // tips never cut the coach off
     this.lastSaid = text; this.saidAt = now; coachVoice.say({ text, ...more });
   },
@@ -2982,8 +3000,8 @@ const lesson = {
     }
     $('ceList').innerHTML = rows.map(r => `<li><span>${r.mv.name}</span><b class="g-${r.g.replace(' ', '')}">${r.g}</b><span>+${r.pts}</span></li>`).join('') +
       `<li class="tot"><span>This class</span><b>${this.results.filter(r => r.g === 'Perfect').length} perfect</b><span>+${this.earned}</span></li>`;
-    $('ceBar').innerHTML = bl.html;
-    show($('classEnd')); $('ceAgain').focus();
+    $('ceBar').innerHTML = bl.html; show($('ceAgain'), !cls.teacher); show($('ceNext'), false); if (cls.teacher) boss.after();
+    show($('classEnd')); $(cls.teacher ? 'ceDoors' : 'ceAgain').focus();
     if (up) this.say(beltSay(after), true); else { const parts = ['Class complete.', ...(this.earned <= 1050 ? [pointsSay(this.earned)] : [])]; this.say(parts.join(' '), true, { parts }); }
   },
   render(force) {
@@ -2992,24 +3010,24 @@ const lesson = {
       const on = this.phase === 'game', s = on && game.step, bar = $('cScore'), good = s && s.mv && s.go && game.held > 0;
       $('cName').textContent = GAMES[game.id]?.name || ''; bar.classList.remove('time'); bar.classList.toggle('hit', !!good);
       bar.style.width = on ? Math.round(100 * game.log.length / game.total) + '%' : '100%';
-      $('cPhase').textContent = this.paused ? (cls.active ? 'Resting' : 'Paused') : !on ? `+${game.pts}` : s?.mv ? `${game.log.length + 1} of ${game.total}` : s?.show ? 'Watch' : ''; return;
+      $('cPhase').textContent = this.paused ? (cls.active && !cls.holding ? 'Resting' : 'Paused') : !on ? `+${game.pts}` : s?.mv ? `${game.log.length + 1} of ${game.total}` : s?.show ? 'Watch' : ''; return;
     }
     const mv = this.moves[this.i]; if (!mv) return; // no class yet
     $('cName').textContent = this.phase === 'cheer' ? 'To the whole class' : this.phase === 'intro' ? `${BELTS[beltOf(prog.pts)].name} belt` : this.mins ? `${mv.name} · ${this.secsLeft > 50 ? Math.round(this.secsLeft / 60) + ' min left' : 'nearly done'}` : `${mv.name} · ${Math.min(this.i + 1, this.moves.length)} of ${this.moves.length}`;
     if (mv.kind && ['try', 'result'].includes(this.phase)) { // a part shows how far it has got
       const on = this.phase === 'try', bar = $('cScore'); bar.classList.add('time'); bar.classList.toggle('hit', on && this.cur >= 0.7); bar.style.width = on ? Math.min(100, Math.round(100 * this.partT / mv.secs)) + '%' : '100%';
-      $('cPhase').textContent = this.paused ? (cls.active ? 'Resting' : 'Paused') : on ? '' : this.partPts ? `+${this.partPts}` : ''; return;
+      $('cPhase').textContent = this.paused ? (cls.active && !cls.holding ? 'Resting' : 'Paused') : on ? '' : this.partPts ? `+${this.partPts}` : ''; return;
     }
     const trying = this.phase === 'try', starting = this.phase === 'intro', bar = $('cScore');
     bar.style.width = trying && this.cur != null ? Math.round(this.cur * 100) + '%' : starting ? Math.min(100, Math.round(this.pt / (cls.active ? STEP_SECS.intro : 4) * 100)) + '%' : this.phase === 'result' ? '100%' : '0%';
     bar.classList.toggle('time', starting); bar.classList.toggle('hit', (trying && this.cur >= 0.9) || (this.phase === 'result' && this.results.at(-1)?.g === 'Perfect'));
-    $('cPhase').textContent = cls.active && this.phase === 'intro' ? `Starts in ${Math.max(1, Math.ceil(STEP_SECS.intro - cls.pt))}` : this.paused ? (cls.active ? 'Resting' : 'Paused') : this.phase === 'cheer' ? '' : starting ? 'Get ready'
+    $('cPhase').textContent = cls.active && this.phase === 'intro' ? `Starts in ${Math.max(1, Math.ceil(STEP_SECS.intro - cls.pt))}` : this.paused ? (cls.active && !cls.holding ? 'Resting' : 'Paused') : this.phase === 'cheer' ? '' : starting ? 'Get ready'
       : this.phase === 'result' ? `+${this.results.at(-1)?.pts ?? 0}` : this.nailed ? 'Got it' : this.holdRun > 0 ? `Hold ${Math.max(0, this.d.hold - this.holdRun).toFixed(1)}`
       : !this.told ? 'Join in' : this.cur == null ? '' : `${Math.ceil(Math.max(0, this.d.win - this.clock))}s`;
   },
   state() { return { phase: this.phase, i: this.i, move: this.moves[this.i]?.id, cur: this.cur, best: this.best, results: this.results.map(r => [r.mv.id, r.g, r.pts]), pts: prog.pts, belt: BELTS[beltOf(prog.pts)].name }; },
 };
-window.__class = { game,  rows: () => ({ ...cls.cost }), program, nextItem, lesson, pose: mv => mv ? coachPose(mv) : restBody(0).P, state: () => lesson.state(), group: () => cls.state(), skip: () => lesson.skip(), lines: () => allLines(), voice: coachVoice, moves: MOVES.map(m => m.id),
+window.__class = { game, boss: () => ({ n: boss.view.count, film: boss.view.film, broken: boss.view.broken, w: $('bossPic').width, css: $('bossPic').clientWidth }),  rows: () => ({ ...cls.cost }), program, nextItem, lesson, pose: mv => mv ? coachPose(mv) : restBody(0).P, state: () => lesson.state(), group: () => cls.state(), skip: () => lesson.skip(), lines: () => allLines(), voice: coachVoice, moves: MOVES.map(m => m.id),
   // self-check: every coach demo pose should pass its own move's checks
   cross: () => MOVES.map(a => [a.id, MOVES.map(mv => { const P = coachPose(a), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1.5).s.toFixed(2); }).join(' ')]),
   selfTest: () => MOVES.map(mv => { const P = coachPose(mv), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return [mv.id, +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1).s.toFixed(3)]; }) };
@@ -3022,7 +3040,7 @@ function panelBox(el) {
   return { left: b.left * k, top: b.top * k, bottom: b.bottom * k, right: b.right * k, width: b.width * k, height: b.height * k };
 }
 function frameStage() {
-  if (!R) return;
+  if (!R?.renderer) return; // no stage, or the teacher's screen
   $('stage').classList.toggle('chatting', !!chat.size);
   const I = { t: 0, r: 0, b: 0, l: 0 };
   if (lesson.active && !$('coach').classList.contains('hidden')) {
@@ -3038,7 +3056,7 @@ function frameStage() {
   const lb = panelBox($('lobby')); // the class list: the dancers stand beside it, or above it on an upright phone
   if (lb.width) { if (lb.width > innerWidth * 0.7) I.b = Math.max(I.b, innerHeight - lb.top); else I.r = Math.max(I.r, innerWidth - lb.left); }
   if (chat.size) I.r = Math.max(I.r, innerWidth - panelBox(chat.size).left);
-  R.insets = I; R.resize(); if (cls.active) cls.place();
+  boss.place(I); R.insets = I; R.resize(); if (cls.active) cls.place();
   // upright phone, or a very wide strip between the panels (sideways phone): bring the camera closer so both dancers are bigger
   const fw = innerWidth - I.l - I.r, fh = innerHeight - I.t - I.b, tight = !lesson.active && !cls.active ? false : fw < fh * 0.9 ? true : fw > fh * 2.2 ? 'wide' : false;
   if (tight !== (R.tight || false)) { R.tight = tight; R.setView(S.seated); if (cls.active) cls.place(); }
@@ -3131,31 +3149,38 @@ const cls = {
   fresh: () => ({ run: 0, step: 0, ph: 'lobby', i: 0, moves: [], shout: null, named: [] }),
   // the longest-here person we still hear from
   get lead() { const now = performance.now(); return this.list.find(p => p.id === this.me || now - (this.friends.get(p.id)?.heard ?? -1e9) < 6000); },
-  get leading() { return this.lead?.id === this.me; },
-  nameOf(id) { return this.list.find(p => p.id === id)?.name; },
-  open(code, name, joining, g) {
+  // with a real teacher (see teach.js) only the teacher's page moves the class on. teaching: this is that page
+  teacher: null, teaching: false, hand: false,
+  get leading() { return this.teaching || !this.teacher && this.lead?.id === this.me; },
+  get holding() { return this.active && !!this.st?.hold; }, // the teacher paused the class
+  get big() { return this.active && !!this.teacher?.here && !!this.st?.big; }, // everyone watches the teacher
+  nameOf(id) { return id === 'teacher' ? this.teacher?.name : this.list.find(p => p.id === id)?.name; },
+  open(code, name, joining, g, home) {
     if (lesson.active) endClass(); setCoach();
     this.g = isGroup(g) ? g : groupOf(code);
-    Object.assign(this, { active: true, code, joining, n: 0, apart: false, list: [], me: null, st: this.fresh(), applied: '', run: null, sig: null, mine: { fin: '', k: '' }, driven: performance.now(), listen: 0 });
+    Object.assign(this, { active: true, code, joining, teacher: null, hand: false, topSaid: '', n: 0, apart: false, list: [], me: null, st: this.fresh(), applied: '', run: null, sig: null, mine: { fin: '', k: '' }, driven: performance.now(), listen: 0 });
     show($('classBtn'), false); show($('clsInvite')); $('clsInvite').textContent = 'Invite friends · ' + code;
     lesson.hold(false);
     this.link = joinRoom(code, 'student', {
       data: d => { if (d?.cls) this.people(d.cls); else for (const x of Array.isArray(d?.all) ? d.all : [d]) if (x?.m && typeof x.from === 'string' && x.from !== this.me) this.hear(x.m, x.from); },
       lost: () => { this.note = 'Reconnecting to the class…'; this.lobby(); },
-      closed: c => { this.note = c === 4413 ? 'Every class with this code is full.' : 'The connection closed. Go home and join again.'; this.shut = true; this.lobby(); },
-    }, name, () => '&g=' + this.g + '&own=' + ownGroup() + (this.n ? '&at=' + this.n : ''));
+      bytes: b => boss.media(b),
+      closed: c => { this.teacher = null; this.note = c === 4404 ? 'The teacher ended your visit to this class.' : c === 4403 ? 'The teacher has closed this class.' : c === 4413 ? (joining ? 'This class is full.' : 'Every class with this code is full.') : 'The connection closed. Go home and join again.'; this.shut = true; this.lobby(); },
+    }, name, () => '&g=' + this.g + '&own=' + ownGroup() + (this.n ? '&at=' + this.n : '') + '&film=' + (boss.view.broken ? '' : canPlay) + '&home=' + (/^[A-Z0-9]{20}$/.test(home) ? home : homeKey()));
     this.shut = false; this.note = 'Connecting…'; this.timers = [setInterval(() => this.tell(), 1000), setInterval(() => this.drive(), 250)];
     this.lobby(); frameStage();
     chat.start(); chat.showMic(!toPhone); chat.micNote.textContent = toPhone ? 'To speak a comment, tap Speak comments on your phone.' : ''; // the device with the camera is the one that listens
   },
   leave() {
     if (!this.active) return;
-    chat.stop(); ears.stop(); clearTimeout(this.earT); coachVoice.hush(false);
+    chat.stop(); ears.stop(); clearTimeout(this.earT); boss.ear.stop(); coachVoice.hush(false);
     this.active = false; this.link.stop(); this.timers.forEach(clearInterval); for (const id of [...this.friends.keys()]) this.drop(id); this.spread(false);
-    show($('lobby'), false); show($('clsInvite'), false); endClass();
+    show($('lobby'), false); show($('clsInvite'), false); this.teacher = null; boss.draw(); endClass();
   },
-  people({ me, list, n = 1, apart }) {
+  people({ me, list, n = 1, apart, teacher }) {
     if (typeof me !== 'string' || !Array.isArray(list)) return;
+    const had = this.teacher; this.teacher = typeof teacher?.name === 'string' ? { name: teacher.name, title: String(teacher.title || ''), here: !!teacher.here } : null; this.topSaid = '';
+    if (this.teacher && !this.teaching) { if (had && had.here !== this.teacher.here) toast(this.teacher.here ? `${teacher.name} is here` : `${teacher.name} lost the connection. One moment.`); if (!had) boss.remember(this.code); }
     if (this.n && n !== this.n) { this.st = this.fresh(); this.run = null; this.applied = ''; this.me = null; this.list = []; } // came back into another class: start from where that one is
     this.n = n; this.apart = !!apart; if (apart) this.g = ownGroup(); /* friends they invite form a new group */ const own = list.find(p => p.id === me)?.g; for (const p of list) p.pal = p.g != null && p.g === own;
     const met = this.me != null, before = new Set(this.list.map(p => p.id)), gone = this.list.filter(p => !list.some(q => q.id === p.id));
@@ -3164,7 +3189,7 @@ const cls = {
     this.spread(list.length > (this.crowd ? 4 : SMALL)); // back to a small class only at 4, so one person coming and going doesn't change the room each time
     for (const p of list) if (p.id !== me && !this.friends.has(p.id)) { this.add(p); if (met && !before.has(p.id) && list.length <= SMALL) toast(`${p.name} joined the class`); }
     if (met && gone.length && list.length < SMALL) toast(`${gone[0].name} left the class`);
-    this.place(); this.lobby(); clearTimeout(this.soon); this.soon = setTimeout(() => this.active && this.tell(), list.length > SMALL ? 400 : 0); // forty people arriving at once: one status is enough
+    this.place(); this.lobby(); boss.draw(); clearTimeout(this.soon); this.soon = setTimeout(() => this.active && this.tell(), list.length > SMALL ? 400 : 0); // forty people arriving at once: one status is enough
   },
   // change between a small class and a big one. Everyone is put on the floor again the other way, and keeps what we know about them
   spread(on) {
@@ -3250,6 +3275,7 @@ const cls = {
   },
   props() { R.crowdProps([...this.friends.values()].map(f => ({ x: f.g.position.x, z: f.g.position.z, color: FRIEND_COLOURS[f.ci][1], seated: f.me.seated }))); },
   hear(m, from) {
+    if (from === 'teacher') { if (!this.teacher || !m || typeof m !== 'object') return; if (m.t === 'st') { this.take(m, from); boss.draw(); } else if (m.t === 'say') this.said(m, from); else if (m.t === 'help') help.friend(m, from); else if (m.t === 'lower') this.raise(false); return; }
     const f = this.friends.get(from); if (!f || typeof m !== 'object') return;
     const now = f.heard = performance.now(), nums = a => a.every(Number.isFinite);
     if (m.t === 'p' && typeof m.c === 'string') { if (!/^[\w-]{231}$/.test(m.c)) return; m.w = unpackPose(m.c); }
@@ -3267,7 +3293,7 @@ const cls = {
   },
   said(m, from) {
     const me = from === this.me, name = this.nameOf(from), ci = this.friends.get(from)?.ci ?? 0;
-    const ok = chat.add(m, { id: from, name, me, colour: me ? 'var(--teal)' : FRIEND_COLOURS[ci % FRIEND_COLOURS.length][0] });
+    const ok = chat.add(m, { id: from, name: m.only === true && from === 'teacher' ? name + ', only to you' : name, me, colour: me ? 'var(--teal)' : from === 'teacher' ? '#b5601f' : FRIEND_COLOURS[ci % FRIEND_COLOURS.length][0] });
     if (ok && toPhone) toPhone({ said: { name, me, text: cleanText(m.text) } });
     return ok;
   },
@@ -3281,37 +3307,48 @@ const cls = {
   // the class state from someone else: newer always wins
   take(m, from) {
     // 'watch' comes from copies of the page opened before the coach and class moved together
+    if (this.teacher && from !== 'teacher') return;
     const st = this.st, ok = [m.run, m.step, m.i, m.pt].every(v => Number.isFinite(v) && v >= 0) && ['lobby', 'intro', 'watch', 'try', 'game', 'cheer', 'done'].includes(m.ph) && Array.isArray(m.moves);
     if (!ok) return;
     if (m.run > st.run || (m.run === st.run && m.step > st.step)) {
       const mins = MINUTES.includes(m.mins) && Number.isInteger(m.seed) && MOVES.some(x => x.belt <= m.belt) ? m.mins : 0; if (m.mins && !mins) return;
-      const moves = mins ? (m.run === st.run && st.mins ? st.moves : program(mins, m.belt, m.seed)) : m.moves.filter(id => MOVES.some(x => x.id === id)).slice(0, 12); if (m.ph !== 'lobby' && !(m.i < moves.length) || m.ph === 'game' && !game.valid(m.game)) return;
+      const moves = mins ? (m.run === st.run && st.mins ? st.moves : program(mins, m.belt, m.seed)) : m.moves.filter(id => MOVES.some(x => x.id === id) || this.teacher && ['breathe', 'water'].includes(id)).slice(0, 40); if (m.ph !== 'lobby' && !(m.i < moves.length) || m.ph === 'game' && !game.valid(m.game)) return;
       const sh = m.shout, shout = sh && ['star', 'go'].includes(sh.k) && Number.isInteger(sh.n) && SHOUTS[sh.k][sh.n] ? { id: String(sh.id), k: sh.k, n: sh.n } : null;
       this.st = { run: m.run, step: m.step, ph: m.ph === 'watch' ? 'try' : m.ph, i: m.i, moves, brain: !!m.brain, mins, seed: m.seed, el: +m.el || 0, belt: m.belt, game: game.valid(m.game) ? m.game : null, shout, named: Array.isArray(m.named) ? m.named.map(String).slice(-120) : [] };
       this.t0 = performance.now() - m.pt * 1000; this.allDone = 0;
     }
-    if (from === this.lead?.id && !this.leading && [80, 110, 128, 140].includes(m.bpm) && Number.isFinite(m.beat)) { // everyone moves to the leader's music
+    if (from === 'teacher') { const s = this.st; Object.assign(s, { hold: !!m.hold, big: !!m.big, quiet: !!m.quiet, hp: m.pt }); if (s.hold) this.t0 = performance.now() - m.pt * 1000; else if (Math.abs(this.pt - m.pt) > 1) this.t0 = performance.now() - m.pt * 1000; }
+    if (from === (this.teacher ? 'teacher' : this.lead?.id) && !this.leading && [80, 110, 128, 140].includes(m.bpm) && Number.isFinite(m.beat)) { // everyone moves to the leader's music
       if (m.bpm !== S.bpm) { S.bpm = m.bpm; applySettings(); }
       music.sync(m.beat + 0.05 * m.bpm / 60);
     }
   },
   sendPose(pkt) {
-    const now = performance.now(), n = this.list.length; if (!this.active || !pkt || n < 2 || now - this.lastPose < (n <= SMALL ? 78 : n <= 30 ? 190 : 240)) return;
+    const now = performance.now(), n = this.list.length; if (!this.active || !pkt || n < (this.teacher?.here ? 1 : 2) || now - this.lastPose < (n <= SMALL ? 78 : n <= 30 ? 190 : 240)) return;
     this.lastPose = now; if (n > SMALL) return this.link.send({ t: 'p', at: pkt.at ?? Math.round(now), c: packPose(pkt.w), h: pkt.h.map(v => +v.toFixed(3)), s: pkt.s && pkt.s.map(v => +v.toFixed(3)) });
     this.link.send({ t: 'p', at: pkt.at ?? Math.round(now), w: pkt.w, h: pkt.h, s: pkt.s, f: pkt.f });
   },
-  get myStatus() { return { seated: S.seated, rest: lesson.paused, belt: beltOf(prog.pts), mem: game.level, look: isPerson(lookForFriends()) ? lookForFriends() : 'neon', ...this.mine }; },
+  get myStatus() { return { seated: S.seated, rest: lesson.paused, belt: beltOf(prog.pts), mem: game.level, look: isPerson(lookForFriends()) ? lookForFriends() : 'neon', ...this.mine, ...(this.teacher && boss.view.seq != null && { vf: boss.view.seq, ...(boss.view.broken && { nofilm: true }) }) }; },
   tell() { // once a second, and when something changes
     if (!this.me) return;
-    if (this.list.length > 1) { this.link.send({ t: 'me', ...this.myStatus }); if (this.leading) this.sendSt(); }
+    if (this.list.length > 1 || this.teacher?.here) { this.link.send({ t: 'me', ...this.myStatus }); if (this.leading) this.sendSt(); }
+    if (this.teacher) { this.tellTeacher(); boss.draw(); }
     this.lobby(); this.tellPhone();
   },
+  // for the teacher only: how this move is going, what the coach just said to you, and whether your hand is up. Sent when it changes
+  tellTeacher() {
+    if (!this.teacher.here) return; const on = lesson.active && lesson.phase === 'try', live = !!latest && performance.now() - latestAt < 2000;
+    const m = { t: 'top', live, s: on && live && lesson.cur != null ? Math.round(lesson.cur * 10) / 10 : null, tip: on && $('cTip').className === 'fix' ? String(lesson.tipText || '').slice(0, 60) : '', hand: this.hand }, key = JSON.stringify(m);
+    if (key !== this.topSaid && this.link.send(m)) this.topSaid = key;
+  },
+  raise(on) { if (!this.teacher) return; this.hand = on; this.tellTeacher(); this.tellPhone(); boss.draw(); },
   sendSt() { this.link.send({ t: 'st', ...this.st, moves: this.st.mins ? [] : this.st.moves, pt: +this.pt.toFixed(2), bpm: S.bpm, beat: music.beat() ?? stageBeat }); },
-  tellPhone() { if (toPhone) toPhone({ cls: this.active ? { code: this.code, g: this.g, n: this.list.length, ph: this.st.ph, ready: !!this.me && !this.shut, joining: !!this.joining, names: this.list.filter(p => p.id !== this.me).slice(this.crowd ? -8 : 0).map(p => p.name), note: this.note || '' } : null }); },
-  get pt() { return this.st.ph === 'lobby' ? 0 : (performance.now() - this.t0) / 1000; },
+  tellPhone() { if (toPhone) toPhone({ cls: this.active ? { code: this.code, g: this.g, n: this.list.length, ph: this.st.ph, ready: !!this.me && !this.shut, joining: !!this.joining, ...(this.teacher && { teacher: this.teacher, hand: this.hand }), names: this.list.filter(p => p.id !== this.me).slice(this.crowd ? -8 : 0).map(p => p.name), note: this.note || '' } : null }); },
+  get pt() { return this.st.ph === 'lobby' ? 0 : this.st.hold ? this.st.hp || 0 : (performance.now() - this.t0) / 1000; },
   get key() { return this.st.run + '.' + this.st.i + (this.st.ph === 'game' ? '.g' : ''); },
   finished(k) { this.mine = { fin: this.run + '.' + lesson.i + (lesson.phase === 'gameover' ? '.g' : ''), k }; this.tell(); },
   start(brain = !!S.brain, mins = S.mins) { // anyone can press start; the leader's page does it, with moves that everyone's belt has unlocked. Whoever pressed it decides about the thinking challenge
+    if (this.teacher && !this.teaching) return; // the teacher starts the class
     if (this.active && this.me && !this.leading) return this.link.send({ t: 'start', brain, mins });
     if (!this.active || !this.me || !['lobby', 'done'].includes(this.st.ph)) return;
     const low = this.lowest, pool = MOVES.filter(m => m.belt <= low).map(m => m.id);
@@ -3326,7 +3363,7 @@ const cls = {
   drive() {
     const now = performance.now(), nap = now - this.driven > 3000; this.driven = now;
     if (nap) this.listen = now + 2500; // this computer was asleep: someone else may have taken over, so listen first
-    const { ph, i, moves } = this.st; if (!this.me || now < this.listen || !this.leading || ph === 'lobby' || ph === 'done') return;
+    const { ph, i, moves } = this.st; if (!this.me || now < this.listen || !this.leading || this.st.hold || ph === 'lobby' || ph === 'done') return;
     if (ph === 'try' || ph === 'game') {
       const all = this.everyone(), busy = all.filter(p => !p.rest), done = busy.filter(p => p.fin === this.key).length >= busy.length * (this.crowd ? 0.8 : 1); // a big class doesn't wait for the last few
       this.allDone = done ? this.allDone || now : 0;
@@ -3396,6 +3433,9 @@ const cls = {
     $('lbCode').textContent = this.code; show($('lbShare'), !isTV);
     $('lbTitle').textContent = this.n > 1 ? `Your class code · Class ${this.n}` : 'Your class code';
     $('lbHelp').textContent = this.apart ? 'That group of friends is full (8 people), so you are here on your own. You can invite friends too.' : this.n > 1 ? `Class ${this.n - 1} is full, so this one is for you. Friends you invite come here too.` : toPhone ? 'Tap Invite friends on your phone, or read them this code.' : 'Send the link, or read them this code.';
+    const tc = this.teacher; if (tc) {
+      $('lbTitle').textContent = tc.title; $('lbHelp').textContent = `With ${tc.name}. ${tc.name} sees your dancer, your name and the coach's tips for you, never your camera.`;
+    }
     const sig = this.list.map(p => p.id + p.name).join() + this.me + this.n;
     if (sig !== this.sig) { // a big class shows how many are here, you, your friends, and the last few who came in
       this.sig = sig; const big = n > SMALL + 2, rest = this.list.filter(p => p.id !== this.me).reverse(), some = big ? [...this.list.filter(p => p.id === this.me), ...rest.filter(p => p.pal), ...rest.filter(p => !p.pal)].slice(0, 6) : this.list;
@@ -3404,13 +3444,13 @@ const cls = {
       $('lbList').textContent = ''; $('lbList').append(...some.map(p => { const f = this.friends.get(p.id), li = document.createElement('li'), i = document.createElement('i'), who = document.createElement('small'); i.style.background = f ? FRIEND_COLOURS[f.ci][0] : 'var(--teal)'; who.textContent = f ? '' : 'you'; li.append(i, p.name, who); return li; }));
       if (big) { const li = document.createElement('li'); li.className = 'more'; li.textContent = `and ${n - some.length} more`; $('lbList').append(li); }
     }
-    $('lbStatus').textContent = this.note || (ph !== 'lobby' && ph !== 'done' ? 'Joining the class…' : n > 1 ? 'Anyone can start the class.' : this.joining ? 'You\'re first. Wait here for your friend, or start now.' : 'Friends can also join after you start.');
-    show($('lbMins'), !!this.me && !this.shut && !this.note && (ph === 'lobby' || ph === 'done'));
-    show($('lbStart'), !!this.me && !this.shut && !this.note && (ph === 'lobby' || ph === 'done'));
+    $('lbStatus').textContent = this.note || (tc ? (ph === 'done' ? 'This class has finished.' : ph !== 'lobby' ? 'Joining the class…' : tc.here ? `${tc.name} is here and will start the class.` : `${tc.name} isn't here yet. ${boss.whenText()}`) : ph !== 'lobby' && ph !== 'done' ? 'Joining the class…' : n > 1 ? 'Anyone can start the class.' : this.joining ? 'You\'re first. Wait here for your friend, or start now.' : 'Friends can also join after you start.');
+    show($('lbMins'), !tc && !!this.me && !this.shut && !this.note && (ph === 'lobby' || ph === 'done'));
+    show($('lbStart'), !tc && !!this.me && !this.shut && !this.note && (ph === 'lobby' || ph === 'done'));
     if (isTV && was && !$('lbStart').classList.contains('hidden')) $('lbStart').focus();
     $('bpmSel').disabled = !lead;
   },
-  state() { return { n: this.n, apart: this.apart, g: this.g, pals: this.list.filter(p => p.pal).map(p => p.name), crowd: this.crowd, plan: this.plan, active: this.active, code: this.code, me: this.me, leading: this.leading, list: this.list.map(p => p.name), st: this.st, tip: $('cTip').textContent, tag: $('cName').textContent, friends: [...this.friends.values()].map(f => ({ live: !!f.pkt && performance.now() - f.at < 1500, me: f.me })) }; },
+  state() { return { teacher: this.teacher, hand: this.hand, n: this.n, apart: this.apart, g: this.g, pals: this.list.filter(p => p.pal).map(p => p.name), crowd: this.crowd, plan: this.plan, active: this.active, code: this.code, me: this.me, leading: this.leading, list: this.list.map(p => p.name), st: this.st, tip: $('cTip').textContent, tag: $('cName').textContent, friends: [...this.friends.values()].map(f => ({ live: !!f.pkt && performance.now() - f.at < 1500, me: f.me })) }; },
 };
 // what the button that turns spoken comments on says, on this screen and on the phone
 const EAR_HELP = 'Say “Goji go” or “Okay Goji”, then your comment.', EAR_STEPS = ['hear', 'text', 'none', 'stop', 'sent', 'lost'];
@@ -3424,6 +3464,63 @@ const chat = makeChat({
   root: $('chat'), remote: isTV, undo: () => ears.undo(), mic: !isTV && canListen() ? () => ears.on ? ears.stop() : ears.start() : null, small: () => innerWidth <= 900 || innerHeight <= 500, send: text => cls.say(text),
   changed: () => frameStage(),
 });
+/* ---------- a real teacher, on a student's screen ----------
+   The teacher's own screen is teach.js. Here: the teacher's picture and voice, a raised hand, and the class's times. */
+const homeKey = () => { let k = null; try { k = localStorage.getItem('gogogo-home'); } catch (e) {} if (!/^[A-Z0-9]{20}$/.test(k)) { k = newCode(20); try { localStorage.setItem('gogogo-home', k); } catch (e) {} } return k; }; // so a teacher sees one Ana who comes every week
+async function classApi(code, path = '', opts = {}) {
+  const res = await fetch(ROOM_SERVER + '/api/classes/' + code + path, opts.body ? { ...opts, body: JSON.stringify(opts.body), headers: { 'Content-Type': 'application/json', ...opts.headers } } : opts), d = await res.json();
+  if (!res.ok) throw Object.assign(new Error(d.error || 'Something went wrong. Please try again.'), { status: res.status }); return d;
+}
+// the next time a class meets, or null. A weekly class keeps its clock time when the clocks change
+function nextTime(c) { if (!c?.at) return null; const d = new Date(c.at), over = Date.now() - 2 * 36e5; if (c.weekly) while (d < over) d.setDate(d.getDate() + 7); return d < over ? null : d; }
+const sayTime = d => d.toLocaleString([], { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const comingTo = (c, d) => d ? c.coming.filter(p => Math.abs(p.for - d) < 2 * 36e5).map(p => p.name) : [];
+const fewNames = a => a.length > 4 ? `${a.slice(0, 3).join(', ')} and ${a.length - 3} others` : a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '';
+const myClasses = () => { try { const a = JSON.parse(localStorage.getItem('gogogo-classes') || '[]'); return Array.isArray(a) ? a.filter(c => isClassCode(c?.code) && c.title && c.teacher) : []; } catch (e) { return []; } };
+const keepClasses = a => { try { localStorage.setItem('gogogo-classes', JSON.stringify(a.slice(0, 6))); } catch (e) {} };
+// what a class is and when, with "I'll be there" and the calendar. name(): the name to put on the list, or nothing to stop
+function classCard(box, code, c, name) {
+  const mk = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }, d = nextTime(c), who = comingTo(c, d); box.textContent = '';
+  if (d) box.append(mk('p', sayTime(d) + (c.weekly ? ', every week' : ''), 'when'));
+  if (c.about) box.append(mk('p', c.about, 'about')); if (c.note) box.append(mk('p', `${c.teacher}: ${c.note}`, 'about'));
+  if (who.length) box.append(mk('p', `${fewNames(who)} ${who.length > 1 ? 'are' : 'is'} coming`));
+  if (d) {
+    const row = mk('div', '', 'row'), key = 'gogogo-coming-' + code, said = () => { try { return Math.abs(+localStorage.getItem(key) - d) < 2 * 36e5; } catch (e) { return false; } }, b = mk('button', said() ? '✓ You\'re coming' : 'I\'ll be there'), err = mk('p', '', 'err'); b.type = 'button'; b.setAttribute('aria-pressed', said());
+    b.onclick = async () => {
+      const on = !said(), n = name(); if (on && !n) return; b.disabled = true;
+      try { const now = await classApi(code, '/coming', { method: 'POST', body: { home: homeKey(), name: n, for: +d, on } }); try { on ? localStorage.setItem(key, +d) : localStorage.removeItem(key); } catch (e) {} boss.remember(code, now); classCard(box, code, now, name); box.querySelector('button')?.focus(); }
+      catch (e) { b.disabled = false; err.textContent = e.status ? e.message : 'That did not go through. Check your internet connection and try again.'; }
+    };
+    const a = mk('a', 'Add to my calendar', 'btn'); a.href = `${ROOM_SERVER}/api/classes/${code}/calendar.ics`; row.append(b); if (!isTV) row.append(a); box.append(row, err);
+  }
+}
+const boss = {
+  info: null, speaking: false, only: false,
+  view: makeView($('bossPic')),
+  ear: makeEar({ ctx: () => music.ctx, talking: (on, only) => { boss.speaking = on; boss.only = only; coachVoice.hush(on); boss.draw(); } }),
+  media(b) { if (!cls.teacher) return; if (b[0] === 1) this.ear.hear(b); else if (b[0] === 2 || b[0] === 3) { const had = this.seen; b[0] === 2 ? this.view.show(b) : this.view.play(b); if (!had) this.draw(); } },
+  get seen() { return performance.now() - this.view.at < 4000; }, // the camera is on
+  draw() {
+    const t = cls.active && !cls.teaching && cls.teacher?.here ? cls.teacher : null, box = $('boss'), pic = !!t && this.seen, big = cls.big && pic;
+    const look = [!!t, pic, big, cls.big].join(); show(box, !!t); box.classList.toggle('pic', pic); box.classList.toggle('big', big); box.classList.toggle('on', this.speaking);
+    $('bossPic').style.transform = mirror ? 'scaleX(-1)' : ''; // like the coach: the teacher's arm goes up on the same side as yours
+    if (t) { const text = this.speaking ? (this.only ? `${t.name} is talking to you` : `${t.name} is talking`) : `${t.name}, your teacher`; if ($('bossName').textContent !== text) $('bossName').textContent = text; }
+    const ask = !!cls.teacher; for (const id of ['handBtn', 'lbHand']) { show($(id), ask && cls.teacher.here); $(id).lastChild.textContent = cls.hand ? 'Hand is up' : 'Raise hand'; $(id).setAttribute('aria-pressed', cls.hand); }
+    if (look !== this.look) { this.look = look; const mv = lesson.active && lesson.phase === 'try' && lesson.moves[lesson.i]; if (lesson.active && t && cls.big) lesson.tip(`Follow ${t.name}`, 'say'); else if (mv && /^Follow /.test(lesson.tipText)) lesson.tip(mv.cue || mv.name, 'say'); requestAnimationFrame(frameStage); }
+  },
+  // the picture stands at the left, below the coach's words; the dancers get the room beside it, or below it on an upright screen
+  place(I) {
+    const box = $('boss'); if (box.classList.contains('hidden')) return; const pic = box.classList.contains('pic'), big = box.classList.contains('big'), tall = innerHeight > innerWidth, top = Math.max(I.t + 10, lesson.active ? 0 : 60), left = I.l + 12, w = innerWidth - I.l - I.r, h = innerHeight - top - I.b - 54;
+    const side = !pic ? 0 : tall ? Math.min(w * (big ? 0.86 : 0.42), h * (big ? 0.6 : 0.34)) : Math.min(w * (big ? 0.56 : 0.34), h * (big ? 1 : 0.8)); box.style.left = left + 'px'; box.style.top = top + 'px'; box.style.setProperty('--side', Math.round(Math.max(pic ? 110 : 0, side)) + 'px');
+    if (!pic) return; if (tall) I.t = top + side + 40; else I.l = left + side + 4;
+  },
+  whenText() { const d = nextTime(this.info); return d ? `The class is on ${sayTime(d)}.` : ''; },
+  async load(code) { try { this.info = await classApi(code); return this.info; } catch (e) { this.info = null; return null; } },
+  // kept in this browser, so the class is on the home page next time
+  async remember(code, c) { c = c || await this.load(code); if (!c) return; this.info = c; keepClasses([{ code, title: c.title, teacher: c.teacher, at: c.at, weekly: c.weekly }, ...myClasses().filter(x => x.code !== code)]); if (cls.active) cls.lobby(); },
+  async after() { const code = cls.code, c = await this.load(code); if (!c || !nextTime(c)) return; const box = $('ceNext'); show(box); classCard(box, code, c, () => cls.nameOf(cls.me) || saidName()); box.prepend(Object.assign(document.createElement('h3'), { textContent: `Next time with ${c.teacher}` })); },
+};
+for (const id of ['handBtn', 'lbHand']) $(id).onclick = () => cls.raise(!cls.hand);
 // your own class code is kept, so friends can save one link and use it every time
 function myCode(fresh) {
   let c = null; try { c = localStorage.getItem('gogogo-mycode'); } catch (e) {}
@@ -3452,6 +3549,7 @@ async function goFriends(code, name, joining) {
 const keepJSON = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify({ ...v, at: Date.now() })) : localStorage.removeItem(k); } catch (e) {} };
 const freshJSON = (k, ms) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && Date.now() - v.at < ms ? v : null; } catch (e) { return null; } };
 function door(d) {
+  const c = d.info; show($('cdClass'), false);
   show($('home'), false); show($('phone'), false); show($('cdoor'));
   const radios = [...document.querySelectorAll('#cdWhere input')], two = () => radios.find(r => r.value === 'two').checked, group = () => d.kind === 'new' || d.kind === 'join';
   let where = isMobile ? 'two' : 'here'; try { where = localStorage.getItem('gogogo-where') || where; } catch (e) {}
@@ -3466,13 +3564,14 @@ function door(d) {
     show($('cdOther'), !!d.tv && step !== 'pick' && !params.has('set')); show($('cdContact'), !!d.tv && isMobile);
     radios.forEach(r => r.parentElement.classList.toggle('on', r.checked));
     $('cdTitle').textContent = step === 'pick' ? 'How do you want to move today?' : step === 'scan' ? 'Now turn on your TV' : step === 'ready' ? 'Your big screen is ready'
-      : d.kind === 'join' ? (!d.code ? 'Join a friend\'s class' : d.from ? `${d.from} invited you to a class` : 'You\'re invited to a class') : d.kind === 'new' ? 'Class with friends' : 'On my own';
-    $('cdHelp').textContent = step === 'pick' || step === 'ready' ? ({ new: 'You chose a class with friends. ', join: 'You chose your friend\'s class. ', solo: 'You chose a class on your own. ' }[d.plan?.pick] || '') + 'This phone is the camera. ' + photoNote() : step === 'scan' ? '' : group() ? 'Friends see your dancer and your name, never your camera.' : 'Just you and the coach.';
+      : c && d.kind === 'join' ? c.title : d.kind === 'join' ? (!d.code ? 'Join a friend\'s class' : d.from ? `${d.from} invited you to a class` : 'You\'re invited to a class') : d.kind === 'new' ? 'Class with friends' : 'On my own';
+    $('cdHelp').textContent = step === 'pick' || step === 'ready' ? ({ new: 'You chose a class with friends. ', join: 'You chose your friend\'s class. ', solo: 'You chose a class on your own. ' }[d.plan?.pick] || '') + 'This phone is the camera. ' + photoNote() : step === 'scan' ? '' : c && d.kind === 'join' ? `With ${c.teacher}${c.here ? ', who is in the studio now' : ''}. ${c.teacher} and the class see your dancer and your name, never your camera. ${c.teacher} also sees the coach's tips for you, and how many classes you came to.` : group() ? 'Friends see your dancer and your name, never your camera.' : 'Just you and the coach.';
     $('cdGo').textContent = step === 'scan' ? 'Connect' : step === 'ready' ? 'Start camera' : d.kind === 'join' ? 'Join the class' : isMobile && !d.tv && two() ? 'Next' : group() ? 'Open my class' : 'Start the class';
+    show($('cdClass'), step === 'who' && !!c && d.kind === 'join'); if (c && step === 'who' && d.kind === 'join' && !c.here && nextTime(c) - Date.now() > 30 * 60e3 && !(isMobile && !d.tv && two())) $('cdGo').textContent = 'Go to the studio now';
     if (moved) { $('cdoor').scrollTop = 0; if (step === 'who' && group() && !isMobile && !$('cdName').value) $('cdName').focus(); }
   };
   const oops = (msg, el) => { $('cdErr').textContent = msg; el.focus(); };
-  const want = () => ({ pick: d.kind, ...(group() ? { code: d.code, g: groupOf(d.code), name: saidName() } : {}) });
+  const want = () => ({ pick: d.kind, ...(group() ? { code: d.code, g: groupOf(d.code), name: saidName(), home: homeKey() } : {}) });
   const toTV = (screen, plan) => { keepJSON('gogogo-plan', plan.pick === 'keep' ? null : plan); show($('cdoor'), false); goPhone({ ...plan, n: newCode(8), screen }); };
   const next = () => {
     if (step === 'ready') return toTV(d.tv, d.plan);
@@ -3497,13 +3596,15 @@ function door(d) {
   $('cdForm').oninput = () => { $('cdErr').textContent = ''; };
   $('cdBack').onclick = () => { location.href = location.pathname; };
   if (!ROOM_SERVER) [$('pkFriends'), $('pkCode')].forEach(b => show(b, false));
+  if (c) classCard($('cdClass'), d.code, c, () => { const n = $('cdName').value.trim(); if (!n) { oops('Type your name first.', $('cdName')); return ''; } keepName(n); return n; });
   ask(d.plan ? 'ready' : d.kind ? 'who' : 'pick');
 }
 // opened from an invite link
 function classDoor(invited) {
   if (invited === myCode()) return door({ kind: 'new' }); // your own link, or a reload
   const from = invitedBy(); keepJSON('gogogo-class', { code: invited, g: groupOf(invited), from }); // so the phone can offer it when it scans a big screen
-  door({ kind: 'join', code: invited, from });
+  const plain = () => door({ kind: 'join', code: invited, from }), info = Promise.race([boss.load(invited), wait(4000)]); // a class with a real teacher says so. No answer: it opens like any other
+  show($('home'), false); loading(true, 'Opening your invite', 40); info.then(c => { loading(false); if (c) { boss.remember(invited, c); door({ kind: 'join', code: invited, from, info: c }); } else plain(); });
 }
 // opened by scanning the code on a big screen: carry on with what was already chosen, or ask here, so nobody has to type with a TV remote
 function phoneDoor() {
@@ -3540,9 +3641,11 @@ async function goPhone(hello) {
   const fromScreen = d => {
     if (d && d.help) return help.hear(d.help);
     if (!d || !('cls' in d)) return; const g = d.cls && isClassCode(d.cls.code) && Array.isArray(d.cls.names) ? d.cls : null, on = !!g && ['lobby', 'done'].includes(g.ph);
+    const tc = g?.teacher; show($('phHand'), !!tc?.here); $('phHand').textContent = g?.hand ? 'Hand is up' : 'Raise hand'; $('phHand').setAttribute('aria-pressed', !!g?.hand); $('phHand').onclick = () => conn?.send?.({ act: 'hand', on: !g.hand }, true);
     show($('phLobby'), on); show($('phChat'), !!g); if (!g && phEars.on) phEars.stop(); if (!on) return;
     const alone = !g.names.length; $('phWho').textContent = alone ? 'Your class is open' : g.n > 9 ? g.n + ' people are here' : 'Here with you: ' + g.names.join(', ');
     $('phTip').textContent = g.note || (!alone ? 'Tap Start, then stand the phone up facing you.' : g.joining ? 'You\'re first. Wait for your friend, or start now.' : 'Send friends your link. They can join any time, even after you start.');
+    show($('phStartClass'), !tc); show(document.querySelector('#phLobby .minsSel'), !tc); if (tc) { $('phWho').textContent = tc.title || 'Your class'; $('phTip').textContent = g.note || (g.ph === 'done' ? 'This class has finished.' : tc.here ? `${tc.name} will start the class. Stand the phone up facing you.` : `${tc.name} isn't here yet.`); }
     $('phShare').classList.toggle('main', alone && !g.joining); $('phStartClass').classList.toggle('main', !alone || g.joining); $('phStartClass').disabled = !g.ready || !!g.note;
     $('phShare').onclick = () => shareClass($('phShare'), g.code, g.g); $('phStartClass').onclick = () => { conn?.send?.({ act: 'start', mins: S.mins }); show($('phLobby'), false); };
   };
@@ -3802,8 +3905,8 @@ const help = {
   get onPhone() { return !$('phone').classList.contains('hidden'); }, // this page is only the camera; the class runs on the big screen
   contact() { try { const c = JSON.parse(localStorage.getItem('gogogo-contact') || 'null'); return c && /^\+?\d{3,15}$/.test(c.tel) ? c : null; } catch (e) { return null; } },
   // who is told: everyone in a small class, and only your own friend group (pal) in a big one, where the rest are strangers
-  isFriend(id) { const p = cls.list.find(q => q.id === id); return !!p && id !== cls.me && (cls.list.length <= 6 || !!p.pal); },
-  friends() { return this.onPhone || !cls.active ? [] : cls.list.filter(p => this.isFriend(p.id)).map(p => p.name); },
+  isFriend(id) { if (id === 'teacher') return !!cls.teacher?.here; const p = cls.list.find(q => q.id === id); return !!p && id !== cls.me && (cls.list.length <= 6 || !!p.pal); },
+  friends() { return this.onPhone || !cls.active ? [] : [...(cls.teacher?.here ? [cls.teacher.name] : []), ...cls.list.filter(p => this.isFriend(p.id)).map(p => p.name)]; }, // a real teacher is always told
   open(id) {
     if (this.id || this.done.has(id)) return;
     Object.assign(this, { id: id || newCode(8), note: '', secs: 0, told: false, coming: [] });
@@ -3913,7 +4016,7 @@ function applySettings() {
   $('boostSel').value = String(S.boost); $('bpmSel').value = String(S.bpm); $('musicSel').value = String(S.musicVol);
   music.tempo(S.bpm);
   show($('beats'), S.cues);
-  if (R && R.seatedView !== S.seated) { R.seatedView = S.seated; R.setView(S.seated); }
+  if (R?.renderer && R.seatedView !== S.seated) { R.seatedView = S.seated; R.setView(S.seated); }
   try { localStorage.setItem('gogogo-settings', JSON.stringify(S)); } catch (e) {}
 }
 // on a big screen the phone has the same switch, and each tells the other, so the next class starts the way this one ended
@@ -3994,6 +4097,7 @@ document.querySelectorAll('[data-go]').forEach(d => d.onclick = () => {
   const m = d.dataset.go;
   if (m === 'duo') { const code = newCode(7); try { sessionStorage.setItem('gogogo-myroom', code); } catch (e) {} history.replaceState(null, '', '?room=' + code + keepTest()); music.unlock(); return runWelcome(() => goDuo(code)); }
   if (m === 'friends' || (m === 'class' && ROOM_SERVER)) return door({ kind: m === 'friends' ? 'new' : 'solo' });
+  if (m === 'teach') { location.href = location.pathname + '?mode=teach'; return; }
   const go = { local: () => goLocal(), screen: () => goScreen(), class: goClass }[m];
   history.replaceState(null, '', '?mode=' + m);
   music.unlock(); // this tap is what lets the browser play sound
@@ -4009,6 +4113,15 @@ if (isTV) {
 }
 if (location.protocol === 'file:') $('fileNote').innerHTML = 'You opened this as a file, which is perfect for <b>Dance on this screen</b> in Chrome. The phone-to-TV link and <b>Dance with a friend</b> need the page hosted on an https address (see the setup notes).';
 const mode = params.get('mode');
+// the teacher's own screen: another page in the same place, using this page's dancers, moves and class (teach.js)
+async function openTeacher() {
+  show($('home'), false); loading(true, 'Opening your teacher page', 30);
+  try {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'teach.css?v=1'; await new Promise((ok, no) => { css.onload = ok; css.onerror = no; document.head.append(css); });
+    await (await import('./teach.js?v=1')).open({ THREE, S, SITE, cls, lesson, music, MOVES, MINUTES, minutesName, itemOf, kindOf, isClassCode, newCode, classApi, nextTime, sayTime, comingTo, fewNames, joinRoom, applySettings, applyMusic, stayAwake: keepAwake, cleanText, toast, keepTest, params, setStage: r => { R = r; }, playMusic: on => { musicWanted = on; applyMusic(); }, FRIEND_COLOURS });
+    loading(false);
+  } catch (e) { console.error(e); fail('Your teacher page did not load. Check the internet connection.'); }
+}
 const startAfterWelcome = fn => S.profileDone ? fn() : runWelcome(fn);
 function keepTest() { return ['test', 'peerhost'].filter(k => params.has(k)).map(k => '&' + k + '=' + encodeURIComponent(params.get(k))).join(''); }
 // one box for every code: 5 letters is a big screen, 6 a friend's class, 7 a two-person room
@@ -4021,7 +4134,11 @@ for (const [btn, box] of [['codeOpen', 'roomForm'], ['moreOpen', 'more']]) $(btn
 $('cdNew').onclick = () => { myCode(true); $('cdNew').textContent = 'Done. The old link no longer opens your class'; $('cdNew').disabled = true; };
 const room = (params.get('room') || '').toUpperCase(), invitedTo = (params.get('class') || '').toUpperCase();
 if (!ROOM_SERVER) ['[data-go=friends]', '#newLink'].forEach(q => show(document.querySelector(q), false)); // classes with friends need the room server
-if (isClassCode(invitedTo) && ROOM_SERVER) isTV ? goScreen() : classDoor(invitedTo);
+{ const mineNow = isTV || !ROOM_SERVER ? [] : myClasses(), h = document.createElement('h2'); h.textContent = 'Your classes'; show($('mine'), mineNow.length > 0); // classes with a real teacher you have been to or signed up for
+  $('mine').append(h, ...mineNow.map(c => { const b = document.createElement('button'), n = document.createElement('small'), d = nextTime(c); b.textContent = c.title; n.textContent = `With ${c.teacher}${d ? '. ' + sayTime(d) : ''}`; b.append(n); b.onclick = () => { location.href = location.pathname + '?class=' + c.code + keepTest(); }; return b; })); }
+if (!ROOM_SERVER) show(document.querySelector('[data-go=teach]'), false);
+if (mode === 'teach' && ROOM_SERVER && !isTV) openTeacher();
+else if (isClassCode(invitedTo) && ROOM_SERVER) isTV ? goScreen() : classDoor(invitedTo);
 else if (/^([A-Z0-9]{5}|[A-Z0-9]{7})$/.test(room)) { // opened an invite link (or came back to your own room)
   show($('home'), false); show($('invite')); $('inviteGo').focus();
   let mine = false; try { mine = sessionStorage.getItem('gogogo-myroom') === room; } catch (e) {}

@@ -6,7 +6,9 @@ A small Cloudflare Worker that the phone and the big screen both connect to, and
 
 It handles one screen and one phone per 5-letter code, and classes of up to 40 homes per 6-letter class code. When a class is full, the next person gets a new class with the same code, but friends always go where their group is (`CLASS`, `GROUP` and `ROOM` in `worker.js`). "Move with a friend" still links directly and doesn't use it.
 
-**What passes through:** body points and the code. In a class with friends, also each person's chosen name, whether they are seated or resting, their belt level, whether they have finished the move, and whether that move earned a star. The coach's comments, points and grades never leave the person's own screen. Never video, pictures or sound. Nothing is stored.
+**What passes through:** body points and the code. In a class with friends, also each person's chosen name, whether they are seated or resting, their belt level, whether they have finished the move, and whether that move earned a star. The coach's comments, points and grades never leave the person's own screen. Never a student's video, pictures or sound. Nothing is stored.
+
+**In a class with a real teacher** (`/api/classes/...` in `worker.js`), the teacher's voice and video pass through too, and are not kept. Stored, for that class only: what the teacher typed (names, time, notes), a scrambled copy of the teacher's key, and per person a chosen name, how many classes they came to and when, and whether they said they are coming. The teacher can delete a person or the class, and it is deleted after 180 days without use.
 
 ## What it costs
 
@@ -14,7 +16,9 @@ Cloudflare's free plan should cover testing: about 18 hours of dancing a day, ad
 
 **A class of 40 needs the paid plan.** On the free plan it would run for about 25 minutes a day if everyone uses a phone as the camera and a TV or computer as the screen, or about 2½ hours if everyone uses one device. On the paid plan ($5 a month) the first hours are included, about 4 of the phone-and-TV kind, and after that an hour costs roughly 5 to 30 cents. These are worked out from the prices, not measured.
 
-Past the limit, rooms stop working until midnight UTC. The paid plan starts at $5 a month. Check the [current prices](https://developers.cloudflare.com/durable-objects/platform/pricing/).
+Past the limit, rooms stop working until midnight UTC. A teacher adds about 20 messages a second (worked out as 1 request a second), however many students there are: Cloudflare counts messages coming in, not those going out.
+
+The paid plan starts at $5 a month. Check the [current prices](https://developers.cloudflare.com/durable-objects/platform/pricing/).
 
 ## Setup in the browser
 
