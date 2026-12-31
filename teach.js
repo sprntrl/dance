@@ -5,7 +5,7 @@
    talking to one or to all, being seen) is in this file. The server side is in room-server/worker.js.
 
    There are no accounts. Making a class makes a secret key, which stays in this browser. The private teacher link opens it elsewhere. */
-import { openMic, openCam, voicePacket, picturePacket } from './live.js?v=1';
+import { openMic, openCam, openFilm, voicePacket, picturePacket, filmPacket } from './live.js?v=1';
 
 let X, root, me = null; // X: what index.html lends us. me: the class that is open, { code, key, info, plan }
 const el = (tag, props = {}, ...kids) => { const { cls, ...rest } = props, e = Object.assign(document.createElement(tag), rest); if (cls) e.className = cls; for (const k in props) if (/^(aria|data)-/.test(k)) e.setAttribute(k, props[k]); if (tag === 'button' && !props.type) e.type = 'button'; e.append(...kids.filter(k => k != null && k !== false)); return e; };
@@ -106,7 +106,7 @@ let T = null; // the live screen, while it is open
 const LOW = 0.6; // below this, a move needs some help
 async function studio(c) {
   const { cls, THREE, S, music } = X; music.unlock(); S.musicVol = 0; S.bpm = c.plan.bpm; music.tempo(S.bpm); X.playMusic(false); X.stayAwake();
-  T = { c, tiles: new Map(), info: new Map(), pick: null, talk: null, all: false, helps: new Map(), order: '', seq: 0, came: new Set() };
+  T = { c, tiles: new Map(), info: new Map(), pick: null, talk: null, all: false, helps: new Map(), order: '', seq: Math.floor(Date.now() / 1000) % 1e7 * 100, film: { h: 0, v: 0, none: 0 }, /* goes up even when this page is reloaded */ came: new Set() };
   const b = (id, text, props = {}) => T[id] = el('button', props, text);
   T.name = el('h1', {}, c.info.title); T.sub = el('p', { cls: 'dim', role: 'status' }, 'Connecting…'); T.grid = el('div', { cls: 'tgrid' }); T.side = el('aside', {}); T.alert = el('div', { cls: 'talert', role: 'alert' });
   T.video = el('video', { muted: true, playsInline: true, autoplay: true }); T.meter = el('i'); T.canvas = el('canvas', { id: 'teachCanvas' }); T.feed = el('div', { cls: 'tfeed', role: 'log', 'aria-label': 'What your students write' });
@@ -140,7 +140,7 @@ function lead(c) {
   const was = get2('gogogo-teach-live'); // this page was reloaded in the middle of a class: carry on from there
   if (was && was.code === c.code && Date.now() - was.at < 10 * 6e4) { cls.st = was.st; cls.t0 = performance.now() - was.pt * 1000 - (was.st.hold ? 0 : Date.now() - was.at); } else cls.st.run = Math.floor(Date.now() / 1000); // always newer than the class before
   cls.link = X.joinRoom(c.code, 'teacher', {
-    data: d => { if (d?.cls) cls.people(d.cls); else for (const x of Array.isArray(d?.all) ? d.all : [d]) if (x?.m && typeof x.from === 'string') cls.hear(x.m, x.from); },
+    data: d => { if (d?.film) T.film = d.film; if (d?.whole) T.shoot?.whole(); if (d?.cls) cls.people(d.cls); else if (d?.whole) return; else for (const x of Array.isArray(d?.all) ? d.all : [d]) if (x?.m && typeof x.from === 'string') cls.hear(x.m, x.from); },
     lost: () => { cls.note = 'Reconnecting. Your students wait for you.'; draw(); },
     closed: n => { cls.note = n === 4410 ? 'You opened this class somewhere else, so this screen has stopped.' : 'The connection closed. Leave, then open the studio again.'; cls.shut = true; draw(); },
   }, '', () => '&tkey=' + c.key);
@@ -169,17 +169,21 @@ function leave() {
 /* ---- your camera and microphone ---- */
 async function media(want) {
   T.stream = T.stream || new MediaStream(); let ok = true;
-  for (const [k, ask] of [['video', { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } }], ['audio', { echoCancellation: true, noiseSuppression: true, autoGainControl: true }]]) {
+  for (const [k, ask] of [['video', { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }], ['audio', { echoCancellation: true, noiseSuppression: true, autoGainControl: true }]]) {
     if (!want[k] || (k === 'video' ? T.cam : T.mic)) continue;
     try {
       const s = await navigator.mediaDevices.getUserMedia({ [k]: ask }), t = s.getTracks()[0]; if (!T || T.stop) return t.stop(); T.stream.addTrack(t);
-      if (k === 'video') { T.video.srcObject = new MediaStream([t]); await T.video.play().catch(() => {}); T.cam = openCam(T.video, async p => X.cls.link.bytes(await picturePacket(++T.seq, p)), () => X.cls.list.length > 0); t.onended = camOff; }
+      if (k === 'video') { T.video.srcObject = new MediaStream([t]); await T.video.play().catch(() => {}); drawOne(true);
+        // real video for everyone who can play it, and simple pictures only if someone can't
+        const kind = () => { const { h, v } = T.film, ok = k => !T.shoot?.cant.has(k); return h && ok('h') && (h >= v || !ok('v')) ? 'h' : v && ok('v') ? 'v' : ''; }; T.kind = kind;
+        T.shoot = openFilm(T.video, { kind, waiting: () => X.cls.link.waiting, piece: (d, whole, k) => { X.cls.link.bytes(filmPacket(++T.seq, d, whole, k), 1e9); T.shot = (T.shot || 0) + 1; T.shotBytes = (T.shotBytes || 0) + d.length; } });
+        T.cam = openCam(T.video, async p => X.cls.link.bytes(await picturePacket(T.jpg = (T.jpg || T.seq) + 1, p)), () => { const { h, v, none } = T.film, k = T.shoot && kind(); return none > 0 || X.cls.list.length > (k === 'h' ? h : k === 'v' ? v : 0); }); t.onended = camOff; }
       else T.mic = await openMic(new MediaStream([t]), { level: v => { T.meter.style.transform = `scaleX(${v.toFixed(2)})`; }, piece: d => { const to = T.talk ? [T.talk] : T.all ? [] : null; if (to) { X.cls.link.bytes(voicePacket(to, d), 120000); T.sent = (T.sent || 0) + 1; } } });
     } catch (e) { console.warn(k, e); ok = false; T.why = k === 'video' ? 'Your camera is off, so students only hear you. Allow the camera for this page in your browser to be seen.' : 'Your microphone is off. Allow it for this page in your browser, then tap Talk to everyone.'; }
   }
   if (ok) T.why = ''; drawMine(); return ok;
 }
-function camOff() { T.cam?.stop(); T.cam = null; T.stream?.getVideoTracks().forEach(t => { t.stop(); T.stream.removeTrack(t); }); T.video.srcObject = null; if (X.cls.st.big) follow(false); drawMine(); }
+function camOff() { T.cam?.stop(); T.shoot?.stop(); T.cam = T.shoot = null; drawOne(true); T.stream?.getVideoTracks().forEach(t => { t.stop(); T.stream.removeTrack(t); }); T.video.srcObject = null; if (X.cls.st.big) follow(false); drawMine(); }
 function micOff() { T.mic?.stop(); T.mic = null; T.stream?.getAudioTracks().forEach(t => t.stop()); }
 function drawMine() {
   T.allB.setAttribute('aria-pressed', T.all); T.allB.textContent = T.all ? 'Everyone hears you' : 'Talk to everyone'; T.camB.textContent = T.cam ? 'Turn camera off' : 'Turn camera on'; T.side.classList.toggle('cam', !!T.cam);
@@ -231,9 +235,13 @@ function fit() {
   T.grid.style.gridTemplateColumns = `repeat(${phone ? Math.max(2, Math.min(4, best[1])) : Math.max(best[1], Math.floor(w / 420))}, minmax(0, 1fr))`;
 }
 function pick(id) { T.pick = T.pick === id ? (T.helps.has(id) ? id : null) : id; drawOne(); draw(); }
-function drawOne() {
+function drawOne(again) {
+  if (again && !T.pick) T.oneKey = null;
   const { cls } = X, id = T.pick, p = cls.list.find(q => q.id === id); if (id && !p) T.pick = null; const key = p ? id + p.name : ''; if (key === T.oneKey) return; T.oneKey = key; T.big = null; stopTalk();
-  T.one.classList.toggle('none', !p); if (!p) return T.one.replaceChildren(el('p', { cls: 'dim' }, 'Tap a student to see them up close and talk to just them.'));
+  T.one.classList.toggle('none', !p); if (!p) {
+    const v = T.video.srcObject && el('video', { muted: true, playsInline: true, autoplay: true, srcObject: T.video.srcObject });
+    return T.one.replaceChildren(...(v ? [el('h2', {}, 'What your students see'), el('div', { cls: 'self' }, v), el('p', {}, 'Step back until your head and feet both fit, with room to open your arms. Light from the front looks best.')] : []), el('p', { cls: 'dim' }, 'Tap a student to see them up close and talk to just them.'));
+  }
   const talk = el('button', { cls: 'talk main' }, `Hold to talk to ${p.name}`), on = async e => { if (e.type === 'keydown' && (e.repeat || ![' ', 'Enter'].includes(e.key))) return; e.preventDefault(); if (!T.mic && !await media({ audio: true })) return; T.talk = id; talk.classList.add('on'); talk.textContent = `Talking to ${p.name}`; drawMine(); };
   T.off = () => { talk.classList.remove('on'); talk.textContent = `Hold to talk to ${p.name}`; };
   talk.onpointerdown = e => { talk.setPointerCapture?.(e.pointerId); on(e); }; talk.onkeydown = on; talk.onpointerup = talk.onpointercancel = talk.onkeyup = talk.onblur = stopTalk; talk.oncontextmenu = e => e.preventDefault();
@@ -266,4 +274,4 @@ function stage() {
   };
   r.autoClear = false; requestAnimationFrame(loop);
 }
-export const peek = () => T && { st: X.cls.st, list: X.cls.list.map(p => p.name), info: [...T.info], cam: !!T.cam, mic: !!T.mic, sent: T.sent || 0, seq: T.seq, helps: [...T.helps.values()], leading: X.cls.leading }; // for tests
+export const peek = () => T && { st: X.cls.st, list: X.cls.list.map(p => p.name), info: [...T.info], cam: !!T.cam, mic: !!T.mic, sent: T.sent || 0, shot: T.shot || 0, shotBytes: T.shotBytes || 0, film: T.film, kind: T.kind?.(), step: T.shoot?.step, seq: T.seq, helps: [...T.helps.values()], leading: X.cls.leading }; // for tests

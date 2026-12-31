@@ -36,8 +36,10 @@
    The list then also carries teacher: { name, here }. What the teacher sends goes to every student as { m, from: 'teacher' }, or only to some
    with { to: [ids], m }. Students' t: 'top' (how a move is going) and t: 'hand' go to the teacher alone. The teacher's voice and picture are binary:
    voice    in:  1, number of ids (0 = everyone), the ids (8 characters each), sound      out: 1, 1 if only for some, sound
-   picture  in:  2, 4 bytes that count up, a JPEG                                         out: the same
-   Neither is kept. { kick: id } takes someone out of the class. A student says in t: 'me' which picture came last (vf), so someone on a slow connection gets fewer pictures and not a late voice.
+   film     in:  3, flags (1: a whole picture, 2: VP8 and not H.264), 4 bytes that count up, a piece of video     out: the same
+   picture  in:  2, 4 bytes that count up, a JPEG, for screens that can't play the film   out: the same
+   None is kept. A student's page says which film it can play (film=h, v or hv) and the teacher is told how many can: { film: { h, v, none } }. A piece of
+   film only makes sense after the ones before it, so whoever missed some waits for the next whole picture, and the teacher is asked for one: { whole: true }. { kick: id } takes someone out of the class. A student says in t: 'me' which picture came last (vf), so someone on a slow connection gets less film and not a late voice.
 
    Kept for a teacher's class, and only there: what the teacher typed, a scrambled copy of the key, and per person a chosen name, how many classes they
    came to and when. All of it goes away after KEEP without a class. */
@@ -49,7 +51,7 @@ const CLASS = 40, GROUP = 8, ROOM = 60, CLASSES = 25; // people in a class, in a
 const QUIET = 20000; // a student sends something every second, so 20 seconds of silence means a dead connection
 // close codes the page understands
 const TAKEN = 4409, REPLACED = 4410, FULL = 4413, TOO_MUCH = 4429, NOT_YOURS = 4403, OUT = 4404;
-const KEEP = 180 * 864e5, PEOPLE = 300, MAX_MEDIA = 60000, BEHIND = 24; // a class nobody used is deleted after this long, people on a teacher's list, bytes in one picture or piece of voice, pictures a student may be behind
+const KEEP = 180 * 864e5, PEOPLE = 300, MAX_MEDIA = 400000, BEHIND = 24, FILM_BEHIND = 75; // a class nobody used is deleted after this long, people on a teacher's list, bytes in one picture or piece of voice, pictures or pieces of film a student may be behind
 
 export default {
   async fetch(req, env) {
@@ -104,10 +106,10 @@ export class Room extends DurableObject {
     if (url.pathname.startsWith('/api/')) return this.api(req, url);
     const mine = as === 'teacher' && await this.isTeacher(url.searchParams.get('tkey')); // before the socket is made, so nobody comes in between
     const { 0: client, 1: ws } = new WebSocketPair(), others = this.open(as);
-    if (as === 'student') { this.enter(ws, key, cleanName(url.searchParams.get('name')), url.searchParams.get('v') === '2', url.searchParams.get('g') || '', +(url.searchParams.get('n') ?? 1), url.searchParams.get('own') || '', !!url.searchParams.get('apart'), url.searchParams.get('home')); return new Response(null, { status: 101, webSocket: client }); }
+    if (as === 'student') { this.enter(ws, key, cleanName(url.searchParams.get('name')), url.searchParams.get('v') === '2', url.searchParams.get('g') || '', +(url.searchParams.get('n') ?? 1), url.searchParams.get('own') || '', !!url.searchParams.get('apart'), url.searchParams.get('home'), url.searchParams.get('film') || ''); return new Response(null, { status: 101, webSocket: client }); }
     if (as === 'teacher') {
       if (!mine) { ws.accept(); ws.close(NOT_YOURS, 'not your class'); return new Response(null, { status: 101, webSocket: client }); }
-      this.ctx.acceptWebSocket(ws, ['teacher']); ws.serializeAttachment({ as }); this.heard.set(ws, Date.now());
+      this.ctx.acceptWebSocket(ws, ['teacher']); this.pics = new WeakMap(); ws.serializeAttachment({ as }); this.heard.set(ws, Date.now());
       others.forEach(o => this.drop(o, REPLACED, 'opened somewhere else')); this.used(); this.announceClass();
       for (const s of this.students()) this.visit(s.deserializeAttachment());
       return new Response(null, { status: 101, webSocket: client });
@@ -178,8 +180,17 @@ export class Room extends DurableObject {
         const n = b[1], ids = new Set(Array.from({ length: n }, (_, i) => String.fromCharCode(...b.subarray(2 + i * 8, 10 + i * 8)))), out = b.slice(n * 8); out[0] = 1; out[1] = n ? 1 : 0;
         for (const ws of all) if (!n || ids.has(ws.deserializeAttachment().id)) this.pass(ws, out);
       } else if (b[0] === 2) {
-        const seq = new DataView(data).getUint32(1);
-        for (const ws of all) { const p = this.pics.get(ws) || { sent: seq, got: seq }; this.pics.set(ws, p); if (p.sent - p.got > BEHIND) continue; p.sent = seq; this.pass(ws, b); }
+        const seq = new DataView(data).getUint32(1), film = Date.now() - (this.filmAt || 0) < 3000 ? this.filmKind : null; // those who get the film don't need these too
+        for (const ws of all) { if (film && ws.deserializeAttachment().film.includes(film)) continue; const p = this.sentTo(ws, seq, 'jpeg'); if (p.sent - p.got > BEHIND) continue; p.sent = seq; this.pass(ws, b); }
+      } else if (b[0] === 3 && b.length > 6) {
+        const seq = new DataView(data).getUint32(2), whole = b[1] & 1, kind = b[1] & 2 ? 'v' : 'h'; let ask = false; this.filmAt = Date.now(); this.filmKind = kind;
+        for (const ws of all) {
+          if (!ws.deserializeAttachment().film.includes(kind)) continue;
+          const p = this.sentTo(ws, seq, kind);
+          const late = p.sent - p.got > (p.wait ? 15 : FILM_BEHIND); if (late) { p.wait = true; continue; } // once behind, catch up well before starting again
+          if (p.wait && !whole) { ask = true; continue; } if (p.wait) { p.wait = false; p.got = seq; } p.sent = seq; this.pass(ws, b);
+        }
+        if (ask && Date.now() - (this.asked || 0) > 700) { this.asked = Date.now(); if (this.teacher) this.pass(this.teacher, '{"whole":true}'); }
       }
       return;
     }
@@ -215,8 +226,11 @@ export class Room extends DurableObject {
     return { count: all.length, back: !!key && keys.has(key), friends: g ? all.filter(a => a.g === g).length : 0 };
   }
 
+  // how far a student is. Film and pictures each have their own numbers, so a change of kind starts afresh
+  sentTo(ws, seq, kind) { let p = this.pics.get(ws); if (p?.kind !== kind) this.pics.set(ws, p = { kind, sent: seq, got: seq, wait: true }); return p; }
+
   // the same home coming back (same key) keeps its id, name and place in the list
-  enter(ws, key, want, bundles, g, cls, own, apart, home) {
+  enter(ws, key, want, bundles, g, cls, own, apart, home, film) {
     if (this.taught && (this.taught.out.includes(key) || home && this.taught.out.includes(home))) { ws.accept(); ws.close(OUT, 'the teacher ended your visit'); return; }
     this.sweep();
     const all = this.students(), old = key && all.find(o => o.deserializeAttachment().key === key), rest = all.filter(o => o !== old);
@@ -226,7 +240,7 @@ export class Room extends DurableObject {
     const was = old && old.deserializeAttachment(), last = rest.reduce((a, o) => Math.max(a, o.deserializeAttachment().n), 0);
     const full = apart || !!g && rest.filter(o => o.deserializeAttachment().g === g).length >= GROUP, id = was ? was.id : crypto.randomUUID().slice(0, 8);
     this.ctx.acceptWebSocket(ws, ['student']);
-    ws.serializeAttachment({ as: 'student', key, name, id, n: was ? was.n : last + 1, cls, g: (full ? own !== g && own : g) || id, apart: full, home: this.taught && isKey(home) ? home : '' });
+    ws.serializeAttachment({ as: 'student', key, name, id, n: was ? was.n : last + 1, cls, g: (full ? own !== g && own : g) || id, apart: full, home: this.taught && isKey(home) ? home : '', film: this.taught ? film.replace(/[^hv]/g, '').slice(0, 2) : '' });
     this.heard.set(ws, Date.now());
     if (old) this.drop(old, REPLACED, 'opened somewhere else');
     this.announceClass(); this.visit(ws.deserializeAttachment());
@@ -237,7 +251,7 @@ export class Room extends DurableObject {
     const list = JSON.stringify(who.map(({ id, name, g }) => ({ id, name, g: groups.indexOf(g) })));
     const boss = this.teacher, by = this.taught ? `,"teacher":${JSON.stringify({ name: this.taught.teacher, title: this.taught.title, here: !!boss })}` : '';
     all.forEach((ws, i) => this.pass(ws, `{"cls":{"me":"${who[i].id}","n":${who[i].cls || 1},"apart":${!!who[i].apart},"list":${list}${by}}}`));
-    if (boss) this.pass(boss, `{"cls":{"me":"teacher","list":${list}${by}}}`);
+    if (boss) this.pass(boss, `{"cls":{"me":"teacher","list":${list}${by}},"film":${JSON.stringify({ h: who.filter(a => a.film?.includes('h')).length, v: who.filter(a => a.film?.includes('v')).length, none: who.filter(a => !a.film).length })}}`);
   }
   bundle() {
     this.timer = null; if (!this.fresh.size) return;
@@ -264,7 +278,7 @@ export class Room extends DurableObject {
     const me = ws.deserializeAttachment(); if (!me || me.gone) return;
     const sec = Math.floor(Date.now() / 1000), c = this.counts.get(ws), n = c?.sec === sec ? c.n + 1 : 1;
     this.counts.set(ws, { sec, n });
-    if (me.as === 'teacher' && n <= MAX_PER_SECOND) { this.heard.set(ws, Date.now()); if (Date.now() - (this.swept || 0) > 5000 && this.sweep()) this.announceClass(); return this.fromTeacher(text); }
+    if (me.as === 'teacher' && n <= MAX_PER_SECOND * 3) { this.heard.set(ws, Date.now()); if (Date.now() - (this.swept || 0) > 5000 && this.sweep()) this.announceClass(); return this.fromTeacher(text); }
     if (typeof text !== 'string' || text.length > MAX_MESSAGE || n > MAX_PER_SECOND) { this.drop(ws, TOO_MUCH, 'too much data'); return me.as !== 'screen' && me.as !== 'phone' ? this.announceClass() : this.announce(); }
     if (me.as === 'student') {
       this.heard.set(ws, Date.now()); if (Date.now() - (this.swept || 0) > 5000 && this.sweep()) this.announceClass();
@@ -274,6 +288,7 @@ export class Room extends DurableObject {
       if (this.taught) { // the teacher leads: nobody else moves the class on. How a move is going, and a raised hand, are for the teacher only
         if (m?.t === 'st' || m?.t === 'start') return; if (m?.t === 'top' || m?.t === 'hand') return boss && this.pass(boss, out);
         const p = m?.t === 'me' && this.pics.get(ws); if (p && Number.isInteger(m.vf)) p.got = Math.min(p.sent, Math.max(p.got, m.vf));
+        if (m?.t === 'me' && m.nofilm === true && me.film) { ws.serializeAttachment({ ...me, film: '' }); this.announceClass(); } // it could not play the film after all
         if (boss && !(all.length > SMALL && (m?.t === 'p' || m?.t === 'me'))) this.pass(boss, out);
       }
       if (all.length > SMALL && (m?.t === 'p' || m?.t === 'me')) {

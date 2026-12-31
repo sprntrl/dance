@@ -138,7 +138,7 @@ A teacher opens **More**, then **Teach a class** (`?mode=teach`), and gives the 
 
 **What is shared:** students see and hear the teacher. The teacher sees each student's dancer, name, the coach's tips for them, and how often they came. Never a student's camera or voice. The teacher's voice and picture are passed on and not kept. The server keeps what the teacher typed, and each person's chosen name and visits. The teacher can remove a person or delete the class, and a class nobody uses for 180 days is deleted.
 
-**Picture and voice** go through the room server (`live.js`), so there is no video service to pay for. The picture is small and has up to 10 frames a second, which is choppier than a video call. It needs about 1 Mbit/s for the teacher and for each student.
+**Picture and voice** go through the room server (`live.js`), so there is no video service to pay for. The teacher's camera is sent as real video: 720 by 720, 30 pictures a second, about 2.5 Mbit/s for the teacher to send and for each student to receive. The browser makes and opens the video itself (WebCodecs, H.264 or VP8). On a slow line the teacher's page steps down to 540 or 360, so the voice stays on time. A student who falls behind skips to the next whole picture. Browsers that can't open the video (Samsung TVs from 2022 and before, older iPhones) get up to 12 simple pictures a second. Not yet tried with a real teacher, on real phones and TVs, or between homes.
 
 Anyone can make a class. There is no public list, so students only come by invite. A check on who may teach is needed before there is one.
 

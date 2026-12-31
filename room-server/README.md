@@ -8,7 +8,7 @@ It handles one screen and one phone per 5-letter code, and classes of up to 40 h
 
 **What passes through:** body points and the code. In a class with friends, also each person's chosen name, whether they are seated or resting, their belt level, whether they have finished the move, and whether that move earned a star. The coach's comments, points and grades never leave the person's own screen. Never a student's video, pictures or sound. Nothing is stored.
 
-**In a class with a real teacher** (`/api/classes/...` in `worker.js`), the teacher's voice and small pictures pass through too, and are not kept. Stored, for that class only: what the teacher typed (names, time, notes), a scrambled copy of the teacher's key, and per person a chosen name, how many classes they came to and when, and whether they said they are coming. The teacher can delete a person or the class, and it is deleted after 180 days without use.
+**In a class with a real teacher** (`/api/classes/...` in `worker.js`), the teacher's voice and video pass through too, and are not kept. Stored, for that class only: what the teacher typed (names, time, notes), a scrambled copy of the teacher's key, and per person a chosen name, how many classes they came to and when, and whether they said they are coming. The teacher can delete a person or the class, and it is deleted after 180 days without use.
 
 ## What it costs
 

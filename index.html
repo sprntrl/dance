@@ -782,7 +782,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { makeChat, cleanText, MAX_TEXT, QUICK } from './chat.js?v=1';
-import { makeEar, makeView } from './live.js?v=1';
+import { makeEar, makeView, canPlay } from './live.js?v=1';
 import { makeEars, canListen, WAIT } from './listen/listen.js?v=2'; // the number goes up with each change, so a stored old copy isn't used with a new page
 
 const MP_WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm';
@@ -2322,7 +2322,7 @@ function joinRoom(code, as, on, name, more) {
   const beat = setInterval(() => { if (ws?.readyState !== 1) return; if (performance.now() - heard > 25000) ws.retry(); else ws.send('ping'); }, 10000);
   open();
   return {
-    get open() { return ws?.readyState === 1; },
+    get open() { return ws?.readyState === 1; }, get waiting() { return ws?.readyState === 1 ? ws.bufferedAmount : 1e9; },
     send(d, sure) { if (ws?.readyState !== 1 || (!sure && ws.bufferedAmount >= 6000)) return false; ws.send(JSON.stringify(d)); return true; }, // on a slow link skip a pose rather than fall behind. sure: a comment, which must not be skipped
     bytes(b, room = 60000) { if (ws?.readyState !== 1 || ws.bufferedAmount > room) return false; ws.send(b); return true; }, // skipped when more than `room` is still waiting to go
     stop() { stopped = true; clearInterval(beat); clearTimeout(failTimer); try { ws?.close(); } catch (e) {} },
@@ -3027,7 +3027,7 @@ const lesson = {
   },
   state() { return { phase: this.phase, i: this.i, move: this.moves[this.i]?.id, cur: this.cur, best: this.best, results: this.results.map(r => [r.mv.id, r.g, r.pts]), pts: prog.pts, belt: BELTS[beltOf(prog.pts)].name }; },
 };
-window.__class = { game,  rows: () => ({ ...cls.cost }), program, nextItem, lesson, pose: mv => mv ? coachPose(mv) : restBody(0).P, state: () => lesson.state(), group: () => cls.state(), skip: () => lesson.skip(), lines: () => allLines(), voice: coachVoice, moves: MOVES.map(m => m.id),
+window.__class = { game, boss: () => ({ n: boss.view.count, film: boss.view.film, broken: boss.view.broken, w: $('bossPic').width, css: $('bossPic').clientWidth }),  rows: () => ({ ...cls.cost }), program, nextItem, lesson, pose: mv => mv ? coachPose(mv) : restBody(0).P, state: () => lesson.state(), group: () => cls.state(), skip: () => lesson.skip(), lines: () => allLines(), voice: coachVoice, moves: MOVES.map(m => m.id),
   // self-check: every coach demo pose should pass its own move's checks
   cross: () => MOVES.map(a => [a.id, MOVES.map(mv => { const P = coachPose(a), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1.5).s.toFixed(2); }).join(' ')]),
   selfTest: () => MOVES.map(mv => { const P = coachPose(mv), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return [mv.id, +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1).s.toFixed(3)]; }) };
@@ -3166,7 +3166,7 @@ const cls = {
       lost: () => { this.note = 'Reconnecting to the class…'; this.lobby(); },
       bytes: b => boss.media(b),
       closed: c => { this.teacher = null; this.note = c === 4404 ? 'The teacher ended your visit to this class.' : c === 4403 ? 'The teacher has closed this class.' : c === 4413 ? (joining ? 'This class is full.' : 'Every class with this code is full.') : 'The connection closed. Go home and join again.'; this.shut = true; this.lobby(); },
-    }, name, () => '&g=' + this.g + '&own=' + ownGroup() + (this.n ? '&at=' + this.n : '') + '&home=' + (/^[A-Z0-9]{20}$/.test(home) ? home : homeKey()));
+    }, name, () => '&g=' + this.g + '&own=' + ownGroup() + (this.n ? '&at=' + this.n : '') + '&film=' + (boss.view.broken ? '' : canPlay) + '&home=' + (/^[A-Z0-9]{20}$/.test(home) ? home : homeKey()));
     this.shut = false; this.note = 'Connecting…'; this.timers = [setInterval(() => this.tell(), 1000), setInterval(() => this.drive(), 250)];
     this.lobby(); frameStage();
     chat.start(); chat.showMic(!toPhone); chat.micNote.textContent = toPhone ? 'To speak a comment, tap Speak comments on your phone.' : ''; // the device with the camera is the one that listens
@@ -3328,7 +3328,7 @@ const cls = {
     this.lastPose = now; if (n > SMALL) return this.link.send({ t: 'p', at: pkt.at ?? Math.round(now), c: packPose(pkt.w), h: pkt.h.map(v => +v.toFixed(3)), s: pkt.s && pkt.s.map(v => +v.toFixed(3)) });
     this.link.send({ t: 'p', at: pkt.at ?? Math.round(now), w: pkt.w, h: pkt.h, s: pkt.s, f: pkt.f });
   },
-  get myStatus() { return { seated: S.seated, rest: lesson.paused, belt: beltOf(prog.pts), mem: game.level, look: isPerson(lookForFriends()) ? lookForFriends() : 'neon', ...this.mine, ...(this.teacher && boss.view.seq != null && { vf: boss.view.seq }) }; },
+  get myStatus() { return { seated: S.seated, rest: lesson.paused, belt: beltOf(prog.pts), mem: game.level, look: isPerson(lookForFriends()) ? lookForFriends() : 'neon', ...this.mine, ...(this.teacher && boss.view.seq != null && { vf: boss.view.seq, ...(boss.view.broken && { nofilm: true }) }) }; },
   tell() { // once a second, and when something changes
     if (!this.me) return;
     if (this.list.length > 1 || this.teacher?.here) { this.link.send({ t: 'me', ...this.myStatus }); if (this.leading) this.sendSt(); }
@@ -3498,7 +3498,7 @@ const boss = {
   info: null, speaking: false, only: false,
   view: makeView($('bossPic')),
   ear: makeEar({ ctx: () => music.ctx, talking: (on, only) => { boss.speaking = on; boss.only = only; coachVoice.hush(on); boss.draw(); } }),
-  media(b) { if (!cls.teacher) return; if (b[0] === 1) this.ear.hear(b); else if (b[0] === 2) { const had = this.seen; this.view.show(b); if (!had) this.draw(); } },
+  media(b) { if (!cls.teacher) return; if (b[0] === 1) this.ear.hear(b); else if (b[0] === 2 || b[0] === 3) { const had = this.seen; b[0] === 2 ? this.view.show(b) : this.view.play(b); if (!had) this.draw(); } },
   get seen() { return performance.now() - this.view.at < 4000; }, // the camera is on
   draw() {
     const t = cls.active && !cls.teaching && cls.teacher?.here ? cls.teacher : null, box = $('boss'), pic = !!t && this.seen, big = cls.big && pic;
@@ -3511,7 +3511,7 @@ const boss = {
   // the picture stands at the left, below the coach's words; the dancers get the room beside it, or below it on an upright screen
   place(I) {
     const box = $('boss'); if (box.classList.contains('hidden')) return; const pic = box.classList.contains('pic'), big = box.classList.contains('big'), tall = innerHeight > innerWidth, top = Math.max(I.t + 10, lesson.active ? 0 : 60), left = I.l + 12, w = innerWidth - I.l - I.r, h = innerHeight - top - I.b - 54;
-    const side = !pic ? 0 : tall ? Math.min(w * (big ? 0.86 : 0.42), h * (big ? 0.6 : 0.34)) : Math.min(w * (big ? 0.56 : 0.27), h * (big ? 1 : 0.62)); box.style.left = left + 'px'; box.style.top = top + 'px'; box.style.setProperty('--side', Math.round(Math.max(pic ? 110 : 0, side)) + 'px');
+    const side = !pic ? 0 : tall ? Math.min(w * (big ? 0.86 : 0.42), h * (big ? 0.6 : 0.34)) : Math.min(w * (big ? 0.56 : 0.34), h * (big ? 1 : 0.8)); box.style.left = left + 'px'; box.style.top = top + 'px'; box.style.setProperty('--side', Math.round(Math.max(pic ? 110 : 0, side)) + 'px');
     if (!pic) return; if (tall) I.t = top + side + 40; else I.l = left + side + 4;
   },
   whenText() { const d = nextTime(this.info); return d ? `The class is on ${sayTime(d)}.` : ''; },
