@@ -43,6 +43,8 @@ How it works: `program(mins, belt, seed)` in `index.html` builds the list of par
 
 At the end you see each move's grade, the points earned, and your progress to the next belt.
 
+**Easier moves with Walter:** Walter is the class assistant, an older man on a chair who does a smaller version of every move (for example, arms halfway up instead of overhead). Turn on **Follow Walter** in Settings and he takes the coach's place, with his own instructions. After two "Nice try" grades in a row, the coach offers a **Follow Walter** button, once per class. Both versions earn the same points and belts, and doing the full move while following Walter counts too. In a class with friends each person follows their own version. The easier versions are in the `EASY` table in `index.html`. They were not checked by a physical therapist yet. In a class too big to show the coach, only the instructions and scoring change.
+
 **Belts:** points add up across classes (saved in that browser only). White 0 → Yellow 400 → Orange 1,000 → Green 2,000 → Blue 3,500 → Purple 5,500 → Brown 8,000 → Black 11,000. Earning a belt gets a ceremony screen. Each belt unlocks new moves and makes the coach a little stricter: a smaller margin for "perfect", a longer hold (1 s at white up to 2.4 s at black) and a shorter time to get there. At a steady pace, black belt takes roughly 30 to 50 classes.
 
 | Belt | Moves added |
@@ -65,7 +67,7 @@ This is a fitness and fun product, not a medical one. A real launch should say s
 
 **Limits:** the coach judges shapes you hold, not rhythm or flow yet. Depth is estimated, so the punch and twist moves (which depend on forward/back) are judged more loosely. Points live in one browser. Accounts would be needed to carry belts between devices or show progress to a class leader or therapist.
 
-**Testing hooks:** `?mode=class&test=mimic` makes the test dancer copy the coach, so every move should score Perfect. Add `&lag=3` to start each move 3 seconds behind the coach. `&test=fake` uses a random dancer and shows the critiques. `&moves=reach,jabR` picks the moves. `&pts=380` starts with that many points. `window.__class.selfTest()` checks that each coach pose passes its own move, and `window.__class.cross()` shows how each pose scores against every other move (nothing scores Perfect on the wrong move; the closest is 0.88). `&mins=0`, `10`, `20` or `30` sets the class length (0 is Quick), and `window.__class.program(20, 0, 1)` lists the parts of a class.
+**Testing hooks:** `?mode=class&test=mimic` makes the test dancer copy the coach, so every move should score Perfect. Add `&lag=3` to start each move 3 seconds behind the coach. `&test=fake` uses a random dancer and shows the critiques. `&moves=reach,jabR` picks the moves. `&pts=380` starts with that many points. `&easy=1` follows Walter. `window.__class.selfTest()` checks that each coach pose passes its own move, and `window.__class.cross()` shows how each pose scores against every other move (nothing scores Perfect on the wrong move; the closest is 0.88). `&mins=0`, `10`, `20` or `30` sets the class length (0 is Quick), and `window.__class.program(20, 0, 1)` lists the parts of a class.
 
 ### Thinking challenges (moving and thinking at once)
 

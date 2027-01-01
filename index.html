@@ -396,6 +396,7 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
 #coach{justify-content:flex-end}#cPhase{margin-right:auto;text-align:left;font-size:22px}
 #coach button{flex:0 0 auto;width:auto;min-height:54px;height:54px;padding:0 20px;font-size:19px;font-weight:600;display:flex;align-items:center;gap:8px;border-radius:14px;background:var(--card)}
 #coach button svg{width:20px;height:20px}
+#coach #easyOffer{margin-right:auto;background:#1f6f6b;color:#fff;white-space:nowrap}#coach #easyOffer.hidden,#easyOffer:not(.hidden)+#cPhase{display:none}
 #coach #pauseBtn[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
 #stage.classmode #beats{display:none!important}
 .sgrid h4{text-transform:none;letter-spacing:0;font-size:18px;font-weight:600;color:var(--ink)}
@@ -405,6 +406,7 @@ button{border-color:var(--edge);border-radius:14px;font-weight:500}
   #coach button{width:46px;min-height:46px;height:46px;padding:0;justify-content:center}#coach button span{display:none}
   #cTop{padding:8px 14px 10px;font-size:16px;gap:0}
   #cPhase{font-size:15px;min-width:2.6em}
+  #coach #easyOffer{width:auto;padding:0 12px;font-size:16px}
   .ways button{padding:18px}
 }
 @media (max-height:500px){
@@ -639,6 +641,7 @@ if (window.__isTV) {
   <div id="cTop" class="hidden"><span id="cName"></span><p id="cTip" role="status" aria-live="polite"></p></div>
   <div id="coach" class="hidden">
     <div class="cbar" aria-hidden="true"><i id="cScore"></i></div>
+    <button id="easyOffer" class="hidden">Follow Walter</button>
     <span id="cPhase"></span>
     <button id="handBtn" class="hidden" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11V5a1.3 1.3 0 012.6 0V3.300a1.300 1.300 0 012.600 0V5a1.300 1.300 0 012.600 0v7c0 3.500-2 5.500-4.800 5.500-2.400 0-3.600-1-4.700-3L3 11.500c-.7-1.300.8-2.300 1.800-1.300z"/></svg><span>Raise hand</span></button>
     <button class="helpopen" aria-haspopup="dialog">Help</button>
@@ -674,6 +677,7 @@ if (window.__isTV) {
         <button id="skipBtn" class="inclass">Next move</button>
         <button id="voiceBtn" class="inclass" aria-pressed="true">Coach voice: on</button>
         <select class="minsSel inclass wide" aria-label="Class length"></select>
+        <button id="easyBtn" class="inclass wide" aria-pressed="false">Follow Walter, easier moves: off</button>
         <button id="brainBtn" class="inclass wide" aria-pressed="false">Thinking challenge: off</button>
         <select id="kindSel" class="inclass wide" aria-label="Coach scoring">
           <option value="1">Coach scoring: normal</option><option value="1.5">Coach scoring: kinder to small moves</option><option value="2.5">Coach scoring: kindest to small moves</option>
@@ -838,6 +842,7 @@ if (params.has('seated')) S.seated = params.get('seated') === '1';
 // class's "move size", which only makes scoring kinder. ?boost=2.5 still turns it on for testing
 if (S.moveSize == null) S.moveSize = S.boost || 1;
 S.boost = params.has('boost') ? Math.min(3, Math.max(1, +params.get('boost') || 1)) : 1;
+if (params.has('easy')) S.easy = params.get('easy') === '1'; // testing
 if (params.has('brain')) S.brain = params.get('brain') === '1'; // testing. &game=says, remember or word picks the game
 if (params.has('mins')) S.mins = +params.get('mins');
 if (![0, 10, 20, 30].includes(S.mins)) S.mins = 10;
@@ -2215,8 +2220,8 @@ function startStage() {
     R.slots[1].visible = withFriend || (lesson.active || cls.active) && !cls.big;
     if (lesson.active || cls.active) { // dance class: the coach demonstrates beside you and watches your real (unboosted) movement
       lesson.tick(t, live ? latest : null);
-      const posing = lesson.posing, Fc = lesson.glide.run(posing ? lesson.phase === 'game' ? 'game' + game.n : lesson.i + ':' + (lesson.showing.checks ? lesson.showing.id : '') : 'rest', lesson.filt.run(lesson.coachBody(beatT, t), t, { seated: S.seated, boost: 1, tap: posing, pulse: cue.pulse, count, beat: posing ? beatT : null }), t, 0.9);
-      lesson.av.fist = posing && fistMove(lesson.showing); lesson.av.update(Fc); R.tags[1].position.x = Fc.lat; feet.push(...worldFeet(Fc.P, 1)); cue.partnerSeated = S.seated;
+      const posing = lesson.posing, Fc = lesson.glide.run(posing ? lesson.phase === 'game' ? 'game' + game.n : (S.easy ? 'e' : '') + lesson.i + ':' + (lesson.showing.checks ? lesson.showing.id : '') : 'rest', lesson.filt.run(lesson.coachBody(beatT, t), t, { seated: S.seated || !!S.easy, boost: 1, tap: posing, pulse: cue.pulse, count, beat: posing ? beatT : null }), t, 0.9);
+      lesson.av.fist = posing && fistMove(lesson.showing); lesson.av.update(Fc); R.tags[1].position.x = Fc.lat; feet.push(...worldFeet(Fc.P, 1)); cue.partnerSeated = S.seated || !!S.easy;
     }
     if (withFriend) {
       const pm = duo.partnerMe || {}, plive = duo.pkt && performance.now() - duo.pktAt < 1500;
@@ -2569,7 +2574,7 @@ function measure(P) {
     const s = CS[k], ua = P[s.el].clone().sub(P[s.sh]), fa = P[s.wr].clone().sub(P[s.el]), wa = P[s.wr].clone().sub(P[s.sh]).normalize();
     M[k] = { elev: deg(ua.angleTo(DOWN)), fore: deg(fa.angleTo(DOWN)), whole: deg(wa.angleTo(DOWN)), bend: deg(ua.angleTo(fa)),
       out: wa.dot(flat) * s.out, fwd: wa.dot(fwd), own: P[s.wr].distanceTo(P[s.sh]) / sw, cross: P[s.wr].distanceTo(P[s.other]) / sw,
-      face: P[s.wr].distanceTo(P[0]) / sw, above: (P[s.wr].y - P[0].y) / sw };
+      face: P[s.wr].distanceTo(P[0]) / sw, above: (P[s.wr].y - P[0].y) / sw, lift: (P[s.wr].y - P[s.sh].y) / sw };
   }
   return M;
 }
@@ -2635,8 +2640,46 @@ const MOVES = [
     checks: [chk(M => M.twist * CS[flip(k)].out, 18, 70, 15, `Turn your chest further ${CS[k].name}`, 'Gently, not so far'), ...both('face', 0, 1.1, 0.7, null, '{S} fist up by your chest')],
     coach: { L: [[0.02, -0.2, 0.2], [-0.11, 0.26, 0]], R: [[0.02, -0.2, 0.2], [-0.11, 0.26, 0]], twist: -32 * CS[flip(k)].out } })),
 ];
+/* ---------- the easier version ----------
+   As in real classes, an assistant sits beside the class and shows a smaller version of each move. Following the assistant (S.easy) is
+   never marked as less: same points, same praise, and doing the full move counts too. Shoulders stay low, elbows stay soft, nobody leans. */
+const ASSISTANT = { name: 'Walter', id: 'frank' };
+const WIDE = [[0.8, -0.6, 0.1], [1, -0.15, 0.25]], LAP = [[0.22, -0.95, 0.25], [-0.05, -0.55, 0.8]], GUARD = [[0.02, -0.55, 0.3], [-0.1, 0.5, 0.25]], SHORT = [[0.08, -0.65, 0.75], [-0.02, 0.1, 1]];
+const wide = k => [arm(k, 'whole', 48, 115, 25, 'Lift your {s} arm a little'), arm(k, 'out', 0.55, 1, 0.5, '{S} arm out to the side')];
+const short = k => [arm(k, 'fwd', 0.6, 1, 0.45, 'Reach your {s} fist forward'), arm(k, 'lift', -0.55, 0.4, 0.28, 'Lift your {s} fist a little')];
+const EASY = {
+  reach: { cue: 'Hands up beside your head', say: 'Bend your elbows, and bring both hands up beside your head. That is high enough.',
+    checks: both('fore', 130, 180, 40, 'Lift your {s} hand a little'), coach: { L: [[0.55, -0.45, 0.4], [0.08, 1, 0.1]], R: [[0.55, -0.45, 0.4], [0.08, 1, 0.1]] } },
+  wings: { cue: 'Both arms halfway up', say: 'Float both arms out to the sides, only halfway up. Keep your elbows soft.', checks: [...wide('L'), ...wide('R')], coach: { L: WIDE, R: WIDE } },
+  shoulders: { cue: 'Fingertips to your shoulders', say: 'Bring your fingertips to your shoulders, and let your elbows hang low.',
+    checks: both('own', 0, 0.65, 0.5, null, '{S} hand to your shoulder'), coach: { L: [[0.45, -0.85, 0.3], [-0.3, 0.95, -0.15]], R: [[0.45, -0.85, 0.3], [-0.3, 0.95, -0.15]] } },
+  clap: { cue: 'Hands together at your chest', say: 'Bring your hands together in front of your chest.',
+    checks: [chk(M => M.gap, 0, 0.6, 0.8, null, 'Hands closer together'), ...both('lift', -0.58, 0.6, 0.28, 'Lift your hands to your chest')], coach: { L: [[0.1, -0.75, 0.6], [-0.75, 0.25, 0.45]], R: [[0.1, -0.75, 0.6], [-0.75, 0.25, 0.45]] } },
+  vee: { cue: 'A small V, hands at shoulder height', say: 'Make a small V. Lift your hands out to the sides, just to shoulder height.',
+    checks: [...both('fore', 110, 180, 35, 'Lift your {s} hand a little'), ...both('out', 0.45, 1, 0.5, '{S} arm out to the side')], coach: { L: [[0.75, -0.65, 0.1], [0.7, 0.7, 0.1]], R: [[0.75, -0.65, 0.1], [0.7, 0.7, 0.1]] } },
+  welcome: { cue: 'Hands a little out from your hips', say: 'Open your hands a little way out from your hips, palms forward.',
+    checks: both('out', 0.46, 1, 0.2, '{S} hand a little out from your side'), coach: { L: [[0.5, -0.86, 0.05], [0.58, -0.8, 0.12]], R: [[0.5, -0.86, 0.05], [0.58, -0.8, 0.12]] } },
+  clock: k => ({ cue: `${side('{S}', k)} arm out to the side`, say: `Lift your ${CS[k].name} arm out to the side, and let the other arm rest.`, checks: wide(k), coach: { [k]: WIDE, [flip(k)]: LAP } }),
+  archer: k => ({ cue: `${side('{S}', k)} arm out, ${CS[flip(k)].name} hand on your chest`, say: `Float your ${CS[k].name} arm out to the side, and rest your ${CS[flip(k)].name} hand on your chest.`,
+    checks: [...wide(k), arm(flip(k), 'fore', 85, 180, 35, '{S} hand on your chest')], coach: { [k]: WIDE, [flip(k)]: [[0.35, -0.85, 0.35], [-0.75, 0.6, 0.15]] } }),
+  jab: k => ({ cue: `A short ${CS[k].name} punch`, say: `Make a short punch forward with your ${CS[k].name} fist. Keep your elbow bent.`, checks: short(k), coach: { [k]: SHORT, [flip(k)]: GUARD } }),
+  double: { cue: 'Two short punches forward', say: 'Push both fists forward a little way. Keep your elbows bent.', checks: [...short('L'), ...short('R')], coach: { L: SHORT, R: SHORT } },
+  disco: k => ({ cue: `Point ${CS[k].name}, at shoulder height`, say: `Point your ${CS[k].name} arm out to the side, no higher than your shoulder. Let the other arm rest.`,
+    checks: wide(k), coach: { [k]: [[0.97, -0.2, 0.1], [0.99, 0, 0.1]], [flip(k)]: LAP } }),
+  hug: { cue: 'Hold your own elbows', say: 'Fold your arms and hold your elbows. Give a gentle squeeze.',
+    checks: [chk(M => M.gap, 0, 1.15, 0.7, null, 'Fold your arms'), ...both('lift', -0.7, 0.4, 0.18, 'Lift your arms to your chest')], coach: { L: [[-0.05, -0.85, 0.5], [-0.9, 0.05, 0.3]], R: [[-0.05, -0.85, 0.55], [-0.9, 0.05, 0.38]] } },
+  cactus: { cue: 'Elbows by your ribs, hands up', say: 'Keep your elbows by your ribs, and point your hands up to the ceiling.',
+    checks: both('fore', 130, 180, 40, '{S} hand up to the ceiling'), coach: { L: [[0.25, -0.96, 0.1], [0.3, 0.94, 0.12]], R: [[0.25, -0.96, 0.1], [0.3, 0.94, 0.12]] } },
+  lean: k => ({ cue: `${side('{S}', flip(k))} arm out to the side`, say: `Reach your ${CS[flip(k)].name} arm out to the side. Sit tall, no need to lean.`, checks: wide(flip(k)), coach: { [flip(k)]: [[0.95, -0.3, 0.1], [1, 0, 0.1]], [k]: LAP } }),
+  twist: k => ({ cue: `Turn a little to the ${CS[k].name}`, say: `Rest your hands, and turn your chest a little to the ${CS[k].name}.`,
+    checks: [chk(M => M.twist * CS[flip(k)].out, 9, 70, 8, `Turn a little further ${CS[k].name}`)], coach: { L: LAP, R: LAP, twist: -16 * CS[flip(k)].out } }),
+};
+for (const mv of MOVES) { const k = mv.id.slice(-1), e = EASY[mv.id] || EASY[mv.id.slice(0, -1)](k); mv.easy = { id: mv.id, belt: mv.belt, name: mv.name, easyOf: mv, ...e }; }
+const doing = mv => S.easy && mv?.easy || mv; // the version you are following
+
 // the coach's demonstration pose for a move, in your own left/right
-function coachPose(mv) {
+function coachPose(move) {
+  const mv = doing(move);
   const P = demoBody(0).P;
   for (const k of ['L', 'R']) {
     const s = CS[k], a = mv.coach[k]; if (!a) continue;
@@ -2651,9 +2694,14 @@ function coachPose(mv) {
   }
   return P;
 }
-const fistMove = mv => /fist/i.test(mv?.say || '');
+const fistMove = mv => /fist/i.test(doing(mv)?.say || '');
 const mirrorP = P => P.map((_, i) => P[SWAP[i]].clone().setX(-P[SWAP[i]].x));
-function scoreMove(mv, pkt, K) {
+function scoreMove(move, pkt, K) {
+  const mv = doing(move); if (!mv.easyOf) return scoreOne(mv, pkt, K);
+  const r = scoreOne(mv, pkt, K), full = scoreOne(mv.easyOf, pkt, K); // going for the full move while following the assistant is fine too
+  return full.s > r.s ? { ...r, s: full.s, tip: full.s > 0.92 ? null : r.tip } : r;
+}
+function scoreOne(mv, pkt, K) {
   const body = packetToBody(pkt, false), V = body.V;
   if (Math.min(V[11], V[12]) < 0.4) return { s: null, tip: UNSEEN[1] };
   if ([13, 14, 15, 16].some(i => V[i] < 0.35)) return { s: null, tip: UNSEEN[2] };
@@ -2675,10 +2723,15 @@ const UNSEEN = ["I can't see you. Move into view", 'I need to see your head and 
 const beltSay = b => `Congratulations! You earned your ${BELTS[b].name} belt!`, pointsSay = n => `You earned ${n} points.`;
 const FIGURE_COACH = FIGURE_FRIEND;
 const lc = s => s ? s[0].toLowerCase() + s.slice(1) : s;
-const nearly = (lead, tip) => tip.includes('!') ? tip : lead + lc(tip), moveSay = mv => `${mv.name}. ${mv.say}`;
+const nearly = (lead, tip) => tip.includes('!') ? tip : lead + lc(tip), moveSay = mv => `${mv.name}. ${doing(mv).say}`;
+const praise = () => S.easy ? LIVE_PRAISE.filter(x => !/big/i.test(x)) : LIVE_PRAISE, leads = () => S.easy ? GENTLE : NEAR; // nobody following the assistant is told to go bigger
+const matchSay = () => S.easy ? `Match ${ASSISTANT.name}` : 'Match the coach', EASY_ON = `Follow ${ASSISTANT.name} for the easier version`, EASY_OFF = 'Back to the full moves';
+const EASY_OFFER = `${ASSISTANT.name} has an easier version. Tap Follow ${ASSISTANT.name}.`;
 // everything the coach can say. Each line has a clip in voice/, recorded from __class.lines(): record again after changing any wording
-const moveLines = mv => [moveSay(mv), ...mv.checks.flatMap(c => [c.lo, c.hi]).filter(Boolean).flatMap(t => [t, ...NEAR.map(n => nearly(n, t))])];
-const classLines = () => [WELCOME, ...LIVE_PRAISE, ...UNSEEN, MISSED, ...Object.values(DONE_SAY).flat(), 'Match the coach', ...NEAR.map(n => nearly(n, 'Match the coach')), 'Class complete.'];
+const GENTLE = NEAR.filter(x => !/big/i.test(x));
+const linesOf = (mv, leads = NEAR) => [`${mv.name}. ${mv.say}`, ...mv.checks.flatMap(c => [c.lo, c.hi]).filter(Boolean).flatMap(t => [t, ...leads.map(n => nearly(n, t))])];
+const moveLines = mv => [...linesOf(mv), ...linesOf(mv.easy, GENTLE)];
+const classLines = () => [WELCOME, ...LIVE_PRAISE, ...UNSEEN, MISSED, ...Object.values(DONE_SAY).flat(), 'Match the coach', ...NEAR.map(n => nearly(n, 'Match the coach')), `Match ${ASSISTANT.name}`, ...GENTLE.map(n => nearly(n, `Match ${ASSISTANT.name}`)), EASY_ON, EASY_OFF, EASY_OFFER, 'Class complete.'];
 const allLines = () => [...new Set([...classLines(), ...MOVES.flatMap(moveLines), ...BELTS.slice(1).map((_, i) => beltSay(i + 1)), ...Array.from({ length: 211 }, (_, i) => pointsSay(i * 5)), EVERYONE, ...Object.values(SHOUT_SAY).flat(), ...gameLines(), ...partLines()])];
 
 /* ---------- thinking challenges: one short game in the middle of a class, moving and thinking at the same time ----------
@@ -2698,9 +2751,9 @@ const GAME_HELPED = 'Good, you got there. Rest your arms', GAME_MISSED = 'Never 
 const GAME_ORDER = ['First move', 'Next move', 'Last move'];
 const LOOK_ALIKE = [['reach', 'clap', 'vee'], ['shoulders', 'hug', 'cactus']]; // one can pass for the other, so never both in a memory game
 const gameMoves = b => MOVES.filter(m => m.belt <= b && !/^(lean|twist)/.test(m.id)); // arms only
-const coachSays = mv => `Coach says, ${lc(mv.cue)}`;
+const coachSays = mv => `Coach says, ${lc(doing(mv).cue)}`;
 const gameLines = () => [GAME_SIT, GAMES.says.say, GAMES.word.say, ...Object.values(COUNT).map(n => GAMES.remember.say(n)), ...ANIMALS, ...THINGS, ...GAME_YES, GAME_STILL, GAME_SLIP, GAME_HELPED,
-  GAME_MISSED, GAME_TURN, GAME_END, ...GAME_ORDER, ...gameMoves(7).flatMap(m => [m.cue, coachSays(m)])];
+  GAME_MISSED, GAME_TURN, GAME_END, ...GAME_ORDER, ...gameMoves(7).flatMap(m => [m, m.easy]).flatMap(m => [m.cue, `Coach says, ${lc(m.cue)}`])];
 const mixed = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 const game = {
   id: null, steps: [], n: 0, log: [], total: 1, pts: 0,
@@ -2723,9 +2776,9 @@ const game = {
     const steps = S.seated ? [] : [{ tip: 'Please sit down for this one', say: GAME_SIT, secs: 10 }], G = GAMES[id], mvs = moves.map(k => MOVES.find(m => m.id === k)), n = mvs.length;
     if (id === 'remember') {
       const word = COUNT[n];
-      steps.push({ tip: G.tip(word), say: G.say(word), secs: 4 }, ...mvs.map((mv, i) => ({ tip: `${i + 1}. ${mv.cue}`, say: mv.cue, show: mv, secs: 5 })), { tip: GAME_TURN, say: GAME_TURN, secs: 2.5 },
+      steps.push({ tip: G.tip(word), say: G.say(word), secs: 4 }, ...mvs.map((mv, i) => ({ tip: `${i + 1}. ${doing(mv).cue}`, say: doing(mv).cue, show: mv, secs: 5 })), { tip: GAME_TURN, say: GAME_TURN, secs: 2.5 },
         ...mvs.map((mv, i) => { const w = GAME_ORDER[i === n - 1 ? 2 : Math.min(i, 1)]; return { tip: `${w}?`, say: w, mv, go: true }; }));
-    } else steps.push({ tip: G.tip, say: G.say, secs: 5 }, ...mvs.map((mv, i) => { const t = id === 'word' ? words[i] : goes[i] ? coachSays(mv) : mv.cue; return { tip: t, say: t, mv, go: goes[i] }; }));
+    } else steps.push({ tip: G.tip, say: G.say, secs: 5 }, ...mvs.map((mv, i) => { const t = id === 'word' ? words[i] : goes[i] ? coachSays(mv) : doing(mv).cue; return { tip: t, say: t, mv, go: goes[i] }; }));
     Object.assign(this, { id, steps, n: -1, right: 0, asked: 0, pts: 0, total: n, log: [] }); lesson.go('game');
     if (lesson.voice) coachVoice.prepare([...steps.map(s => s.say), ...GAME_YES, GAME_STILL, GAME_SLIP, GAME_HELPED, GAME_MISSED, GAME_END]);
     this.next();
@@ -2752,7 +2805,7 @@ const game = {
     if (this.held > 0.6) return this.answer(s.go ? (this.help ? 'helped' : 'right') : 'slip');
     if (!quiet) return;
     this.clock += dt;
-    if (s.go && !this.help && this.clock > 6) { this.help = true; lesson.tip(s.mv.cue, 'say'); }
+    if (s.go && !this.help && this.clock > 6) { this.help = true; lesson.tip(doing(s.mv).cue, 'say'); }
     if (this.clock > (s.go ? 13 : 4)) this.answer(s.go ? 'missed' : 'right');
   },
   answer(a) {
@@ -2796,7 +2849,7 @@ function itemOf(id) { // a move, or a part of a longer class
   if (id === 'water') return { id, kind: id, name: 'Rest', secs: 30, lines: [WATER, WATER_OVER] };
   const [kind, ...ids] = id.split('.'), d = DANCES[kind]; if (!d) return undefined;
   const seq = ids.map(x => MOVES.find(m => m.id === x));
-  return { id, kind, dance: d, seq, name: d.name, secs: ids.length > 4 ? d.secs * 1.5 : d.secs, lines: [...d.say, ...DANCED, ...seq.map(m => m.cue)] };
+  return { id, kind, dance: d, seq, name: d.name, secs: ids.length > 4 ? d.secs * 1.5 : d.secs, lines: [...d.say, ...DANCED, ...seq.flatMap(m => [m.cue, m.easy.cue])] };
 }
 // the same minutes, belt and seed always give the same class, so in a class with friends only those three are shared.
 // It is planned for the fastest dancers; nextItem goes to the cool-down when it is time
@@ -2845,11 +2898,11 @@ const lesson = {
     if (params.has('moves')) { this.mins = 0; this.moves = params.get('moves').split(',').map(itemOf).filter(Boolean); } // testing
     this.begin();
     this.go('intro');
-    this.tip(b ? `Welcome back, ${BELTS[b].name} belt` : 'Move along with the coach. Move big.', 'say');
+    this.tip(S.easy ? EASY_ON : b ? `Welcome back, ${BELTS[b].name} belt` : 'Move along with the coach. Move big.', 'say');
     this.say(WELCOME, true);
   },
   begin() { // fresh scores and the class screen, for this.moves
-    this.hold(false); Object.assign(this, { active: true, played: false, el: 0, i: 0, results: [], streak: 0, earned: 0, startPts: prog.pts, d: this.diff() });
+    this.hold(false); Object.assign(this, { active: true, played: false, hard: 0, offered: false, offer: false, el: 0, i: 0, results: [], streak: 0, earned: 0, startPts: prog.pts, d: this.diff() });
     show($('coach')); show($('cTop')); show($('classEnd'), false); $('stage').classList.add('classmode');
     $('pip').classList.remove('big'); // the small camera view stays in the corner so you can check yourself; tap it to make it big
     requestAnimationFrame(frameStage);
@@ -2859,7 +2912,7 @@ const lesson = {
     this.phase = ph; this.pt = 0; const mv = this.moves[this.i];
     if (ph === 'try') { // the coach takes the pose and explains it while you move along: there is no separate turn
       Object.assign(this, { tt: 0, clock: 0, told: false, nailed: false, holdRun: 0, best: 0, samples: [], lastTalk: 0, cur: null });
-      if (mv.kind) this.partStart(mv); else { this.tip(mv.cue, 'say'); this.say(moveSay(mv), true); }
+      if (mv.kind) this.partStart(mv); else { this.tip(doing(mv).cue, 'say'); this.say(moveSay(mv), true); }
     }
     this.render(true);
   },
@@ -2896,7 +2949,7 @@ const lesson = {
       if (r.s >= 0.7) this.hit += dt;
       if (n !== this.stepN && n >= 0) {
         if (this.stepN >= 0) this.stepDone(); if (n >= total) return this.partDone();
-        this.stepN = n; const cue = p.seq[n % p.seq.length].cue; this.said1 = cue; this.tip(cue, 'say'); this.say(cue, true); this.render(true);
+        this.stepN = n; const cue = doing(p.seq[n % p.seq.length]).cue; this.said1 = cue; this.tip(cue, 'say'); this.say(cue, true); this.render(true);
       }
       if (away) this.tip(r.tip, 'warn'); else if (this.stepN >= 0) this.tip(this.said1, this.hit > 0.5 ? 'good' : 'say');
     } else if (t >= p.secs) return this.partDone();
@@ -2921,7 +2974,7 @@ const lesson = {
   get showing() { return this.phase === 'try' ? (this.moves[this.i].kind ? this.partShowing : this.moves[this.i]) : this.phase === 'game' ? game.showing : null; }, // the move the coach is showing
   get posing() { return !!this.showing; },
   coachBody(beat, t) {
-    const posing = this.posing, rest = posing ? null : restBody(t + 71, S.seated), P = posing ? coachPose(this.showing) : rest.P; // between moves the coach waits quietly
+    const posing = this.posing, rest = posing ? null : restBody(t + 71, S.seated || !!S.easy), P = posing ? coachPose(this.showing) : rest.P; // between moves the coach waits quietly
     if (posing) { const lift = 0.012 * Math.sin(Math.PI * beat); for (const i of UPPER) P[i].y += lift; } // a small breath on the beat so the coach looks alive
     return { P: mirror ? mirrorP(P) : P, V: P.map(() => 1), lateral: posing ? 0 : rest.lateral * (mirror ? -1 : 1) };
   },
@@ -2959,13 +3012,13 @@ const lesson = {
       this.samples.push([this.tt, r.s]); while (this.samples.length && this.samples[0][0] < this.tt - d.hold) this.samples.shift();
       if (this.samples.length > 3 && this.tt > d.hold * 0.8) this.best = Math.max(this.best, this.samples.reduce((a, x) => a + x[1], 0) / this.samples.length);
     }
-    if (!this.nailed && this.holdRun >= d.hold) { this.nailed = true; if (!this.told) this.tip(pickOne(LIVE_PRAISE), 'good'); }
+    if (!this.nailed && this.holdRun >= d.hold) { this.nailed = true; if (!this.told) this.tip(pickOne(praise()), 'good'); }
     if (this.nailed && this.told) return this.finish(Math.max(this.best, 0.9)); // never cuts off the explanation
     if (this.told && this.pt - this.lastTalk > 1.8) { // no corrections while the coach is still explaining
       this.lastTalk = this.pt;
       if (r.s == null) { this.tip(r.tip, 'warn'); this.say(r.tip); }
-      else if (r.s >= 0.9) { const p = pickOne(LIVE_PRAISE); this.tip(p, 'good'); this.say(p); }
-      else { const tp = r.tip || 'Match the coach', p = r.s >= 0.7 ? nearly(pickOne(NEAR), tp) : tp; this.tip(p, 'fix'); this.say(p); }
+      else if (r.s >= 0.9) { const p = pickOne(praise()); this.tip(p, 'good'); this.say(p); }
+      else { const tp = r.tip || matchSay(), p = r.s >= 0.7 ? nearly(pickOne(leads()), tp) : tp; this.tip(p, 'fix'); this.say(p); }
     }
     if (this.clock >= d.win) return this.finish(this.best, r.tip);
     if (cls.active && this.told && this.pt >= this.toldAt + d.win + 3) return this.finish(this.tt > 1 ? this.best : null); // the others can't wait for ever
@@ -2978,8 +3031,10 @@ const lesson = {
     const bonus = this.streak > 1 && !this.mins ? Math.min(100, 25 * (this.streak - 1)) : 0, pts = pointsFor(g.pts, this.mins) + bonus;
     prog.pts += pts; this.earned += pts; if (g.name === 'Perfect') prog.perfects++; prog.bestStreak = Math.max(prog.bestStreak, this.streak); saveProg();
     this.results.push({ mv: this.moves[this.i], g: g.name, pts });
+    this.hard = g.name === 'Nice try' ? (this.hard || 0) + 1 : skipped ? this.hard : 0; if (this.hard >= 2 && !S.easy && !this.offered) { this.offered = true; this.offer = true; }
     if (cls.active) cls.finished(skipped ? 'away' : score >= 0.75 ? 'star' : 'go');
-    const line = skipped && cls.active && !this.skipping ? MISSED : pickOne(DONE_SAY[g.name]);
+    const offer = this.offer; this.offer = false; show($('easyOffer'), !!offer);
+    const line = offer ? EASY_OFFER : skipped && cls.active && !this.skipping ? MISSED : pickOne(DONE_SAY[g.name]).replace(/^Good! Now make it bigger$/, x => S.easy ? DONE_SAY.Good[0] : x);
     this.tip(line, g.name === 'Perfect' || g.name === 'Great' ? 'good' : 'fix');
     this.say(line, true);
     toast(`${g.name}${pts ? ` +${pts}` : ''}${bonus ? ` (streak ×${this.streak})` : ''}`);
@@ -3030,6 +3085,7 @@ const lesson = {
 window.__class = { game, boss: () => ({ n: boss.view.count, film: boss.view.film, broken: boss.view.broken, w: $('bossPic').width, css: $('bossPic').clientWidth }),  rows: () => ({ ...cls.cost }), program, nextItem, lesson, pose: mv => mv ? coachPose(mv) : restBody(0).P, state: () => lesson.state(), group: () => cls.state(), skip: () => lesson.skip(), lines: () => allLines(), voice: coachVoice, moves: MOVES.map(m => m.id),
   // self-check: every coach demo pose should pass its own move's checks
   cross: () => MOVES.map(a => [a.id, MOVES.map(mv => { const P = coachPose(a), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1.5).s.toFixed(2); }).join(' ')]),
+  easy: on => setEasy(on), moves: MOVES, restP: () => restBody(0, true).P, rest: () => MOVES.map(mv => { const w = []; restBody(0, true).P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); const q = []; restBody(0, false).P.forEach(p => q.push(p.x, -p.y, -p.z, 1)); return [mv.id, ...[w, q].map(w => +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1.5).s.toFixed(2))]; }),
   selfTest: () => MOVES.map(mv => { const P = coachPose(mv), w = []; P.forEach(p => w.push(p.x, -p.y, -p.z, 1)); return [mv.id, +scoreMove(mv, { w, h: [0.5, 0.5], s: [0.5, 0.3, 0.2] }, 1).s.toFixed(3)]; }) };
 
 // keep the dancers in the clear space between the class panels (and the whole screen when there are none)
@@ -3076,14 +3132,43 @@ $('sheetDone').onclick = $('backClass').onclick = () => openSheet(false);
 $('sheet').onclick = e => { if (e.target === $('sheet')) openSheet(false); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').classList.contains('hidden')) openSheet(false); });
 $('back2').onclick = $('exitBtn').onclick = () => { location.href = location.pathname; };
+// the coach and the assistant take turns in the same place beside you: whichever one you follow is there
+const guides = {};
+function guide(key, id, name, paint) {
+  if (guides[key]) return guides[key];
+  const fig = makeFigure(FIGURE_COACH), done = standIn(fig), box = new THREE.Group(), g = guides[key] = { av: fig, box, tag: makeTag(name, '#e58a47', '#2e2a25') }; box.add(fig.group); R.slots[1].add(box);
+  loadPerson(id, { paint }).then(rig => { done(); box.remove(fig.group); dispose(fig.group); box.add(rig.group); g.av = rig; placeGuide(); })
+    .catch(e => { done(); fig.group.visible = true; console.warn(name + ' did not load, so the simple figure shows the moves', e); });
+  return g;
+}
+function placeGuide() {
+  const now = S.easy ? guide('helper', ASSISTANT.id, ASSISTANT.name, tealTop) : guide('coach', 'coach', 'Coach');
+  for (const g of Object.values(guides)) g.box.visible = g === now;
+  lesson.av = now.av; if (R.tags[1] === now.tag) return;
+  now.tag.visible = R.tags[1].visible; R.slots[1].remove(R.tags[1]); R.tags[1] = now.tag; R.slots[1].add(now.tag);
+}
+// the assistant wears the class colour, so nobody mixes them up with a student who picked the same person
+function tealTop(gltf) {
+  gltf.scene.traverse(o => {
+    const map = o.isMesh && o.material.name === 'body' && o.material.map; if (!map) return;
+    const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = map.image.width; c.height = map.image.height; x.drawImage(map.image, 0, 0);
+    const px = x.getImageData(0, 0, c.width, c.height), d = px.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]), skin = mx > 130 && d[i] === mx && (mx - mn) / mx > 0.24, l = (mx + mn) / 2;
+      const w = skin ? 0 : Math.min(1, Math.max(0, (l - 58) / 20)); // the dark trousers and shoes stay dark
+      d[i] += (l * 0.45 - d[i]) * w; d[i + 1] += (Math.min(255, l * 1.45) - d[i + 1]) * w; d[i + 2] += (Math.min(255, l * 1.38) - d[i + 2]) * w;
+    }
+    x.putImageData(px, 0, 0); const tx = new THREE.CanvasTexture(c); for (const k of ['flipY', 'colorSpace', 'wrapS', 'wrapT', 'anisotropy', 'channel']) tx[k] = map[k]; o.material.map = tx; map.dispose();
+  });
+}
+function setEasy(on) { // at any time, also in the middle of a move or a class with friends: it only changes your own screen
+  S.easy = on; applySettings(); show($('easyOffer'), false); if (!lesson.active) return;
+  lesson.hard = 0; if (lesson.phase === 'try' && !lesson.moves[lesson.i].kind) { if (!cls.active) { lesson.go('try'); return; } lesson.tip(doing(lesson.moves[lesson.i]).cue, 'say'); } lesson.say(on ? EASY_ON : EASY_OFF, true);
+}
+$('easyBtn').onclick = () => setEasy(!S.easy); $('easyOffer').onclick = () => setEasy(true);
 function setCoach() {
   R || buildStudio(); if (lesson.voice) coachVoice.prepare([WELCOME]);
-  if (!lesson.av) {
-    const fig = lesson.av = makeFigure(FIGURE_COACH), done = standIn(fig); R.slots[1].add(fig.group);
-    loadPerson('coach').then(rig => { done(); R.slots[1].remove(fig.group); dispose(fig.group); R.slots[1].add(rig.group); lesson.av = rig; })
-      .catch(e => { done(); fig.group.visible = true; console.warn('the coach did not load, so the simple figure teaches', e); });
-    R.slots[1].remove(R.tags[1]); R.tags[1] = makeTag('Coach', '#e58a47', '#2e2a25'); R.slots[1].add(R.tags[1]);
-  }
+  placeGuide();
   R.setDuo(true, false); // coach on the left, you on the right
 }
 async function goClass() {
@@ -3506,7 +3591,7 @@ const boss = {
     $('bossPic').style.transform = mirror ? 'scaleX(-1)' : ''; // like the coach: the teacher's arm goes up on the same side as yours
     if (t) { const text = this.speaking ? (this.only ? `${t.name} is talking to you` : `${t.name} is talking`) : `${t.name}, your teacher`; if ($('bossName').textContent !== text) $('bossName').textContent = text; }
     const ask = !!cls.teacher; for (const id of ['handBtn', 'lbHand']) { show($(id), ask && cls.teacher.here); $(id).lastChild.textContent = cls.hand ? 'Hand is up' : 'Raise hand'; $(id).setAttribute('aria-pressed', cls.hand); }
-    if (look !== this.look) { this.look = look; const mv = lesson.active && lesson.phase === 'try' && lesson.moves[lesson.i]; if (lesson.active && t && cls.big) lesson.tip(`Follow ${t.name}`, 'say'); else if (mv && /^Follow /.test(lesson.tipText)) lesson.tip(mv.cue || mv.name, 'say'); requestAnimationFrame(frameStage); }
+    if (look !== this.look) { this.look = look; const mv = lesson.active && lesson.phase === 'try' && lesson.moves[lesson.i]; if (lesson.active && t && cls.big) lesson.tip(`Follow ${t.name}`, 'say'); else if (mv && /^Follow /.test(lesson.tipText)) lesson.tip(doing(mv).cue || mv.name, 'say'); requestAnimationFrame(frameStage); }
   },
   // the picture stands at the left, below the coach's words; the dancers get the room beside it, or below it on an upright screen
   place(I) {
@@ -4010,6 +4095,7 @@ function applySettings() {
   for (const id of ['seatBtn', 'seatPhone']) { $(id).textContent = 'Seated: ' + (S.seated ? 'on' : 'off'); $(id).setAttribute('aria-pressed', S.seated); }
   $('cueBtn').textContent = 'See the beat: ' + (S.cues ? 'on' : 'off'); $('cueBtn').setAttribute('aria-pressed', S.cues);
   $('kindSel').value = S.moveSize >= 2.5 ? '2.5' : S.moveSize >= 1.5 ? '1.5' : '1';
+  $('easyBtn').textContent = `Follow ${ASSISTANT.name}, easier moves: ` + (S.easy ? 'on' : 'off'); $('easyBtn').setAttribute('aria-pressed', !!S.easy); if (R?.renderer && Object.keys(guides).length) placeGuide();
   $('brainBtn').textContent = 'Thinking challenge: ' + (S.brain ? 'on' : 'off'); $('brainBtn').setAttribute('aria-pressed', !!S.brain);
   document.querySelectorAll('.minsSel').forEach(e => { e.value = String(S.mins); });
   $('ikBtn').textContent = 'Match my hands and feet: ' + (S.ik ? 'on' : 'off'); $('ikBtn').setAttribute('aria-pressed', S.ik); show($('ikBtn'), !!avatar && avatar !== neon);
