@@ -65,6 +65,8 @@ This is a fitness and fun product, not a medical one. A real launch should say s
 
 **Limits:** the coach judges shapes you hold, not rhythm or flow yet. Depth is estimated, so the punch and twist moves (which depend on forward/back) are judged more loosely. Points live in one browser. Accounts would be needed to carry belts between devices or show progress to a class leader or therapist.
 
+**Trial, off by default:** `&style=1` gives the coach its own way of moving (`MoveStyle` in index.html): the chest, shoulders and hands trail a moving arm and settle, and the knees give a little on the beat. It never touches a dancer that follows a person.
+
 **Testing hooks:** `?mode=class&test=mimic` makes the test dancer copy the coach, so every move should score Perfect. Add `&lag=3` to start each move 3 seconds behind the coach. `&test=fake` uses a random dancer and shows the critiques. `&moves=reach,jabR` picks the moves. `&pts=380` starts with that many points. `window.__class.selfTest()` checks that each coach pose passes its own move, and `window.__class.cross()` shows how each pose scores against every other move (nothing scores Perfect on the wrong move; the closest is 0.88). `&mins=0`, `10`, `20` or `30` sets the class length (0 is Quick), and `window.__class.program(20, 0, 1)` lists the parts of a class.
 
 ### Thinking challenges (moving and thinking at once)

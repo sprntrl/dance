@@ -1068,6 +1068,46 @@ class Follower {
   }
 }
 
+// ?style=1: the coach's own way of moving, a thin layer over the moves it teaches. Trial, on the coach only: never on a dancer that follows a person.
+// Chest, shoulders and hands trail a moving arm and settle just after it, and the knees give a little on the beat. All of it dies away
+// once the arms stop, the arms themselves keep their exact directions, and while the coach waits nothing is added
+class MoveStyle {
+  constructor() { this.arms = [0, 1].map(() => ({ x: new THREE.Vector3(), v: new THREE.Vector3(), off: new THREE.Vector3(), last: null })); this.energy = 0; this.on = 0; }
+  run(F, t, beat, posing) {
+    const C = MoveStyle, dt = this.t == null ? 1 : t - this.t; this.t = t;
+    const fresh = dt > 0.3 || dt < 0 || this.seated !== F.seated, L = F.local.map(p => p.clone()), a = new THREE.Vector3(); this.seated = F.seated;
+    let speed = 0;
+    this.arms.forEach((A, i) => { // a soft spring tied to each hand: how far it is behind (or past) the hand moves the body
+      const to = F.local[15 + i].clone().sub(F.local[11 + i]); if (fresh || !A.last) { A.x.copy(to); A.v.set(0, 0, 0); A.last = to.clone(); }
+      for (let n = Math.ceil(dt * 120), h = dt / n, k = 0; !fresh && k < n; k++) { A.v.addScaledVector(a.subVectors(to, A.x), C.W * C.W * h).multiplyScalar(Math.exp(-2 * C.DAMP * C.W * h)); A.x.addScaledVector(A.v, h); }
+      if (!fresh && dt > 0) speed = Math.max(speed, to.distanceTo(A.last) / dt);
+      A.last.copy(to); A.off.subVectors(A.x, to).clampLength(0, 0.25);
+    });
+    if (fresh) return F;
+    const go = Math.min(1, speed / 0.5); this.energy = go > this.energy ? this.energy + (go - this.energy) * Math.min(1, dt * 8) : this.energy * Math.exp(-dt / 1.2);
+    this.on += ((posing ? 1 : 0) - this.on) * (1 - Math.exp(-dt * 4));
+    const [l, r] = this.arms.map(A => A.off), f = ((beat % 1) + 1) % 1, d = f > 0.65 ? (1 - f) / 0.35 : f / 0.6; // the dip comes down onto the beat and lets go after it
+    const hit = smooth01(1 - d) * (Math.round(beat) % 2 ? 0.55 : 1) * this.on * (C.HOLD + (1 - C.HOLD) * this.energy), cap = (x, m) => m * Math.tanh(x / m);
+    const pitch = cap((l.z + r.z - l.y - r.y) * C.LEAN, 0.11) + hit * C.NOD, roll = cap((l.y - r.y - l.x - r.x) * C.ROLL, 0.12), yaw = cap((r.z - l.z) * C.TURN, 0.16);
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, roll, 'YXZ')), hm = mid(L[23], L[24]);
+    const carry = (i, ps) => { const by = a.copy(L[i]).sub(hm).applyQuaternion(q).add(hm).sub(L[i]).clone(); for (const p of ps) L[p].add(by); };
+    const neck = mid(L[11], L[12]).sub(hm), moved = neck.clone().applyQuaternion(q).sub(neck); for (let i = 0; i < 11; i++) L[i].add(moved); // the head stays level
+    carry(11, [11, 13, 15, 17, 19, 21]); carry(12, [12, 14, 16, 18, 20, 22]);
+    [[13, 15, [17, 19, 21]], [14, 16, [18, 20, 22]]].forEach(([e, w, hs], i) => { // the hand trails the forearm a little
+      const fore = L[w].clone().sub(L[e]).normalize(), o = this.arms[i].off, side = o.clone().addScaledVector(fore, -o.dot(fore)).multiplyScalar(C.HAND);
+      for (const h of hs) { const k = L[h].distanceTo(L[w]); L[h].sub(L[w]).addScaledVector(side, k).setLength(k).add(L[w]); }
+    });
+    let dip = 0, shift = 0;
+    if (!F.seated) { // the feet stay where they are; hips and knees move over them
+      dip = hit * C.DIP; shift = cap((l.x + r.x + r.y - l.y) * C.SHIFT, 0.03);
+      for (const [i, k] of [[25, 0.5], [26, 0.5], [27, 1], [28, 1], [29, 1], [30, 1], [31, 1], [32, 1]]) { L[i].y += dip * k; L[i].x -= shift * k; }
+    }
+    const lat = F.lat + shift, hipH = F.hipH - dip, off = new THREE.Vector3(lat, hipH, 0);
+    return { ...F, local: L, P: L.map(p => p.clone().add(off)), lat, hipH };
+  }
+}
+Object.assign(MoveStyle, { W: 7, DAMP: 0.38, LEAN: 0.3, ROLL: 0.45, TURN: 0.6, HAND: 2.2, SHIFT: 0.1, DIP: 0.028, NOD: 0.03, HOLD: 0.35 });
+
 /* ---------- body conditioning: leg fallback, smoothing, floor lock ---------- */
 const SEAT = 0.5, UP = new THREE.Vector3(0, 1, 0), DOWN = new THREE.Vector3(0, -1, 0);
 const UPPER = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
@@ -2194,6 +2234,7 @@ function startStage() {
   if (!avatar) { $('avatarSel').value = S.look; setAvatar(S.look); }
   musicWanted = true; applyMusic();
   const you = new Follower(), clock = new THREE.Timer();
+  const coachStyle = params.get('style') === '1' ? new MoveStyle() : null;
   let lastChip = 0, beatT = 0, lastCount = -1;
   const dots = [...document.querySelectorAll('#beats i')], calm = matchMedia('(prefers-reduced-motion: reduce)');
   R.renderer.setAnimationLoop(() => {
@@ -2217,7 +2258,7 @@ function startStage() {
     if (lesson.active || cls.active) { // dance class: the coach demonstrates beside you and watches your real (unboosted) movement
       lesson.tick(t, live ? latest : null);
       const posing = lesson.posing, Fc = lesson.glide.run(posing ? lesson.phase === 'game' ? 'game' + game.n : lesson.i + ':' + (lesson.showing.checks ? lesson.showing.id : '') : 'rest', lesson.filt.run(lesson.coachBody(beatT, t), t, { seated: S.seated, boost: 1, tap: posing, pulse: cue.pulse, count, beat: posing ? beatT : null }), t, 0.9);
-      lesson.av.fist = posing && fistMove(lesson.showing); lesson.av.update(Fc); R.tags[1].position.x = Fc.lat; feet.push(...worldFeet(Fc.P, 1)); cue.partnerSeated = S.seated;
+      lesson.av.fist = posing && fistMove(lesson.showing); lesson.av.update(coachStyle ? coachStyle.run(Fc, t, beatT, posing) : Fc); R.tags[1].position.x = Fc.lat; feet.push(...worldFeet(Fc.P, 1)); cue.partnerSeated = S.seated;
     }
     if (withFriend) {
       const pm = duo.partnerMe || {}, plive = duo.pkt && performance.now() - duo.pktAt < 1500;
