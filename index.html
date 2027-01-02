@@ -1559,6 +1559,7 @@ const [toPalm, toLittle, turn] = [[1, 0, 0.5], [-0.3, -1, 1], [-0.5, -1, 0.9]][j
     for (const l of [by.lUpLeg, by.rUpLeg]) l.traverse(b => owner.set(b, 0));
     const map = o => ({ o, z: new Float32Array(NX * NY).fill(-9) }), body = map(chest.getWorldPosition(new THREE.Vector3())), head = by.head && map(by.head.getWorldPosition(new THREE.Vector3())), p = new THREE.Vector3();
     let nose = null;
+    inner.updateMatrixWorld(true); // the new shoulder helper bones have no place in the world yet, and skin hung on them would be measured metres away
     inner.traverse(o => {
       if (!o.isMesh) return; const { skinIndex: I, skinWeight: W, position } = o.geometry.attributes, bones = o.skeleton?.bones; if (o.isSkinnedMesh && (!I || !W)) return;
       let on = null; if (!o.isSkinnedMesh) for (let b = o.parent; b && !on; b = b.parent) if (b.isBone) on = b; // a head made from a photo is a separate piece, hung on the head bone
